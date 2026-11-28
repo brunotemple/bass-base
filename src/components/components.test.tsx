@@ -20,9 +20,9 @@ describe('Fretboard', () => {
     const onSelect = vi.fn();
     render(<Fretboard onSelect={onSelect} label="Test neck" />);
     await userEvent.click(screen.getByRole('button', { name: 'A string, fret 3' }));
-    expect(onSelect).toHaveBeenCalledWith({ string: 1, fret: 3 });
+    expect(onSelect).toHaveBeenCalledWith({ open: 33, fret: 3 });
     await userEvent.click(screen.getByRole('button', { name: 'E string, open' }));
-    expect(onSelect).toHaveBeenLastCalledWith({ string: 0, fret: 0 });
+    expect(onSelect).toHaveBeenLastCalledWith({ open: 28, fret: 0 });
   });
 
   it('is not clickable when disabled', () => {

@@ -1393,3 +1393,20 @@ input[type='range'] {
 .level-meter--loud .level-meter__fill {
   background: var(--bad);
 }
+
+/* ── Bass choice ────────────────────────────────────── */
+
+.bass-picker h2 {
+  margin-top: 0;
+}
+
+.bass-picker select {
+  width: 100%;
+  max-width: 360px;
+}
+
+.drill-runner__bass {
+  margin: 0 0 0.5rem;
+  color: var(--muted);
+  font-size: 0.9rem;
+}

@@ -16,7 +16,14 @@ import {
   scaleType,
   type ScaleId,
 } from '../music/scales';
-import { STRINGS, midiAt, positionsOf, soundingMidi, type FretPosition } from '../music/fretboard';
+import {
+  DEFAULT_BASS,
+  STANDARD_STRINGS,
+  midiAt,
+  positionsOf,
+  soundingMidi,
+  type FretPosition,
+} from '../music/fretboard';
 import { noteLabel, pitchLabel, spellMidi } from '../music/notes';
 import { pick, pickDifferent, randomInt, shuffle, type Rng } from '../music/random';
 import {
@@ -175,8 +182,9 @@ function readingCandidates(level: number): SpelledNote[] {
       ACCIDENTAL_CHOICES.map((accidental) => ({ ...n, accidental })).filter((n2) => !isAwkwardSpelling(n2)),
     );
   }
-  // E♭ below the staff would sound below the open E string.
-  return candidates.filter((n) => positionsOf(soundingMidi(midiOf(n))).length > 0);
+  // E♭ below the staff would sound below the open E string. Levels use the
+  // 4-string range on every bass, so progress means the same on each.
+  return candidates.filter((n) => positionsOf(soundingMidi(midiOf(n)), DEFAULT_BASS).length > 0);
 }
 
 function pickReadingNote(level: number, rng: Rng, previous?: SpelledNote): SpelledNote {
@@ -211,7 +219,7 @@ function lineNotes(events: readonly RhythmEvent[], readingLevel: number, rng: Rn
 
 /** Root position on the E or A string, frets 0–5, for ear drills. */
 function pickRootPosition(rng: Rng): FretPosition {
-  return { string: randomInt(0, 1, rng), fret: randomInt(0, 5, rng) };
+  return { open: STANDARD_STRINGS[randomInt(0, 1, rng)].openMidi, fret: randomInt(0, 5, rng) };
 }
 
 function pitchNameCandidates(answer: PitchName): PitchName[] {
@@ -311,7 +319,7 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
         scale,
         midis,
         notes: buildScale(root, rootMidi, scale),
-        rootPosition: { string: 0, fret: rootMidi - STRINGS[0].openMidi },
+        rootPosition: { open: STANDARD_STRINGS[0].openMidi, fret: rootMidi - STANDARD_STRINGS[0].openMidi },
       };
     }
     case 'rhythm': {

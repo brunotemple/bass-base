@@ -45,7 +45,7 @@ export interface TrackerOptions {
   stableMs: number;
   /** How long silence must last before the same note can be counted again. */
   releaseMs: number;
-  /** Ignore pitches outside this MIDI range (bass in standard tuning, with margin). */
+  /** Ignore pitches outside this MIDI range: low B (B0) of a 5-string to past the 12th fret of a high C string, with margin. */
   lowestMidi: number;
   highestMidi: number;
 }
@@ -55,7 +55,7 @@ export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
   minLevel: 0.01,
   stableMs: 80,
   releaseMs: 150,
-  lowestMidi: 26,
+  lowestMidi: 21,
   highestMidi: 70,
 };
 
@@ -137,7 +137,7 @@ export interface TimedPitch {
   midi: number | null;
 }
 
-/** Highest note a bass plays (G on the 24th fret); anything above is the metronome or noise. */
+/** Highest note drills ask for is well below this (G string 24th fret); anything above is the metronome or noise. */
 const HIGHEST_BASS_MIDI = 67;
 
 /**

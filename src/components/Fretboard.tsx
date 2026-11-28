@@ -1,5 +1,6 @@
 import type { KeyboardEvent } from 'react';
-import { FRET_COUNT, STRINGS, type FretPosition } from '../music/fretboard';
+import { FRET_COUNT, stringName, type Bass, type FretPosition } from '../music/fretboard';
+import { useBass } from '../progress/useBass';
 
 export type MarkerTone = 'root' | 'note' | 'active' | 'correct' | 'wrong' | 'hint';
 
@@ -16,6 +17,8 @@ interface FretboardProps {
   disabled?: boolean;
   /** Short description of what the fretboard shows, for screen readers. */
   label: string;
+  /** The bass to draw; defaults to the one chosen in settings. */
+  bass?: Bass;
 }
 
 const LABEL_W = 20;
@@ -24,13 +27,7 @@ const FRET_W = 58;
 const STRING_GAP = 30;
 const TOP = 22;
 const WIDTH = NUT_X + FRET_COUNT * FRET_W + 10;
-const HEIGHT = TOP * 2 + STRING_GAP * (STRINGS.length - 1) + 16;
 const INLAYS = [3, 5, 7, 9];
-
-/** Y of a string; the G string is drawn on top, as in tab. */
-function stringY(stringIndex: number): number {
-  return TOP + (STRINGS.length - 1 - stringIndex) * STRING_GAP;
-}
 
 /** Centre X of a fret cell; fret 0 sits left of the nut. */
 function fretX(fret: number): number {
@@ -38,14 +35,28 @@ function fretX(fret: number): number {
 }
 
 function positionName(pos: FretPosition): string {
-  const string = STRINGS[pos.string].name;
+  const string = stringName(pos.open);
   return pos.fret === 0 ? `${string} string, open` : `${string} string, fret ${pos.fret}`;
 }
 
-/** Interactive four-string bass neck, frets 0–12. */
-export function Fretboard({ markers = [], onSelect, disabled = false, label }: FretboardProps) {
+/** Interactive bass neck, frets 0–12, with the strings of the chosen bass (4 or 5). */
+export function Fretboard({
+  markers = [],
+  onSelect,
+  disabled = false,
+  label,
+  bass: bassProp,
+}: FretboardProps) {
+  const chosen = useBass();
+  const bass = bassProp ?? chosen;
+  const strings = bass.strings;
   const interactive = Boolean(onSelect) && !disabled;
-  const bottom = stringY(0);
+  const height = TOP * 2 + STRING_GAP * (strings.length - 1) + 16;
+  // The highest string is drawn on top, as in tab.
+  const rowY = (row: number) => TOP + (strings.length - 1 - row) * STRING_GAP;
+  const stringY = (open: number) => rowY(strings.findIndex((s) => s.openMidi === open));
+  const bottom = rowY(0);
+  const shown = markers.filter((m) => strings.some((s) => s.openMidi === m.open));
 
   const handleKey = (event: KeyboardEvent, pos: FretPosition) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -57,7 +68,7 @@ export function Fretboard({ markers = [], onSelect, disabled = false, label }: F
   return (
     <div className="fretboard" data-interactive={interactive}>
       <svg
-        viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+        viewBox={`0 0 ${WIDTH} ${height}`}
         role={interactive ? 'group' : 'img'}
         aria-label={label}
         className="fretboard__svg"
@@ -86,36 +97,36 @@ export function Fretboard({ markers = [], onSelect, disabled = false, label }: F
           />
         ))}
         <rect x={NUT_X - 4} y={TOP - 10} width="6" height={bottom - TOP + 20} className="fb-nut" />
-        {STRINGS.map((s) => (
-          <g key={s.index}>
+        {strings.map((s, row) => (
+          <g key={s.openMidi}>
             <line
               x1={LABEL_W}
               x2={WIDTH}
-              y1={stringY(s.index)}
-              y2={stringY(s.index)}
+              y1={rowY(row)}
+              y2={rowY(row)}
               className="fb-string"
-              strokeWidth={1.5 + (3 - s.index) * 0.7}
+              strokeWidth={1.5 + (strings.length - 1 - row) * 0.7}
             />
-            <text x={4} y={stringY(s.index) + 4} className="fb-string-name">
+            <text x={4} y={rowY(row) + 4} className="fb-string-name">
               {s.name}
             </text>
           </g>
         ))}
         {[3, 5, 7, 9, 12].map((f) => (
-          <text key={f} x={fretX(f)} y={HEIGHT - 4} className="fb-fret-number" textAnchor="middle">
+          <text key={f} x={fretX(f)} y={height - 4} className="fb-fret-number" textAnchor="middle">
             {f}
           </text>
         ))}
 
-        {markers.map((m) => (
+        {shown.map((m) => (
           <g
-            key={`${m.string}-${m.fret}-${m.tone}`}
+            key={`${m.open}-${m.fret}-${m.tone}`}
             className={`fb-marker fb-marker--${m.tone}`}
             aria-hidden="true"
           >
-            <circle cx={fretX(m.fret)} cy={stringY(m.string)} r="12" />
+            <circle cx={fretX(m.fret)} cy={stringY(m.open)} r="12" />
             {m.label && (
-              <text x={fretX(m.fret)} y={stringY(m.string) + 4} textAnchor="middle">
+              <text x={fretX(m.fret)} y={stringY(m.open) + 4} textAnchor="middle">
                 {m.label}
               </text>
             )}
@@ -123,16 +134,16 @@ export function Fretboard({ markers = [], onSelect, disabled = false, label }: F
         ))}
 
         {interactive &&
-          STRINGS.flatMap((s) =>
+          strings.flatMap((s, row) =>
             Array.from({ length: FRET_COUNT + 1 }, (_, fret) => {
-              const pos = { string: s.index, fret };
+              const pos = { open: s.openMidi, fret };
               const x = fret === 0 ? LABEL_W : NUT_X + (fret - 1) * FRET_W;
               const w = fret === 0 ? NUT_X - 4 - LABEL_W : FRET_W;
               return (
                 <rect
-                  key={`${s.index}-${fret}`}
+                  key={`${s.openMidi}-${fret}`}
                   x={x}
-                  y={stringY(s.index) - STRING_GAP / 2}
+                  y={rowY(row) - STRING_GAP / 2}
                   width={w}
                   height={STRING_GAP}
                   className="fb-hit"

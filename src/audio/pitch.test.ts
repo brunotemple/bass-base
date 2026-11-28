@@ -115,8 +115,9 @@ describe('NoteTracker', () => {
 });
 
 describe('detection on synthetic bass notes', () => {
-  // Open E, open A, open D, open G, and the 12th fret of the G string.
-  const notes = [28, 33, 38, 43, 55];
+  // Low B (5-string), open E, A, D, G, the 12th fret of the G string, and the
+  // open and 12th-fret high C string.
+  const notes = [23, 24, 28, 33, 38, 43, 48, 55, 60];
 
   it.each(notes)('hears MIDI %i', (midi) => {
     expect(detectOnsets(concat(silence(0.2), bassTone(midi, 1)))).toEqual([midi]);

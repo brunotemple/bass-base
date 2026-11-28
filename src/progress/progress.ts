@@ -6,6 +6,8 @@
  * unavailable (private mode, blocked site data), and the app must still work.
  */
 
+import { isBassId, type BassId } from '../music/fretboard';
+
 export interface LessonRecord {
   completed: boolean;
   /** Best score from 0 to 1. */
@@ -31,6 +33,8 @@ export interface Settings {
   inputDeviceId: string;
   /** Which input of a two-input interface carries the bass. */
   inputChannel: InputChannel;
+  /** The bass being played: sets the strings on the neck, the tuner and the notes drills accept. */
+  bass: BassId;
 }
 
 export type InputChannel = 'both' | 'input1' | 'input2';
@@ -52,7 +56,14 @@ export function emptyProgress(): Progress {
     lessons: {},
     practice: {},
     streak: { lastDay: null, count: 0 },
-    settings: { octaveUp: false, tapLatencyMs: 0, micLatencyMs: 0, inputDeviceId: '', inputChannel: 'both' },
+    settings: {
+      octaveUp: false,
+      tapLatencyMs: 0,
+      micLatencyMs: 0,
+      inputDeviceId: '',
+      inputChannel: 'both',
+      bass: 'four',
+    },
   };
 }
 
@@ -67,11 +78,17 @@ export function loadProgress(storage: Storage | undefined = safeStorage()): Prog
       ...base,
       ...parsed,
       streak: { ...base.streak, ...parsed.streak },
-      settings: { ...base.settings, ...parsed.settings },
+      settings: settingsFrom(parsed.settings),
     };
   } catch {
     return emptyProgress();
   }
+}
+
+function settingsFrom(saved: Partial<Settings> | undefined): Settings {
+  const settings = { ...emptyProgress().settings, ...saved };
+  if (!isBassId(settings.bass)) settings.bass = 'four';
+  return settings;
 }
 
 export function saveProgress(progress: Progress, storage: Storage | undefined = safeStorage()): void {

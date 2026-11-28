@@ -16,7 +16,8 @@ export const SKILLS: readonly SkillInfo[] = [
 
 /** A fret marker shown in an explanation step. */
 export interface ExampleMarker {
-  string: number;
+  /** Open pitch of the string (28 E, 33 A, 38 D, 43 G): lessons use only strings every bass has. */
+  open: number;
   fret: number;
   label?: string;
   root?: boolean;
@@ -146,10 +147,10 @@ export const LESSONS: readonly Lesson[] = [
         ],
         staff: ['E2', 'A2', 'D3', 'G3'],
         fretboard: [
-          { string: 0, fret: 0, label: 'E' },
-          { string: 1, fret: 0, label: 'A' },
-          { string: 2, fret: 0, label: 'D' },
-          { string: 3, fret: 0, label: 'G' },
+          { open: 28, fret: 0, label: 'E' },
+          { open: 33, fret: 0, label: 'A' },
+          { open: 38, fret: 0, label: 'D' },
+          { open: 43, fret: 0, label: 'G' },
         ],
         play: [28, 33, 38, 43],
       },
@@ -177,9 +178,9 @@ export const LESSONS: readonly Lesson[] = [
         ],
         staff: ['B3', 'C4', 'D4'],
         fretboard: [
-          { string: 3, fret: 4, label: 'B' },
-          { string: 3, fret: 5, label: 'C' },
-          { string: 3, fret: 7, label: 'D' },
+          { open: 43, fret: 4, label: 'B' },
+          { open: 43, fret: 5, label: 'C' },
+          { open: 43, fret: 7, label: 'D' },
         ],
       },
       { kind: 'drill', title: 'Name the notes', config: { kind: 'read-name', level: 5 }, questions: 8 },
@@ -334,14 +335,14 @@ export const LESSONS: readonly Lesson[] = [
         ],
         staff: ['C3', 'D3', 'E3', 'F3', 'G3', 'A3', 'B3', 'C4'],
         fretboard: [
-          { string: 1, fret: 3, label: '1', root: true },
-          { string: 1, fret: 5, label: '2' },
-          { string: 2, fret: 2, label: '3' },
-          { string: 2, fret: 3, label: '4' },
-          { string: 2, fret: 5, label: '5' },
-          { string: 3, fret: 2, label: '6' },
-          { string: 3, fret: 4, label: '7' },
-          { string: 3, fret: 5, label: '8' },
+          { open: 33, fret: 3, label: '1', root: true },
+          { open: 33, fret: 5, label: '2' },
+          { open: 38, fret: 2, label: '3' },
+          { open: 38, fret: 3, label: '4' },
+          { open: 38, fret: 5, label: '5' },
+          { open: 43, fret: 2, label: '6' },
+          { open: 43, fret: 4, label: '7' },
+          { open: 43, fret: 5, label: '8' },
         ],
         play: [36, 38, 40, 41, 43, 45, 47, 48],
       },
@@ -402,12 +403,12 @@ export const LESSONS: readonly Lesson[] = [
           'Minor pentatonic is 1 ♭3 4 5 ♭7. Its box shape sits under your hand in one position and shows up in a huge number of bass lines.',
         ],
         fretboard: [
-          { string: 0, fret: 5, label: '1', root: true },
-          { string: 0, fret: 8, label: '♭3' },
-          { string: 1, fret: 5, label: '4' },
-          { string: 1, fret: 7, label: '5' },
-          { string: 2, fret: 5, label: '♭7' },
-          { string: 2, fret: 7, label: '8' },
+          { open: 28, fret: 5, label: '1', root: true },
+          { open: 28, fret: 8, label: '♭3' },
+          { open: 33, fret: 5, label: '4' },
+          { open: 33, fret: 7, label: '5' },
+          { open: 38, fret: 5, label: '♭7' },
+          { open: 38, fret: 7, label: '8' },
         ],
         play: [33, 36, 38, 40, 43, 45],
       },
@@ -470,10 +471,10 @@ export const LESSONS: readonly Lesson[] = [
           'Listen to each one, then try the drill. Turn on “Small speakers” at the top if the low notes are hard to hear.',
         ],
         fretboard: [
-          { string: 0, fret: 3, label: 'R', root: true },
-          { string: 1, fret: 3, label: '4' },
-          { string: 1, fret: 5, label: '5' },
-          { string: 2, fret: 5, label: '8' },
+          { open: 28, fret: 3, label: 'R', root: true },
+          { open: 33, fret: 3, label: '4' },
+          { open: 33, fret: 5, label: '5' },
+          { open: 38, fret: 5, label: '8' },
         ],
         play: [31, 36, 31, 38, 31, 43],
       },

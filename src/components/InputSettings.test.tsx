@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
@@ -6,9 +7,12 @@ import { ProgressProvider } from '../progress/ProgressContext';
 import { useProgress } from '../progress/useProgress';
 import { InputSettings } from './InputSettings';
 
-let latest: Progress | undefined;
+const seen: { latest?: Progress } = {};
 function Spy() {
-  latest = useProgress().progress;
+  const { progress } = useProgress();
+  useEffect(() => {
+    seen.latest = progress;
+  }, [progress]);
   return null;
 }
 
@@ -30,7 +34,7 @@ describe('InputSettings', () => {
     expect(screen.queryByLabelText('Bass is plugged into')).not.toBeInTheDocument();
     expect(screen.getByText(/Turn on the microphone once/)).toBeInTheDocument();
     await userEvent.selectOptions(device, '');
-    expect(latest?.settings.inputDeviceId).toBe('');
+    expect(seen.latest?.settings.inputDeviceId).toBe('');
   });
 
   it('keeps showing a saved input that is not connected, and the saved input choice', async () => {
@@ -40,6 +44,6 @@ describe('InputSettings', () => {
     const channel = screen.getByLabelText('Bass is plugged into');
     expect(channel).toHaveValue('input2');
     await userEvent.selectOptions(channel, 'input1');
-    expect(latest?.settings.inputChannel).toBe('input1');
+    expect(seen.latest?.settings.inputChannel).toBe('input1');
   });
 });

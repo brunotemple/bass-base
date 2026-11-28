@@ -10,7 +10,19 @@ import {
   toVexKey,
 } from './notes';
 import { SCALE_ROOTS, SCALE_TYPES, buildScale, inScale, lowRootMidi, scaleSemitones } from './scales';
-import { FRET_COUNT, fingeringFor, midiAt, positionsOf, soundingMidi, writtenMidi } from './fretboard';
+import {
+  BASSES,
+  BASS_IDS,
+  FRET_COUNT,
+  fingeringFor,
+  highestMidi,
+  lowestMidi,
+  midiAt,
+  positionsOf,
+  soundingMidi,
+  stringName,
+  writtenMidi,
+} from './fretboard';
 import { describeStaffPosition, stepsAboveBottomLine } from './staffPosition';
 import { INTERVALS, intervalBySemitones } from './intervals';
 import { LETTERS, letterIndex } from './notes';
@@ -111,35 +123,66 @@ describe('scales', () => {
 
 describe('fretboard', () => {
   it('maps positions to sounding pitches', () => {
-    expect(midiAt({ string: 0, fret: 0 })).toBe(28);
-    expect(midiAt({ string: 3, fret: 12 })).toBe(55);
+    expect(midiAt({ open: 28, fret: 0 })).toBe(28);
+    expect(midiAt({ open: 43, fret: 12 })).toBe(55);
+    expect(midiAt({ open: 23, fret: 5 })).toBe(28);
     expect(writtenMidi(28)).toBe(40);
     expect(soundingMidi(40)).toBe(28);
   });
 
   it('finds every position of a pitch', () => {
     expect(positionsOf(38)).toEqual([
-      { string: 0, fret: 10 },
-      { string: 1, fret: 5 },
-      { string: 2, fret: 0 },
+      { open: 28, fret: 10 },
+      { open: 33, fret: 5 },
+      { open: 38, fret: 0 },
     ]);
     expect(positionsOf(27)).toEqual([]);
+  });
+
+  it('knows the strings and range of each bass', () => {
+    expect(BASSES.four.strings.map((s) => s.name).join('')).toBe('EADG');
+    expect(BASSES['five-low-b'].strings.map((s) => s.name).join('')).toBe('BEADG');
+    expect(BASSES['five-high-c'].strings.map((s) => s.name).join('')).toBe('EADGC');
+    expect([lowestMidi(BASSES['five-low-b']), highestMidi(BASSES['five-low-b'])]).toEqual([23, 55]);
+    expect([lowestMidi(BASSES['five-high-c']), highestMidi(BASSES['five-high-c'])]).toEqual([28, 60]);
+    expect(stringName(23)).toBe('B');
+    expect(stringName(48)).toBe('C');
+  });
+
+  it('finds positions on the extra strings of a 5-string', () => {
+    // Low B (B0) only exists on the low-B bass; C3 is also the open high C.
+    expect(positionsOf(23, BASSES['five-low-b'])).toEqual([{ open: 23, fret: 0 }]);
+    expect(positionsOf(23, BASSES.four)).toEqual([]);
+    expect(positionsOf(48, BASSES['five-high-c'])).toContainEqual({ open: 48, fret: 0 });
+    expect(positionsOf(60, BASSES['five-high-c'])).toEqual([{ open: 48, fret: 12 }]);
   });
 
   it('fingers every scale with ascending strings and the right pitches', () => {
     for (const root of SCALE_ROOTS) {
       for (const type of SCALE_TYPES) {
         const midis = scaleSemitones(type.id).map((s) => lowRootMidi(root) + s);
-        const fingering = fingeringFor(midis);
-        expect(fingering.map(midiAt)).toEqual(midis);
-        fingering.forEach((p, i) => {
-          expect(p.fret).toBeGreaterThanOrEqual(0);
-          expect(p.fret).toBeLessThanOrEqual(FRET_COUNT);
-          if (i > 0) expect(p.string).toBeGreaterThanOrEqual(fingering[i - 1].string);
-        });
-        const frets = fingering.map((p) => p.fret);
-        expect(Math.max(...frets) - Math.min(...frets)).toBeLessThanOrEqual(5);
+        for (const id of BASS_IDS) {
+          // Shapes never use a 5-string's low B: the root sits on E or A, as on a 4-string.
+          const fingering = fingeringFor(midis, BASSES[id], { lowestOpen: 28 });
+          expect(fingering.map(midiAt)).toEqual(midis);
+          expect(fingering[0].open).toBeGreaterThanOrEqual(28);
+          fingering.forEach((p, i) => {
+            expect(p.fret).toBeGreaterThanOrEqual(0);
+            expect(p.fret).toBeLessThanOrEqual(FRET_COUNT);
+            if (i > 0) expect(p.open).toBeGreaterThanOrEqual(fingering[i - 1].open);
+          });
+          const frets = fingering.map((p) => p.fret);
+          expect(Math.max(...frets) - Math.min(...frets)).toBeLessThanOrEqual(5);
+        }
       }
+    }
+  });
+
+  it('gives the same scale shapes on every bass', () => {
+    for (const root of SCALE_ROOTS) {
+      const midis = scaleSemitones('major').map((s) => lowRootMidi(root) + s);
+      const four = fingeringFor(midis, BASSES.four, { lowestOpen: 28 });
+      for (const id of BASS_IDS) expect(fingeringFor(midis, BASSES[id], { lowestOpen: 28 })).toEqual(four);
     }
   });
 

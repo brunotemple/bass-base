@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { defaultRng, type Rng } from '../music/random';
+import { useBass } from '../progress/useBass';
 import { createQuestion, type DrillConfig, type Question } from './questions';
 import { ReadFretView, ReadNameView } from './ReadingViews';
 import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
 import { ScaleBuildView, ScaleDegreeView } from './ScaleViews';
 import { RhythmView } from './RhythmViews';
+
+/** Drills answered on the neck, where the bass's strings matter. */
+const NECK_KINDS = new Set<Question['kind']>(['read-fret', 'ear-fret', 'scale-build']);
+
+function BassNote() {
+  const bass = useBass();
+  return (
+    <p className="drill-runner__bass">
+      Playing on: {bass.name}. <a href="#/tuner">Change</a>
+    </p>
+  );
+}
 
 export interface DrillScore {
   correct: number;
@@ -115,6 +128,8 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
           </span>
         )}
       </div>
+
+      {NECK_KINDS.has(question.kind) && <BassNote />}
 
       <QuestionView key={index} question={question} answered={feedback !== null} onAnswer={handleAnswer} />
 

@@ -7,7 +7,8 @@ import { noteLabel, pitchLabel, spellMidi, type PitchName } from '../music/notes
 import { judgePlayed } from '../audio/pitch';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
-import { STRINGS, positionsOf, type FretPosition } from '../music/fretboard';
+import { positionsOf, stringName, type FretPosition } from '../music/fretboard';
+import { useBass } from '../progress/useBass';
 import { describeStaffPosition } from '../music/staffPosition';
 import {
   isFretAnswerCorrect,
@@ -49,13 +50,12 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
 export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<ReadFretQuestion>) {
   const [picked, setPicked] = useState<FretPosition | null>(null);
   const sounding = soundingOf(question.note);
-  const correctPositions = positionsOf(sounding);
+  const bass = useBass();
+  const correctPositions = positionsOf(sounding, bass);
   const mic = question.input === 'mic';
   const name = pitchLabel(question.note);
   const where = correctPositions
-    .map((p) =>
-      p.fret === 0 ? `open ${STRINGS[p.string].name}` : `${STRINGS[p.string].name} string fret ${p.fret}`,
-    )
+    .map((p) => (p.fret === 0 ? `open ${stringName(p.open)}` : `${stringName(p.open)} string fret ${p.fret}`))
     .join(', ');
 
   const handleSelect = (pos: FretPosition) => {

@@ -175,7 +175,7 @@ function StepView({ step, onDone }: { step: LessonStep; onDone: (score?: DrillSc
       {step.fretboard && (
         <Fretboard
           markers={step.fretboard.map((m) => ({
-            string: m.string,
+            open: m.open,
             fret: m.fret,
             label: m.label,
             tone: m.root ? 'root' : 'note',

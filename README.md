@@ -19,6 +19,8 @@ with short guided lessons and free practice.
   (pitch detection runs on your device; nothing is recorded or uploaded). Works with an audio interface:
   pick the device and the input the bass is plugged into, and set the gain with the level meter. Includes a
   tuner, mic check and timing calibration.
+- **Your bass:** 4-string (E A D G), 5-string with a low B, or 5-string with a high C. The neck, tuner and
+  drills follow the bass chosen on the Tuner page.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.
