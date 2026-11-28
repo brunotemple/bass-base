@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../music/random';
 import { midiOf, pitchLabel, samePitchName } from '../music/notes';
-import { HIGHEST_MIDI, LOWEST_MIDI, fingeringFor, midiAt, positionsOf } from '../music/fretboard';
+import { DEFAULT_BASS, fingeringFor, highestMidi, lowestMidi, midiAt, positionsOf } from '../music/fretboard';
+
+const LOWEST_MIDI = lowestMidi(DEFAULT_BASS);
+const HIGHEST_MIDI = highestMidi(DEFAULT_BASS);
 import { scaleType } from '../music/scales';
 import {
   MAX_LEAP,
@@ -87,8 +90,10 @@ describe('reading questions', () => {
       input: 'tap' as const,
       note: { letter: 'E' as const, accidental: 0 as const, octave: 2 },
     };
-    expect(isFretAnswerCorrect(fret, { string: 0, fret: 0 })).toBe(true);
-    expect(isFretAnswerCorrect(fret, { string: 0, fret: 12 })).toBe(false);
+    expect(isFretAnswerCorrect(fret, { open: 28, fret: 0 })).toBe(true);
+    expect(isFretAnswerCorrect(fret, { open: 28, fret: 12 })).toBe(false);
+    // On a 5-string, the B string at fret 5 is the same note.
+    expect(isFretAnswerCorrect(fret, { open: 23, fret: 5 })).toBe(true);
   });
 });
 

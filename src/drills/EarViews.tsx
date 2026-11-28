@@ -2,7 +2,15 @@ import { useCallback, useEffect, useState } from 'react';
 import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { PlayButton } from '../components/PlayButton';
 import { playSequence, stopAll } from '../audio/bass';
-import { fingeringFor, midiAt, positionsOf, samePosition, type FretPosition } from '../music/fretboard';
+import {
+  STANDARD_STRINGS,
+  fingeringFor,
+  midiAt,
+  positionsOf,
+  samePosition,
+  type FretPosition,
+} from '../music/fretboard';
+import { useBass } from '../progress/useBass';
 import { scaleSemitones, scaleType } from '../music/scales';
 import { intervalBySemitones } from '../music/intervals';
 import {
@@ -32,6 +40,7 @@ function withArticle(name: string): string {
 }
 
 export function IntervalView({ question, answered, onAnswer }: DrillViewProps<IntervalQuestion>) {
+  const bass = useBass();
   const { rootMidi, interval, direction } = question;
   const second = direction === 'up' ? rootMidi + interval.semitones : rootMidi - interval.semitones;
   const play = useCallback(() => playSequence([rootMidi, second], { gap: 0.9 }), [rootMidi, second]);
@@ -55,7 +64,8 @@ export function IntervalView({ question, answered, onAnswer }: DrillViewProps<In
   const markers: FretMarker[] = [];
   if (answered) {
     const [a, b] = direction === 'up' ? [rootMidi, second] : [second, rootMidi];
-    const shape = fingeringFor([a, b]);
+    // Same shape as on a 4-string: a 5-string's low B is left out.
+    const shape = fingeringFor([a, b], bass, { lowestOpen: STANDARD_STRINGS[0].openMidi });
     markers.push({
       ...shape[0],
       tone: direction === 'up' ? 'root' : 'note',
@@ -132,6 +142,7 @@ export function ScaleQualityView({ question, answered, onAnswer }: DrillViewProp
 }
 
 export function EarFretView({ question, answered, onAnswer }: DrillViewProps<EarFretQuestion>) {
+  const bass = useBass();
   const { root, targetMidi } = question;
   const rootMidi = midiAt(root);
   const [picked, setPicked] = useState<FretPosition | null>(null);
@@ -165,7 +176,7 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
 
   const markers: FretMarker[] = [{ ...root, tone: 'root', label: 'R' }];
   if (answered) {
-    positionsOf(targetMidi)
+    positionsOf(targetMidi, bass)
       .filter((p) => !samePosition(p, root))
       .forEach((p) => markers.push({ ...p, tone: 'correct' }));
     if (picked && !isFretAnswerCorrect(question, picked)) markers.push({ ...picked, tone: 'wrong' });

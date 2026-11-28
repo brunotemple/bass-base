@@ -86,3 +86,21 @@ test('the sign-in SDK loads only when someone reaches for sign-in', async ({ pag
   await signIn.focus();
   await expect.poll(() => firebaseChunks.length).toBeGreaterThan(0);
 });
+
+test('a 5-string bass chosen on the Tuner page adds its string to neck drills', async ({ page }) => {
+  await page.goto('/#/tuner');
+  await page.getByLabel('Bass you’re playing').selectOption('five-low-b');
+  await expect(page.getByText(/Open strings: B \(B0\)/).first()).toBeVisible();
+
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('read-fret');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('Playing on: 5-string (B E A D G).')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'B string, open' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'G string, fret 12' })).toBeVisible();
+
+  // The choice is remembered on this device.
+  await page.goto('/#/tuner');
+  await page.reload();
+  await expect(page.getByLabel('Bass you’re playing')).toHaveValue('five-low-b');
+});

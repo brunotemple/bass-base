@@ -3,7 +3,8 @@ import { playSequence, stopAll } from '../audio/bass';
 import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { Staff } from '../components/Staff';
 import { writtenSpelling } from '../drills/questions';
-import { FRET_COUNT, STRINGS, fingeringFor } from '../music/fretboard';
+import { FRET_COUNT, STANDARD_STRINGS, fingeringFor } from '../music/fretboard';
+import { useBass } from '../progress/useBass';
 import { pitchLabel, pitchClassOf } from '../music/notes';
 import {
   SCALE_ROOTS,
@@ -19,6 +20,7 @@ import {
 type View = 'fingering' | 'neck';
 
 export function ExplorerPage() {
+  const bass = useBass();
   const [rootIndex, setRootIndex] = useState(0);
   const [scaleId, setScaleId] = useState<ScaleId>('major');
   const [view, setView] = useState<View>('fingering');
@@ -31,7 +33,11 @@ export function ExplorerPage() {
   const rootMidi = lowRootMidi(root);
   const midis = useMemo(() => scaleSemitones(scaleId).map((s) => rootMidi + s), [scaleId, rootMidi]);
   const spelled = useMemo(() => buildScale(root, rootMidi, scaleId), [root, rootMidi, scaleId]);
-  const fingering = useMemo(() => fingeringFor(midis), [midis]);
+  // Same shapes as on a 4-string: a 5-string's low B is left out.
+  const fingering = useMemo(
+    () => fingeringFor(midis, bass, { lowestOpen: STANDARD_STRINGS[0].openMidi }),
+    [midis, bass],
+  );
   const written = useMemo(() => spelled.map(writtenSpelling), [spelled]);
 
   useEffect(() => () => stopAll(), []);
@@ -49,14 +55,14 @@ export function ExplorerPage() {
     );
   } else {
     const rootPc = pitchClassOf(root);
-    STRINGS.forEach((s) => {
+    bass.strings.forEach((s) => {
       for (let fret = 0; fret <= FRET_COUNT; fret++) {
         const midi = s.openMidi + fret;
         if (!inScale(midi, rootPc, scaleId)) continue;
         const offset = (((midi - rootPc) % 12) + 12) % 12;
         const degreeIndex = type.steps.indexOf(offset);
         markers.push({
-          string: s.index,
+          open: s.openMidi,
           fret,
           tone: offset === 0 ? 'root' : 'note',
           label: type.degrees[degreeIndex],

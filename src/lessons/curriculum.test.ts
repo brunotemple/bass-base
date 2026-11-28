@@ -4,7 +4,15 @@ import { createQuestion } from '../drills/questions';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
 import { BEATS_PER_BAR, parseRhythm, totalBeats } from '../music/rhythm';
-import { HIGHEST_MIDI, LOWEST_MIDI, FRET_COUNT, STRINGS } from '../music/fretboard';
+import {
+  BASSES,
+  BASS_IDS,
+  DEFAULT_BASS,
+  FRET_COUNT,
+  hasString,
+  highestMidi,
+  lowestMidi,
+} from '../music/fretboard';
 
 describe('curriculum', () => {
   it('has unique lesson ids and lessons for every skill', () => {
@@ -26,12 +34,12 @@ describe('curriculum', () => {
             expect(totalBeats(parseRhythm(bar))).toBe(BEATS_PER_BAR);
         }
         step.play?.forEach((m) => {
-          expect(m).toBeGreaterThanOrEqual(LOWEST_MIDI);
-          expect(m).toBeLessThanOrEqual(HIGHEST_MIDI);
+          expect(m).toBeGreaterThanOrEqual(lowestMidi(DEFAULT_BASS));
+          expect(m).toBeLessThanOrEqual(highestMidi(DEFAULT_BASS));
         });
         step.fretboard?.forEach((m) => {
-          expect(m.string).toBeGreaterThanOrEqual(0);
-          expect(m.string).toBeLessThan(STRINGS.length);
+          // Lessons only use strings that every bass has.
+          for (const id of BASS_IDS) expect(hasString(BASSES[id], m.open)).toBe(true);
           expect(m.fret).toBeGreaterThanOrEqual(0);
           expect(m.fret).toBeLessThanOrEqual(FRET_COUNT);
         });

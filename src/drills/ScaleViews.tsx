@@ -5,7 +5,8 @@ import { playNote } from '../audio/bass';
 import { pitchLabel, pitchSpokenLabel, samePitchName, spellMidi, type PitchName } from '../music/notes';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
-import { fingeringFor, midiAt, positionsOf, type FretPosition } from '../music/fretboard';
+import { STANDARD_STRINGS, fingeringFor, midiAt, positionsOf, type FretPosition } from '../music/fretboard';
+import { useBass } from '../progress/useBass';
 import { scaleType } from '../music/scales';
 import { writtenSpelling, type ScaleBuildQuestion, type ScaleDegreeQuestion } from './questions';
 import type { DrillViewProps } from './types';
@@ -58,7 +59,12 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
   const type = scaleType(question.scale);
   const scaleName = `${pitchLabel(question.root)} ${type.name.toLowerCase()}`;
   const mic = question.input === 'mic';
-  const fingering = useMemo(() => fingeringFor(question.midis), [question.midis]);
+  const bass = useBass();
+  // Same shapes as on a 4-string: a 5-string's low B is left out.
+  const fingering = useMemo(
+    () => fingeringFor(question.midis, bass, { lowestOpen: STANDARD_STRINGS[0].openMidi }),
+    [question.midis, bass],
+  );
   // Tapping starts after the given root; playing starts on the root itself.
   const [step, setStep] = useState(mic ? 0 : 1);
   const [played, setPlayed] = useState<FretPosition[]>(mic ? [] : [question.rootPosition]);
@@ -127,7 +133,7 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
   if (mic && step === 0 && !answered) markers.push({ ...question.rootPosition, tone: 'hint', label: '1' });
   // After two mistakes on the same step, show where the next note can be played.
   if (!answered && stepMistakes >= 2 && step < question.midis.length) {
-    positionsOf(question.midis[step]).forEach((p) => markers.push({ ...p, tone: 'hint' }));
+    positionsOf(question.midis[step], bass).forEach((p) => markers.push({ ...p, tone: 'hint' }));
   }
 
   return (

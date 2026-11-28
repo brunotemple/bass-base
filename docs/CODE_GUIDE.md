@@ -17,7 +17,7 @@ src/
   cloud/      Google sign-in and Firestore sync: firebase.ts (the only file importing the SDK, loaded
               lazily through loadCloud.ts), ProgressSync (when to merge and write, tested with fakes),
               CloudProvider and useCloud.
-  components/ Shared UI: Staff and RhythmStaff (VexFlow), Fretboard (SVG), NamePad, PlayButton,
+  components/ Shared UI: Staff and RhythmStaff (VexFlow), Fretboard (SVG), BassPicker, NamePad, PlayButton,
               MicPanel, InputSettings, LatencyCalibration, AccountMenu, Layout.
   pages/      One component per route.
 e2e/          Playwright tests.
@@ -27,6 +27,14 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
 
 ## Conventions
 
+- **Basses.** `music/fretboard.ts` defines the 4-string (E A D G), the 5-string with low B and the
+  5-string with high C. A `FretPosition` names its string by open pitch (`{ open: 28, fret: 3 }` is
+  the E string), so a position means the same note on every bass. Get the chosen bass with
+  `useBass()` and pass it to `positionsOf` / `fingeringFor`; never assume four strings or that the
+  lowest string is E. Lessons and generated questions use only the E, A, D and G strings
+  (`STANDARD_STRINGS`), and reading levels use the 4-string range, so content and progress are the
+  same on every bass; answers accept any correct place on the chosen one. Fingerings pass
+  `lowestOpen: 28` so a 5-string's low B never changes the shapes.
 - **Pitch model.** Pitches are MIDI numbers. Fretboard and audio use SOUNDING pitch (open E = 28).
   The staff shows WRITTEN pitch, one octave higher. Convert with `writtenMidi` / `soundingMidi` in
   `music/fretboard.ts`, never with a bare `+ 12`.
