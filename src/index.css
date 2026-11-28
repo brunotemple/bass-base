@@ -1035,3 +1035,137 @@ input[type='range'] {
     transition: none !important;
   }
 }
+
+/* ── Microphone and tuner ───────────────────────────── */
+
+.mic-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.mic-panel--off {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mic-panel--off p {
+  margin: 0;
+}
+
+.mic-panel__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bad);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.mic-panel__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.mic-panel__meter {
+  flex: 1;
+  min-width: 80px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.mic-panel__level {
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.05s linear;
+}
+
+.mic-panel__heard {
+  font-weight: 800;
+  font-size: 1.1rem;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.drill__hint--wrong {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.tuner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.tuner__note {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+  color: var(--text);
+}
+
+.tuner__note.is-in-tune {
+  color: var(--good);
+}
+
+.tuner__scale {
+  position: relative;
+  width: min(100%, 420px);
+  height: 36px;
+  margin: 0.75rem 0 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bad-soft), var(--good-soft) 45% 55%, var(--bad-soft));
+}
+
+.tuner__centre {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--good);
+}
+
+.tuner__needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: left 0.08s linear;
+}
+
+.tuner__cents {
+  font-weight: 700;
+  min-height: 1.5em;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-panel__dot {
+    animation: none;
+  }
+}
+
+.fb-marker--hint text {
+  fill: #facc15;
+}

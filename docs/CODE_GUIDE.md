@@ -9,7 +9,8 @@ src/
   drills/     Question generators (questions.ts, pure), difficulty levels, and one React view per
               drill kind. DrillRunner runs a sequence of questions and keeps score.
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps.
-  audio/      Tone.js sampler playback. Loaded lazily after a user gesture.
+  audio/      Tone.js sampler playback (lazy, after a user gesture), and microphone pitch
+              detection: pitch.ts (pure, tested) + mic.ts (Web Audio + pitchy).
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
   components/ Shared UI: Staff (VexFlow), Fretboard (SVG), NamePad, PlayButton, Layout.
   pages/      One component per route.
@@ -35,6 +36,11 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and
   migrate in `loadProgress` when the shape changes incompatibly.
 - **Audio** starts only from a click (`ensureAudio`). Views treat playback errors as non-fatal.
+- **Microphone.** Drills that support it take `input: 'mic'`; views listen with `useMicNotes` and
+  grade with `judgePlayed` (octave mistakes are wrong but named). The mic ignores input while
+  `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
+  `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
+  recording through Chromium's fake microphone.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
 - **Formatting and checks.** Prettier (`npm run format`), oxlint, `tsc` in strict mode. CI runs all of

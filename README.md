@@ -12,6 +12,8 @@ with short guided lessons and free practice.
 - **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
 - **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser.
+- **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
+  (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner and mic check.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.
@@ -46,3 +48,4 @@ See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conve
   licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - [Tone.js](https://tonejs.github.io/) (MIT) for audio and [VexFlow](https://www.vexflow.com/) (MIT) for
   notation, with the Bravura and Academico fonts (SIL Open Font License 1.1).
+  [pitchy](https://github.com/ianprime0509/pitchy) (MIT) for pitch detection.

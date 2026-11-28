@@ -14,6 +14,13 @@ export function AboutPage() {
         everywhere.
       </p>
 
+      <h2>Microphone</h2>
+      <p>
+        When you choose to answer by playing your bass, the app listens through your microphone and works out
+        the note on your device. Audio is never recorded or sent anywhere. The mic is ignored while the app
+        itself is playing, and you can turn it off at any time.
+      </p>
+
       <h2>Credits</h2>
       <ul>
         <li>
@@ -36,7 +43,11 @@ export function AboutPage() {
           <a href="https://www.vexflow.com/" target="_blank" rel="noreferrer">
             VexFlow
           </a>{' '}
-          (Bravura font, SIL Open Font License).
+          (Bravura font, SIL Open Font License). Pitch detection with{' '}
+          <a href="https://github.com/ianprime0509/pitchy" target="_blank" rel="noreferrer">
+            pitchy
+          </a>
+          .
         </li>
       </ul>
     </div>

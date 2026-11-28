@@ -64,6 +64,7 @@ describe('reading questions', () => {
     // Written E2 is the open E string.
     const fret = {
       kind: 'read-fret' as const,
+      input: 'tap' as const,
       note: { letter: 'E' as const, accidental: 0 as const, octave: 2 },
     };
     expect(isFretAnswerCorrect(fret, { string: 0, fret: 0 })).toBe(true);

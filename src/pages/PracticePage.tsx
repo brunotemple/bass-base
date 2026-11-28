@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react';
 import { ensureAudio } from '../audio/bass';
+import { microphone } from '../audio/mic';
 import { DrillRunner } from '../drills/DrillRunner';
 import { drillKey } from '../drills/drillKey';
 import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS } from '../drills/levels';
-import type { DrillConfig, DrillKind } from '../drills/questions';
+import type { AnswerInput, DrillConfig, DrillKind } from '../drills/questions';
 import { SCALE_TYPES, type ScaleId } from '../music/scales';
 import { recordPractice } from '../progress/progress';
 import { useProgress } from '../progress/useProgress';
@@ -25,11 +26,18 @@ const DRILLS: readonly DrillOption[] = [
   { kind: 'ear-fret', group: 'Ear', name: 'Find the note by ear', levels: EAR_FRET_LEVELS },
 ];
 
-function buildConfig(kind: DrillKind, level: number, scales: ScaleId[]): DrillConfig {
+/** Drills that can be answered by playing the real bass into the microphone. */
+const MIC_DRILLS: readonly DrillKind[] = ['read-fret', 'ear-fret', 'scale-build'];
+
+function buildConfig(kind: DrillKind, level: number, scales: ScaleId[], input: AnswerInput): DrillConfig {
   switch (kind) {
     case 'scale-build':
+      return { kind, scales, input };
     case 'scale-degree':
       return { kind, scales };
+    case 'read-fret':
+    case 'ear-fret':
+      return { kind, level, input };
     default:
       return { kind, level };
   }
@@ -41,9 +49,10 @@ export function PracticePage() {
   const [level, setLevel] = useState(1);
   const [scales, setScales] = useState<ScaleId[]>(['major', 'natural-minor']);
   const [running, setRunning] = useState(false);
+  const [input, setInput] = useState<AnswerInput>('tap');
 
   const drill = DRILLS.find((d) => d.kind === kind) ?? DRILLS[0];
-  const config = useMemo(() => buildConfig(kind, level, scales), [kind, level, scales]);
+  const config = useMemo(() => buildConfig(kind, level, scales, input), [kind, level, scales, input]);
   const key = drillKey(config);
   const stats = progress.practice[key];
 
@@ -64,6 +73,7 @@ export function PracticePage() {
   const start = () => {
     setRunning(true);
     ensureAudio().catch(() => undefined);
+    if (input === 'mic' && MIC_DRILLS.includes(kind)) void microphone.start();
   };
 
   const groups = [...new Set(DRILLS.map((d) => d.group))];
@@ -117,6 +127,34 @@ export function PracticePage() {
                   <input type="checkbox" checked={scales.includes(s.id)} onChange={() => toggleScale(s.id)} />
                   <span>{s.name}</span>
                 </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        {MIC_DRILLS.includes(kind) && (
+          <fieldset className="field">
+            <legend className="field__label">Answer by</legend>
+            <div className="segmented" role="radiogroup" aria-label="Answer by">
+              {(
+                [
+                  ['tap', 'Tapping the screen'],
+                  ['mic', 'Playing my bass'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value}
+                  type="button"
+                  role="radio"
+                  aria-checked={input === value}
+                  className="segmented__item"
+                  onClick={() => {
+                    setInput(value);
+                    setRunning(false);
+                  }}
+                >
+                  {label}
+                </button>
               ))}
             </div>
           </fieldset>
