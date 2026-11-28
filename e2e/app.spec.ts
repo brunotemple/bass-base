@@ -1,0 +1,55 @@
+import { expect, test } from '@playwright/test';
+
+test('home shows the three skills', async ({ page }) => {
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn bass');
+  for (const name of ['Reading', 'Scales', 'Ear training']) {
+    await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+  }
+});
+
+test('a reading lesson runs from intro to first answer and saves progress', async ({ page }) => {
+  await page.goto('/#/lesson/reading-1');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
+  await expect(page.getByRole('heading', { name: 'The F clef' })).toBeVisible();
+  // The staff is drawn with VexFlow as SVG.
+  await expect(page.locator('.staff svg')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Question 1 of 8')).toBeVisible();
+
+  for (let i = 0; i < 8; i++) {
+    await page.getByRole('button', { name: 'G', exact: true }).click();
+    await expect(page.getByRole('status')).toBeVisible();
+    await page.getByRole('button', { name: i === 7 ? 'See results' : 'Next' }).click();
+  }
+  await expect(page.getByText(/of 8 correct/)).toBeVisible();
+
+  const saved = await page.evaluate(() => localStorage.getItem('bass-base:progress:v1'));
+  expect(JSON.parse(saved ?? '{}').lessons['reading-1'].attempts).toBe(1);
+});
+
+test('fretboard answers work in the find-it drill', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('read-fret');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await page.getByRole('button', { name: 'D string, open' }).click();
+  await expect(page.getByRole('status')).toBeVisible();
+  await expect(page.getByText(/Score \d+ \/ 1/)).toBeVisible();
+});
+
+test('scale explorer shows the scale notes', async ({ page }) => {
+  await page.goto('/#/explore');
+  await page.getByLabel('Root').selectOption({ label: 'F' });
+  await expect(page.getByText('F G A B♭ C D E', { exact: true })).toBeVisible();
+  await page.getByRole('radio', { name: 'Whole neck' }).click();
+  await expect(page.locator('.fb-marker').first()).toBeVisible();
+});
+
+test('page never scrolls sideways', async ({ page }) => {
+  for (const path of ['/', '/#/learn/reading', '/#/practice', '/#/explore', '/#/lesson/scales-1']) {
+    await page.goto(path);
+    const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    expect(overflow, path).toBeLessThanOrEqual(0);
+  }
+});

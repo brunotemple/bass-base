@@ -1,0 +1,128 @@
+import { useEffect, useRef, useState } from 'react';
+import { defaultRng, type Rng } from '../music/random';
+import { createQuestion, type DrillConfig, type Question } from './questions';
+import { ReadFretView, ReadNameView } from './ReadingViews';
+import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
+import { ScaleBuildView, ScaleDegreeView } from './ScaleViews';
+
+export interface DrillScore {
+  correct: number;
+  total: number;
+}
+
+interface DrillRunnerProps {
+  config: DrillConfig;
+  /** Number of questions, or null for endless practice. */
+  length: number | null;
+  onResult?: (correct: boolean) => void;
+  onFinish?: (score: DrillScore) => void;
+  rng?: Rng;
+}
+
+interface Feedback {
+  correct: boolean;
+  text: string;
+}
+
+function QuestionView({
+  question,
+  answered,
+  onAnswer,
+}: {
+  question: Question;
+  answered: boolean;
+  onAnswer: (correct: boolean, text: string) => void;
+}) {
+  const props = { answered, onAnswer };
+  switch (question.kind) {
+    case 'read-name':
+      return <ReadNameView question={question} {...props} />;
+    case 'read-fret':
+      return <ReadFretView question={question} {...props} />;
+    case 'interval':
+      return <IntervalView question={question} {...props} />;
+    case 'scale-quality':
+      return <ScaleQualityView question={question} {...props} />;
+    case 'ear-fret':
+      return <EarFretView question={question} {...props} />;
+    case 'scale-degree':
+      return <ScaleDegreeView question={question} {...props} />;
+    case 'scale-build':
+      return <ScaleBuildView question={question} {...props} />;
+  }
+}
+
+/** Runs a sequence of questions for one drill config and keeps score. */
+export function DrillRunner({ config, length, onResult, onFinish, rng = defaultRng }: DrillRunnerProps) {
+  const [index, setIndex] = useState(0);
+  const [question, setQuestion] = useState<Question>(() => createQuestion(config, rng));
+  const [feedback, setFeedback] = useState<Feedback | null>(null);
+  const [score, setScore] = useState<DrillScore>({ correct: 0, total: 0 });
+  const nextRef = useRef<HTMLButtonElement>(null);
+
+  const isLast = length !== null && index === length - 1;
+
+  const handleAnswer = (correct: boolean, text: string) => {
+    if (feedback) return;
+    setFeedback({ correct, text });
+    setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+    onResult?.(correct);
+  };
+
+  useEffect(() => {
+    if (feedback) nextRef.current?.focus();
+  }, [feedback]);
+
+  const handleNext = () => {
+    if (isLast) {
+      onFinish?.(score);
+      return;
+    }
+    setQuestion((q) => createQuestion(config, rng, q));
+    setIndex((i) => i + 1);
+    setFeedback(null);
+  };
+
+  return (
+    <section className="drill-runner" aria-live="polite">
+      <div className="drill-runner__meta">
+        {length !== null ? (
+          <>
+            <span>
+              Question {index + 1} of {length}
+            </span>
+            <div
+              className="meter"
+              role="progressbar"
+              aria-valuemin={0}
+              aria-valuemax={length}
+              aria-valuenow={index + (feedback ? 1 : 0)}
+              aria-label="Lesson progress"
+            >
+              <div
+                className="meter__fill"
+                style={{ width: `${((index + (feedback ? 1 : 0)) / length) * 100}%` }}
+              />
+            </div>
+          </>
+        ) : (
+          <span>
+            Score {score.correct} / {score.total}
+          </span>
+        )}
+      </div>
+
+      <QuestionView key={index} question={question} answered={feedback !== null} onAnswer={handleAnswer} />
+
+      {feedback && (
+        <div className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`} role="status">
+          <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
+          <p className="feedback__text">{feedback.text}</p>
+          <button ref={nextRef} type="button" className="button button--primary" onClick={handleNext}>
+            {isLast ? 'See results' : 'Next'}
+          </button>
+        </div>
+      )}
+    </section>
+  );
+}
