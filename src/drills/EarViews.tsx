@@ -1,0 +1,166 @@
+import { useCallback, useEffect, useState } from 'react';
+import { Fretboard, type FretMarker } from '../components/Fretboard';
+import { PlayButton } from '../components/PlayButton';
+import { playSequence, stopAll } from '../audio/bass';
+import { fingeringFor, midiAt, positionsOf, samePosition, type FretPosition } from '../music/fretboard';
+import { scaleSemitones, scaleType } from '../music/scales';
+import { intervalBySemitones } from '../music/intervals';
+import {
+  isFretAnswerCorrect,
+  type EarFretQuestion,
+  type IntervalQuestion,
+  type ScaleQualityQuestion,
+} from './questions';
+import type { DrillViewProps } from './types';
+
+/** Play once when the question appears; the learner can replay with the button. */
+function useAutoPlay(play: () => Promise<void>) {
+  useEffect(() => {
+    play().catch(() => undefined);
+    return () => stopAll();
+  }, [play]);
+}
+
+/** "a minor 3rd", "an octave". */
+function withArticle(name: string): string {
+  const lower = name.toLowerCase();
+  return `${/^[aeiou]/.test(lower) ? 'an' : 'a'} ${lower}`;
+}
+
+export function IntervalView({ question, answered, onAnswer }: DrillViewProps<IntervalQuestion>) {
+  const { rootMidi, interval, direction } = question;
+  const second = direction === 'up' ? rootMidi + interval.semitones : rootMidi - interval.semitones;
+  const play = useCallback(() => playSequence([rootMidi, second], { gap: 0.9 }), [rootMidi, second]);
+  useAutoPlay(play);
+
+  const handlePick = (semitones: number) => {
+    if (answered) return;
+    const picked = intervalBySemitones(semitones);
+    const frets = `${interval.semitones} fret${interval.semitones === 1 ? '' : 's'}`;
+    if (semitones === interval.semitones) {
+      onAnswer(true, `Yes, ${withArticle(interval.name)} ${direction}. That's ${frets} apart on one string.`);
+    } else {
+      onAnswer(
+        false,
+        `You picked ${picked.name.toLowerCase()}. It was ${withArticle(interval.name)} ${direction} (${frets}).`,
+      );
+    }
+  };
+
+  // After answering, show both notes on the neck so the sound links to a shape.
+  const markers: FretMarker[] = [];
+  if (answered) {
+    const [a, b] = direction === 'up' ? [rootMidi, second] : [second, rootMidi];
+    const shape = fingeringFor([a, b]);
+    markers.push({
+      ...shape[0],
+      tone: direction === 'up' ? 'root' : 'note',
+      label: direction === 'up' ? '1' : '2',
+    });
+    markers.push({
+      ...shape[1],
+      tone: direction === 'up' ? 'note' : 'root',
+      label: direction === 'up' ? '2' : '1',
+    });
+  }
+
+  return (
+    <div className="drill">
+      <p className="drill__prompt">Which interval do you hear?</p>
+      <PlayButton onPlay={play} label="Play again" />
+      <div className="option-grid">
+        {question.options.map((o) => (
+          <button
+            key={o.semitones}
+            type="button"
+            className="answer-button"
+            onClick={() => handlePick(o.semitones)}
+            disabled={answered}
+          >
+            <span className="answer-button__main">{o.short}</span>
+            <span className="answer-button__sub">{o.name}</span>
+          </button>
+        ))}
+      </div>
+      {answered && <Fretboard markers={markers} label="The two notes of the interval on the fretboard" />}
+    </div>
+  );
+}
+
+export function ScaleQualityView({ question, answered, onAnswer }: DrillViewProps<ScaleQualityQuestion>) {
+  const { rootMidi, scale } = question;
+  const play = useCallback(() => {
+    const up = scaleSemitones(scale).map((s) => rootMidi + s);
+    return playSequence(up, { gap: 0.42, duration: 0.6 });
+  }, [rootMidi, scale]);
+  useAutoPlay(play);
+
+  const type = scaleType(scale);
+  const handlePick = (id: typeof scale) => {
+    if (answered) return;
+    if (id === scale) onAnswer(true, `Yes, ${type.name.toLowerCase()}: ${type.degrees.join(' ')}.`);
+    else
+      onAnswer(
+        false,
+        `You picked ${scaleType(id).name.toLowerCase()}. It was ${type.name.toLowerCase()}: ${type.degrees.join(' ')}.`,
+      );
+  };
+
+  return (
+    <div className="drill">
+      <p className="drill__prompt">Which scale is this?</p>
+      <PlayButton onPlay={play} label="Play again" />
+      <div className="option-grid">
+        {question.options.map((id) => (
+          <button
+            key={id}
+            type="button"
+            className="answer-button"
+            onClick={() => handlePick(id)}
+            disabled={answered}
+          >
+            <span className="answer-button__main">{scaleType(id).name}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export function EarFretView({ question, answered, onAnswer }: DrillViewProps<EarFretQuestion>) {
+  const { root, targetMidi } = question;
+  const rootMidi = midiAt(root);
+  const [picked, setPicked] = useState<FretPosition | null>(null);
+  const play = useCallback(() => playSequence([rootMidi, targetMidi], { gap: 0.9 }), [rootMidi, targetMidi]);
+  useAutoPlay(play);
+
+  const handleSelect = (pos: FretPosition) => {
+    if (answered) return;
+    setPicked(pos);
+    const semis = targetMidi - rootMidi;
+    const interval = intervalBySemitones(semis).name.toLowerCase();
+    if (isFretAnswerCorrect(question, pos)) onAnswer(true, `Nice, that's the ${interval} above the root.`);
+    else onAnswer(false, `Not quite. The note was the ${interval} above the root (shown in green).`);
+  };
+
+  const markers: FretMarker[] = [{ ...root, tone: 'root', label: 'R' }];
+  if (answered) {
+    positionsOf(targetMidi)
+      .filter((p) => !samePosition(p, root))
+      .forEach((p) => markers.push({ ...p, tone: 'correct' }));
+    if (picked && !isFretAnswerCorrect(question, picked)) markers.push({ ...picked, tone: 'wrong' });
+  }
+
+  return (
+    <div className="drill">
+      <p className="drill__prompt">You hear the root (R), then another note. Find the second note.</p>
+      <PlayButton onPlay={play} label="Play again" />
+      <Fretboard
+        markers={markers}
+        onSelect={handleSelect}
+        disabled={answered}
+        label="Bass fretboard with the root marked R. Tap the second note."
+      />
+    </div>
+  );
+}

@@ -1,0 +1,151 @@
+import { useMemo, useState } from 'react';
+import { ensureAudio } from '../audio/bass';
+import { DrillRunner } from '../drills/DrillRunner';
+import { drillKey } from '../drills/drillKey';
+import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS } from '../drills/levels';
+import type { DrillConfig, DrillKind } from '../drills/questions';
+import { SCALE_TYPES, type ScaleId } from '../music/scales';
+import { recordPractice } from '../progress/progress';
+import { useProgress } from '../progress/useProgress';
+
+interface DrillOption {
+  kind: DrillKind;
+  group: string;
+  name: string;
+  levels?: readonly { level: number; name: string }[];
+}
+
+const DRILLS: readonly DrillOption[] = [
+  { kind: 'read-name', group: 'Reading', name: 'Name the note', levels: READING_LEVELS },
+  { kind: 'read-fret', group: 'Reading', name: 'Find the written note on the neck', levels: READING_LEVELS },
+  { kind: 'scale-build', group: 'Scales', name: 'Play the scale on the neck' },
+  { kind: 'scale-degree', group: 'Scales', name: 'Spell scale degrees' },
+  { kind: 'interval', group: 'Ear', name: 'Name the interval', levels: INTERVAL_LEVELS },
+  { kind: 'scale-quality', group: 'Ear', name: 'Name the scale by ear', levels: SCALE_QUALITY_LEVELS },
+  { kind: 'ear-fret', group: 'Ear', name: 'Find the note by ear', levels: EAR_FRET_LEVELS },
+];
+
+function buildConfig(kind: DrillKind, level: number, scales: ScaleId[]): DrillConfig {
+  switch (kind) {
+    case 'scale-build':
+    case 'scale-degree':
+      return { kind, scales };
+    default:
+      return { kind, level };
+  }
+}
+
+export function PracticePage() {
+  const { progress, update } = useProgress();
+  const [kind, setKind] = useState<DrillKind>('read-name');
+  const [level, setLevel] = useState(1);
+  const [scales, setScales] = useState<ScaleId[]>(['major', 'natural-minor']);
+  const [running, setRunning] = useState(false);
+
+  const drill = DRILLS.find((d) => d.kind === kind) ?? DRILLS[0];
+  const config = useMemo(() => buildConfig(kind, level, scales), [kind, level, scales]);
+  const key = drillKey(config);
+  const stats = progress.practice[key];
+
+  const chooseKind = (next: DrillKind) => {
+    setKind(next);
+    setLevel(1);
+    setRunning(false);
+  };
+
+  const toggleScale = (id: ScaleId) => {
+    setRunning(false);
+    setScales((current) => {
+      if (current.includes(id)) return current.length > 1 ? current.filter((s) => s !== id) : current;
+      return [...current, id];
+    });
+  };
+
+  const start = () => {
+    setRunning(true);
+    ensureAudio().catch(() => undefined);
+  };
+
+  const groups = [...new Set(DRILLS.map((d) => d.group))];
+
+  return (
+    <div className="page">
+      <h1>Free practice</h1>
+      <p className="lead">
+        Choose a drill and keep going for as long as you like. Every answer counts toward your streak.
+      </p>
+
+      <section className="card practice-setup">
+        <label className="field">
+          <span className="field__label">Drill</span>
+          <select value={kind} onChange={(e) => chooseKind(e.target.value as DrillKind)}>
+            {groups.map((g) => (
+              <optgroup key={g} label={g}>
+                {DRILLS.filter((d) => d.group === g).map((d) => (
+                  <option key={d.kind} value={d.kind}>
+                    {d.name}
+                  </option>
+                ))}
+              </optgroup>
+            ))}
+          </select>
+        </label>
+
+        {drill.levels ? (
+          <label className="field">
+            <span className="field__label">Level</span>
+            <select
+              value={level}
+              onChange={(e) => {
+                setLevel(Number(e.target.value));
+                setRunning(false);
+              }}
+            >
+              {drill.levels.map((l) => (
+                <option key={l.level} value={l.level}>
+                  {l.level}. {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        ) : (
+          <fieldset className="field">
+            <legend className="field__label">Scales</legend>
+            <div className="chips">
+              {SCALE_TYPES.map((s) => (
+                <label key={s.id} className="chip">
+                  <input type="checkbox" checked={scales.includes(s.id)} onChange={() => toggleScale(s.id)} />
+                  <span>{s.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
+
+        <div className="practice-setup__footer">
+          <span className="muted">
+            {stats
+              ? `All-time: ${stats.correct} / ${stats.total} (${Math.round((stats.correct / stats.total) * 100)}%)`
+              : 'No answers yet'}
+          </span>
+          {!running && (
+            <button type="button" className="button button--primary" onClick={start}>
+              Start
+            </button>
+          )}
+        </div>
+      </section>
+
+      {running && (
+        <section className="card">
+          <DrillRunner
+            key={key}
+            config={config}
+            length={null}
+            onResult={(correct) => update((p) => recordPractice(p, key, correct, new Date()))}
+          />
+        </section>
+      )}
+    </div>
+  );
+}

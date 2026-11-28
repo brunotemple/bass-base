@@ -1,3 +1,48 @@
 # Bass Base
 
-An interactive web app for learning bass: bass clef reading, scales and ear training.
+An interactive web app for learning bass: reading the bass clef, scales on the neck and ear training,
+with short guided lessons and free practice.
+
+## Features
+
+- **Reading:** six lessons from the staff lines up to ledger lines and accidentals. Name the note, then
+  find it on the fretboard.
+- **Scales:** major, natural minor, both pentatonics, blues, Dorian and Mixolydian. Play them on the neck
+  note by note, and spell their degrees in any key.
+- **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
+- **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
+- **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser.
+- **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
+  the low notes.
+- Installable as a PWA and usable offline once loaded.
+
+Bass is written an octave above its sounding pitch. The app follows that standard: the open E string
+sounds E1 but is written on the first ledger line below the bass staff (E2).
+
+## Development
+
+Requires Node 22.
+
+```sh
+npm install
+npm run dev        # start the dev server
+npm test           # unit and component tests (Vitest)
+npm run e2e        # end-to-end tests (Playwright, builds first)
+npm run lint       # oxlint
+npm run typecheck  # tsc
+npm run format     # prettier
+npm run build      # production build in dist/
+```
+
+The build uses a relative base and hash routing, so `dist/` can be served from any static host or
+subfolder (for example GitHub Pages).
+
+See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conventions.
+
+## Credits
+
+- Electric bass samples by Karoryfer Samples, edited and distributed in
+  [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky,
+  licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+- [Tone.js](https://tonejs.github.io/) (MIT) for audio and [VexFlow](https://www.vexflow.com/) (MIT) for
+  notation, with the Bravura and Academico fonts (SIL Open Font License 1.1).

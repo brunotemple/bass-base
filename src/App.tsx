@@ -1,0 +1,30 @@
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { Layout } from './components/Layout';
+import { ProgressProvider } from './progress/ProgressContext';
+import { AboutPage } from './pages/AboutPage';
+import { ExplorerPage } from './pages/ExplorerPage';
+import { HomePage } from './pages/HomePage';
+import { LessonPage } from './pages/LessonPage';
+import { PracticePage } from './pages/PracticePage';
+import { SkillPage } from './pages/SkillPage';
+
+/** Hash routing keeps the app working on any static host, including subfolders. */
+export default function App() {
+  return (
+    <ProgressProvider>
+      <HashRouter>
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<HomePage />} />
+            <Route path="learn/:skill" element={<SkillPage />} />
+            <Route path="lesson/:lessonId" element={<LessonPage />} />
+            <Route path="practice" element={<PracticePage />} />
+            <Route path="explore" element={<ExplorerPage />} />
+            <Route path="about" element={<AboutPage />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Route>
+        </Routes>
+      </HashRouter>
+    </ProgressProvider>
+  );
+}

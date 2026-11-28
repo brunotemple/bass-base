@@ -1,0 +1,136 @@
+/**
+ * Learner progress, saved in this browser only (no account in v1).
+ *
+ * Everything that touches localStorage is wrapped in try/catch: storage can be
+ * unavailable (private mode, blocked site data), and the app must still work.
+ */
+
+export interface LessonRecord {
+  completed: boolean;
+  /** Best score from 0 to 1. */
+  bestScore: number;
+  attempts: number;
+}
+
+export interface PracticeRecord {
+  correct: number;
+  total: number;
+}
+
+export interface Settings {
+  /** Play everything an octave higher for small speakers. */
+  octaveUp: boolean;
+}
+
+export interface Progress {
+  version: 1;
+  lessons: Record<string, LessonRecord>;
+  /** Keyed by drill key, e.g. "interval:2". */
+  practice: Record<string, PracticeRecord>;
+  streak: { lastDay: string | null; count: number };
+  settings: Settings;
+}
+
+export const STORAGE_KEY = 'bass-base:progress:v1';
+
+export function emptyProgress(): Progress {
+  return {
+    version: 1,
+    lessons: {},
+    practice: {},
+    streak: { lastDay: null, count: 0 },
+    settings: { octaveUp: false },
+  };
+}
+
+export function loadProgress(storage: Storage | undefined = safeStorage()): Progress {
+  try {
+    const raw = storage?.getItem(STORAGE_KEY);
+    if (!raw) return emptyProgress();
+    const parsed = JSON.parse(raw) as Partial<Progress>;
+    if (parsed.version !== 1) return emptyProgress();
+    const base = emptyProgress();
+    return {
+      ...base,
+      ...parsed,
+      streak: { ...base.streak, ...parsed.streak },
+      settings: { ...base.settings, ...parsed.settings },
+    };
+  } catch {
+    return emptyProgress();
+  }
+}
+
+export function saveProgress(progress: Progress, storage: Storage | undefined = safeStorage()): void {
+  try {
+    storage?.setItem(STORAGE_KEY, JSON.stringify(progress));
+  } catch {
+    // Storage full or blocked: progress lives for this session only.
+  }
+}
+
+function safeStorage(): Storage | undefined {
+  try {
+    return typeof window === 'undefined' ? undefined : window.localStorage;
+  } catch {
+    return undefined;
+  }
+}
+
+/** Local calendar day, e.g. "2026-11-28". */
+export function dayKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, '0');
+  const d = String(date.getDate()).padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function daysBetween(a: string, b: string): number {
+  const [ay, am, ad] = a.split('-').map(Number);
+  const [by, bm, bd] = b.split('-').map(Number);
+  return Math.round((Date.UTC(by, bm - 1, bd) - Date.UTC(ay, am - 1, ad)) / 86_400_000);
+}
+
+/** Count today as a practice day, extending or restarting the streak. */
+export function touchStreak(progress: Progress, now: Date): Progress {
+  const today = dayKey(now);
+  const { lastDay, count } = progress.streak;
+  if (lastDay === today) return progress;
+  const next = lastDay !== null && daysBetween(lastDay, today) === 1 ? count + 1 : 1;
+  return { ...progress, streak: { lastDay: today, count: next } };
+}
+
+/** Streak to show: zero if the learner missed yesterday. */
+export function currentStreak(progress: Progress, now: Date): number {
+  const { lastDay, count } = progress.streak;
+  if (!lastDay) return 0;
+  return daysBetween(lastDay, dayKey(now)) <= 1 ? count : 0;
+}
+
+export function recordLesson(
+  progress: Progress,
+  lessonId: string,
+  score: number,
+  passed: boolean,
+  now: Date,
+): Progress {
+  const prev = progress.lessons[lessonId] ?? { completed: false, bestScore: 0, attempts: 0 };
+  const lessons = {
+    ...progress.lessons,
+    [lessonId]: {
+      completed: prev.completed || passed,
+      bestScore: Math.max(prev.bestScore, score),
+      attempts: prev.attempts + 1,
+    },
+  };
+  return touchStreak({ ...progress, lessons }, now);
+}
+
+export function recordPractice(progress: Progress, drillKey: string, correct: boolean, now: Date): Progress {
+  const prev = progress.practice[drillKey] ?? { correct: 0, total: 0 };
+  const practice = {
+    ...progress.practice,
+    [drillKey]: { correct: prev.correct + (correct ? 1 : 0), total: prev.total + 1 },
+  };
+  return touchStreak({ ...progress, practice }, now);
+}
