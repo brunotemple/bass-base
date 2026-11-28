@@ -1332,3 +1332,64 @@ input[type='range'] {
   color: var(--bad);
   font-size: 0.9rem;
 }
+
+/* ── Audio input ────────────────────────────────────── */
+
+.input-settings h2 {
+  margin-top: 0;
+}
+
+.input-settings__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.75rem 0;
+}
+
+.input-settings__fields .field {
+  flex: 1 1 220px;
+}
+
+.input-settings__fields select {
+  width: 100%;
+}
+
+.input-settings__warning {
+  color: var(--hint);
+}
+
+.input-settings__level {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.input-settings__advice {
+  margin: 0;
+  font-weight: 600;
+}
+
+.level-meter {
+  height: 12px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow: hidden;
+}
+
+.level-meter__fill {
+  height: 100%;
+  background: var(--muted);
+  transition: width 0.08s linear;
+}
+
+.level-meter--good .level-meter__fill {
+  background: var(--good);
+}
+
+.level-meter--quiet .level-meter__fill {
+  background: var(--hint);
+}
+
+.level-meter--loud .level-meter__fill {
+  background: var(--bad);
+}

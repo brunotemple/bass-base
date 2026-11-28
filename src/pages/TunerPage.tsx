@@ -1,4 +1,5 @@
 import { useMicReading, useMicStatus } from '../audio/useMicrophone';
+import { InputSettings } from '../components/InputSettings';
 import { LatencyCalibration } from '../components/LatencyCalibration';
 import { MicPanel } from '../components/MicPanel';
 import { STRINGS } from '../music/fretboard';
@@ -47,6 +48,7 @@ export function TunerPage() {
           </p>
         </section>
       )}
+      <InputSettings />
       <LatencyCalibration />
     </div>
   );

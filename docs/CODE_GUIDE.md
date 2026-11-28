@@ -10,7 +10,7 @@ src/
               drill kind. DrillRunner runs a sequence of questions and keeps score.
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
-              input: pitch.ts and onset.ts (pure, tested) + mic.ts (Web Audio, pitchy, and the
+              input: pitch.ts, onset.ts and input.ts (pure, tested) + mic.ts (Web Audio, pitchy, and the
               onsetWorklet.ts AudioWorklet).
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
               sync.ts: what syncs to the cloud and how two copies merge (pure, tested).
@@ -18,7 +18,7 @@ src/
               lazily through loadCloud.ts), ProgressSync (when to merge and write, tested with fakes),
               CloudProvider and useCloud.
   components/ Shared UI: Staff and RhythmStaff (VexFlow), Fretboard (SVG), NamePad, PlayButton,
-              MicPanel, LatencyCalibration, AccountMenu, Layout.
+              MicPanel, InputSettings, LatencyCalibration, AccountMenu, Layout.
   pages/      One component per route.
 e2e/          Playwright tests.
 rules/        Firestore security rules tests (`pnpm test:rules`, runs in the emulator).
@@ -57,6 +57,11 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
   `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
   `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
   recording through Chromium's fake microphone.
+- **Input choice.** The input device and interface input (`inputDeviceId`, `inputChannel`) are
+  device settings; `ProgressProvider` passes them to `microphone.configure`, which restarts listening
+  when they change. Build getUserMedia constraints with `micConstraints` in `audio/input.ts` so
+  speech processing stays off. `e2e/interface.spec.ts` feeds a stereo file with the bass on input 2
+  only, to prove the channel choice is honoured.
 - **Rhythm and timing.** Rhythms are `RhythmEvent` lists built from whole-beat chunks in
   `music/rhythm.ts`, so every bar fills 4/4 and beams stay inside a beat. Write examples with
   `parseRhythm` (`"q. 8 | 8 8~ 8 8 h"`). All times compared in grading are on the `performance.now()`
