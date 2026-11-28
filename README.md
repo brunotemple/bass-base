@@ -42,6 +42,20 @@ pnpm build          # production build in dist/
 The build uses a relative base and hash routing, so `dist/` can be served from any static host or
 subfolder (for example GitHub Pages).
 
+## Deployment
+
+The app is hosted on Firebase Hosting (project `bass-base`): https://bass-base.web.app. The
+`Deploy` workflow builds and deploys every push to `main` to the live site, and gives each pull
+request a preview link that expires after 7 days. `firebase.json` sets caching: hashed assets are
+cached for a year, while `index.html` and the service worker are always revalidated so updates
+reach users.
+
+The workflow needs a `FIREBASE_SERVICE_ACCOUNT_BASS_BASE` repository secret. The easiest way to
+create it is `pnpm dlx firebase-tools@15.36.0 login`, then
+`pnpm dlx firebase-tools@15.36.0 init hosting:github` from the repo root. Discard the workflow files
+it writes; `.github/workflows/deploy.yml` already does the job. To deploy by hand instead, run
+`pnpm deploy:firebase`.
+
 See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conventions.
 
 ## Credits
