@@ -56,5 +56,5 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
   `public/samples` before changing thresholds.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
-- **Formatting and checks.** Prettier (`npm run format`), oxlint, `tsc` in strict mode. CI runs all of
+- **Formatting and checks.** Prettier (`pnpm format`), oxlint, `tsc` in strict mode. CI runs all of
   them plus unit and e2e tests.

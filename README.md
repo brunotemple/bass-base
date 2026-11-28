@@ -26,17 +26,17 @@ sounds E1 but is written on the first ledger line below the bass staff (E2).
 
 ## Development
 
-Requires Node 22.
+Requires Node 22 and pnpm 10 (`corepack enable` picks the version pinned in `package.json`).
 
 ```sh
-npm install
-npm run dev        # start the dev server
-npm test           # unit and component tests (Vitest)
-npm run e2e        # end-to-end tests (Playwright, builds first)
-npm run lint       # oxlint
-npm run typecheck  # tsc
-npm run format     # prettier
-npm run build      # production build in dist/
+pnpm install
+pnpm dev            # start the dev server
+pnpm test           # unit and component tests (Vitest)
+pnpm e2e            # end-to-end tests (Playwright, builds first)
+pnpm lint           # oxlint
+pnpm typecheck      # tsc
+pnpm format         # prettier
+pnpm build          # production build in dist/
 ```
 
 The build uses a relative base and hash routing, so `dist/` can be served from any static host or
