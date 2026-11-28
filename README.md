@@ -13,7 +13,8 @@ with short guided lessons and free practice.
   note by note, and spell their degrees in any key.
 - **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
-- **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser.
+- **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser. Sign in with
+  Google to save it to your account and pick up on another device.
 - **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
   (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner, mic check and
   timing calibration.
@@ -32,6 +33,7 @@ Requires Node 22 and pnpm 10 (`corepack enable` picks the version pinned in `pac
 pnpm install
 pnpm dev            # start the dev server
 pnpm test           # unit and component tests (Vitest)
+pnpm test:rules     # Firestore security rules tests (needs Java 21 for the emulator)
 pnpm e2e            # end-to-end tests (Playwright, builds first)
 pnpm lint           # oxlint
 pnpm typecheck      # tsc
@@ -55,6 +57,29 @@ create it is `pnpm dlx firebase-tools@15.36.0 login`, then
 `pnpm dlx firebase-tools@15.36.0 init hosting:github` from the repo root. Discard the workflow files
 it writes; `.github/workflows/deploy.yml` already does the job. To deploy by hand instead, run
 `pnpm deploy:firebase`.
+
+## Cloud save
+
+Signing in uses Firebase Authentication (Google provider) and stores one Firestore document per
+learner at `users/{uid}` (database in `nam5`, US multi-region). Progress always saves to the browser
+first and syncs when online, so the app keeps working offline. Two devices merge rather than
+overwrite each other: completed lessons, best scores and the longer practice record win. Device
+settings (speaker mode, latency calibration) stay on each device. The Firebase SDK is downloaded
+only when someone signs in.
+
+`firestore.rules` lets each signed-in user read and write only their own document. The deploy
+workflow only deploys Hosting, so after changing the rules, publish them in the Firebase console
+(Firestore, Rules) or with `pnpm dlx firebase-tools@15.36.0 deploy --only firestore:rules`, and run
+`pnpm test:rules` first.
+
+Google sign-in works on `localhost` and `bass-base.web.app`. Pull request preview links aren't
+authorized domains, so sign-in shows an error there. To try sign-in and sync locally without the
+real project, start the emulators and point the dev server at them:
+
+```sh
+pnpm dlx firebase-tools@15.36.0 emulators:start --only auth,firestore --project bass-base
+VITE_FIREBASE_EMULATORS=true pnpm dev
+```
 
 See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conventions.
 
