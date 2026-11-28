@@ -16,8 +16,9 @@ with short guided lessons and free practice.
 - **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser. Sign in with
   Google to save it to your account and pick up on another device.
 - **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
-  (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner, mic check and
-  timing calibration.
+  (pitch detection runs on your device; nothing is recorded or uploaded). Works with an audio interface:
+  pick the device and the input the bass is plugged into, and set the gain with the level meter. Includes a
+  tuner, mic check and timing calibration.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.

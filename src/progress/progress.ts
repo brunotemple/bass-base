@@ -27,7 +27,13 @@ export interface Settings {
    */
   tapLatencyMs: number;
   micLatencyMs: number;
+  /** Audio input to listen to (a mic or an audio interface); '' means the browser's default. */
+  inputDeviceId: string;
+  /** Which input of a two-input interface carries the bass. */
+  inputChannel: InputChannel;
 }
+
+export type InputChannel = 'both' | 'input1' | 'input2';
 
 export interface Progress {
   version: 1;
@@ -46,7 +52,7 @@ export function emptyProgress(): Progress {
     lessons: {},
     practice: {},
     streak: { lastDay: null, count: 0 },
-    settings: { octaveUp: false, tapLatencyMs: 0, micLatencyMs: 0 },
+    settings: { octaveUp: false, tapLatencyMs: 0, micLatencyMs: 0, inputDeviceId: '', inputChannel: 'both' },
   };
 }
 

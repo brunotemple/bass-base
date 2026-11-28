@@ -1,8 +1,10 @@
 import { PitchDetector } from 'pitchy';
 import { isAppAudioPlaying } from './bass';
+import { channelIndex, micConstraints, peakOf } from './input';
 import { contextToPerformanceMs } from './metronome';
 import { ONSET_PROCESSOR } from './onset';
 import { NoteTracker, nearestNote, rms } from './pitch';
+import type { InputChannel } from '../progress/progress';
 
 /**
  * Microphone pitch detection for checking notes played on a real bass.
@@ -21,8 +23,10 @@ export type MicStatus = 'idle' | 'requesting' | 'listening' | 'denied' | 'unsupp
 export interface MicReading {
   /** performance.now() when the reading was taken; it covers the last 85 ms or so. */
   time: number;
-  /** Signal level, 0 to 1. */
+  /** Signal level (RMS), 0 to 1. */
   level: number;
+  /** Highest absolute sample in the window, 0 to 1; 1 means clipping. */
+  peak: number;
   /** Nearest note and cents, or null when no clear pitch. */
   midi: number | null;
   cents: number;
@@ -35,6 +39,18 @@ type NoteListener = (midi: number) => void;
 /** Called with the performance.now() time of a note attack, before latency calibration. */
 type OnsetListener = (timeMs: number) => void;
 type StatusListener = (status: MicStatus) => void;
+
+export interface InputSettings {
+  deviceId: string;
+  channel: InputChannel;
+}
+
+export interface InputInfo {
+  /** Channels the open input delivers: 2 for a two-input interface, usually 1 for a mic. */
+  channelCount: number;
+  /** The saved input isn't connected, so the browser's default input is in use. */
+  deviceMissing: boolean;
+}
 
 const WINDOW = 4096;
 const TICK_MS = 30;
@@ -57,6 +73,18 @@ class Microphone {
   private onsetListeners = new Set<OnsetListener>();
   /** False when this browser can't run the onset worklet; rhythm drills then offer tapping only. */
   onsetsAvailable = false;
+  private input: InputSettings = { deviceId: '', channel: 'both' };
+  info: InputInfo = { channelCount: 1, deviceMissing: false };
+
+  /** Choose the input; restarts listening if it changed while on. */
+  configure(input: InputSettings): void {
+    if (input.deviceId === this.input.deviceId && input.channel === this.input.channel) return;
+    this.input = input;
+    if (this.status === 'listening') {
+      this.stop();
+      void this.start();
+    }
+  }
 
   private setStatus(status: MicStatus) {
     this.status = status;
@@ -70,11 +98,23 @@ class Microphone {
       return;
     }
     this.setStatus('requesting');
+    let deviceMissing = false;
     try {
-      this.stream = await navigator.mediaDevices.getUserMedia({
-        // Processing meant for speech distorts or removes low notes.
-        audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
-      });
+      try {
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          audio: micConstraints(this.input.deviceId, this.input.channel),
+        });
+      } catch (error) {
+        // The saved input was unplugged: fall back to the default one.
+        const missing =
+          error instanceof DOMException &&
+          (error.name === 'OverconstrainedError' || error.name === 'NotFoundError');
+        if (!missing || !this.input.deviceId) throw error;
+        deviceMissing = true;
+        this.stream = await navigator.mediaDevices.getUserMedia({
+          audio: micConstraints('', this.input.channel),
+        });
+      }
     } catch (error) {
       const denied =
         error instanceof DOMException && (error.name === 'NotAllowedError' || error.name === 'SecurityError');
@@ -84,7 +124,13 @@ class Microphone {
     try {
       this.context = new AudioContext();
       await this.context.resume();
-      const source = this.context.createMediaStreamSource(this.stream);
+      const channelCount = this.stream.getAudioTracks()[0]?.getSettings().channelCount ?? 1;
+      this.info = { channelCount, deviceMissing };
+      const source = this.listenedChannel(
+        this.context,
+        this.context.createMediaStreamSource(this.stream),
+        channelCount,
+      );
       this.analyser = this.context.createAnalyser();
       this.analyser.fftSize = WINDOW;
       source.connect(this.analyser);
@@ -98,7 +144,20 @@ class Microphone {
     }
   }
 
-  private async startOnsets(context: AudioContext, source: MediaStreamAudioSourceNode): Promise<void> {
+  /** The whole input, or just the interface input the bass is plugged into. */
+  private listenedChannel(context: AudioContext, source: AudioNode, channelCount: number): AudioNode {
+    const index = channelIndex(this.input.channel, channelCount);
+    if (index === null) return source;
+    const splitter = context.createChannelSplitter(channelCount);
+    const mono = context.createGain();
+    mono.channelCount = 1;
+    mono.channelCountMode = 'explicit';
+    source.connect(splitter);
+    splitter.connect(mono, index);
+    return mono;
+  }
+
+  private async startOnsets(context: AudioContext, source: AudioNode): Promise<void> {
     try {
       const { default: url } = await import('./onsetWorklet.ts?worker&url');
       await context.audioWorklet.addModule(url);
@@ -138,11 +197,14 @@ class Microphone {
     const now = performance.now();
     if (isAppAudioPlaying(now)) {
       this.tracker.reset();
-      this.readingListeners.forEach((l) => l({ time: now, level: 0, midi: null, cents: 0, muted: true }));
+      this.readingListeners.forEach((l) =>
+        l({ time: now, level: 0, peak: 0, midi: null, cents: 0, muted: true }),
+      );
       return;
     }
     this.analyser.getFloatTimeDomainData(this.buffer);
     const level = rms(this.buffer);
+    const peak = peakOf(this.buffer);
     let midi: number | null = null;
     let cents = 0;
     let frequency = 0;
@@ -151,7 +213,7 @@ class Microphone {
       [frequency, clarity] = this.detector.findPitch(this.buffer, this.context.sampleRate);
       if (clarity >= MIN_CLARITY && frequency > 0) ({ midi, cents } = nearestNote(frequency));
     }
-    this.readingListeners.forEach((l) => l({ time: now, level, midi, cents, muted: false }));
+    this.readingListeners.forEach((l) => l({ time: now, level, peak, midi, cents, muted: false }));
     const onset = this.tracker.push({ frequency, clarity, level, time: now });
     if (onset !== null) this.noteListeners.forEach((l) => l(onset));
   }

@@ -68,7 +68,17 @@ describe('mergeSynced', () => {
   });
 
   it('leaves device settings alone when merging into local progress', () => {
-    const local = { ...emptyProgress(), settings: { octaveUp: true, tapLatencyMs: 40, micLatencyMs: 70 } };
+    const local = {
+      ...emptyProgress(),
+      settings: {
+        ...emptyProgress().settings,
+        octaveUp: true,
+        tapLatencyMs: 40,
+        micLatencyMs: 70,
+        inputDeviceId: 'scarlett',
+        inputChannel: 'input1' as const,
+      },
+    };
     const merged = mergeIntoLocal(local, a);
     expect(merged.settings).toEqual(local.settings);
     expect(merged.lessons).toEqual(a.lessons);
