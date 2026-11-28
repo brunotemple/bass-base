@@ -1,3 +1,5 @@
 # Bass Base
 
-Follow docs/CODE_GUIDE.md for structure and conventions. Before pushing, run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`.
+Follow docs/CODE_GUIDE.md for structure and conventions. Before pushing, run `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` and `pnpm build`.
+
+Use pnpm, not npm: the lockfile is `pnpm-lock.yaml`.
