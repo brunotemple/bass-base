@@ -8,6 +8,7 @@ const NAV = [
   { to: '/learn/ear', label: 'Ear' },
   { to: '/practice', label: 'Practice' },
   { to: '/explore', label: 'Explorer' },
+  { to: '/tuner', label: 'Tuner' },
 ];
 
 export function Layout() {

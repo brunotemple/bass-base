@@ -1,0 +1,21 @@
+import { expect, test } from '@playwright/test';
+
+// The fake microphone plays a recorded A♯1 (A string, fret 1) on a loop.
+
+test('tuner hears the bass note from the microphone', async ({ page }) => {
+  await page.goto('/#/tuner');
+  await page.getByRole('button', { name: 'Turn on microphone' }).click();
+  await expect(page.getByTestId('tuner-note')).toHaveText('A♯', { timeout: 10_000 });
+  await expect(page.getByLabel('Hearing A♯1')).toBeVisible();
+});
+
+test('a played note answers a reading drill', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('read-fret');
+  await page.getByRole('radio', { name: 'Playing my bass' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('Play this note on your bass.')).toBeVisible();
+  // Whatever note was asked, hearing A♯1 must produce a verdict.
+  await expect(page.getByRole('status')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Score \d \/ 1/)).toBeVisible();
+});

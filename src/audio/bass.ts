@@ -79,12 +79,24 @@ export interface PlayOptions {
 }
 
 let pendingTimers: number[] = [];
+/** performance.now() until which the app's own sound may still be ringing. */
+let busyUntil = 0;
+const RELEASE_TAIL_MS = 800;
+
+/**
+ * True while the app is making sound. The microphone ignores input during
+ * this time so it doesn't mistake the app's notes for the learner's.
+ */
+export function isAppAudioPlaying(now: number = performance.now()): boolean {
+  return now < busyUntil;
+}
 let pendingFinishes: (() => void)[] = [];
 
 /** Stop any scheduled callbacks and silence ringing notes. */
 export function stopAll(): void {
   pendingTimers.forEach((id) => window.clearTimeout(id));
   pendingTimers = [];
+  busyUntil = Math.min(busyUntil, performance.now() + RELEASE_TAIL_MS);
   // Settle anything awaiting a sequence that was cut short.
   const finishes = pendingFinishes;
   pendingFinishes = [];
@@ -107,6 +119,7 @@ export async function playSequence(midis: readonly number[], options: PlayOption
   const { Tone, sampler } = await ensureAudio();
   stopAll();
   const start = Tone.now() + 0.05;
+  busyUntil = performance.now() + (0.05 + (midis.length - 1) * gap + duration) * 1000 + RELEASE_TAIL_MS;
   midis.forEach((midi, i) => {
     const note = Tone.Frequency(midi + 12 * octaveShift, 'midi').toNote();
     sampler.triggerAttackRelease(note, duration, start + i * gap);

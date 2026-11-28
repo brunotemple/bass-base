@@ -1,4 +1,7 @@
+import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
+
+const MIC_FIXTURE = fileURLToPath(new URL('./e2e/fixtures/bass-a-sharp-1.wav', import.meta.url));
 
 export default defineConfig({
   testDir: './e2e',
@@ -11,8 +14,24 @@ export default defineConfig({
     trace: 'off',
   },
   projects: [
-    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
-    { name: 'phone', use: { ...devices['Pixel 7'] } },
+    { name: 'desktop', testIgnore: /mic\.spec/, use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', testIgnore: /mic\.spec/, use: { ...devices['Pixel 7'] } },
+    {
+      // Chromium's fake microphone loops a recorded bass note (A♯1, A string fret 1).
+      name: 'mic',
+      testMatch: /mic\.spec/,
+      use: {
+        ...devices['Desktop Chrome'],
+        permissions: ['microphone'],
+        launchOptions: {
+          args: [
+            '--use-fake-ui-for-media-stream',
+            '--use-fake-device-for-media-stream',
+            `--use-file-for-fake-audio-capture=${MIC_FIXTURE}`,
+          ],
+        },
+      },
+    },
   ],
   webServer: {
     command: 'pnpm build && pnpm exec vite preview --port 4173 --strictPort',

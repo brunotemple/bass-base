@@ -20,15 +20,18 @@ import { STRINGS, midiAt, positionsOf, soundingMidi, type FretPosition } from '.
 import { pick, pickDifferent, randomInt, shuffle, type Rng } from '../music/random';
 import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS, levelOf } from './levels';
 
+/** How the learner answers fretboard drills: tap the screen, or play the real bass into the mic. */
+export type AnswerInput = 'tap' | 'mic';
+
 /** What a drill practises. Stored in lessons and in practice progress. */
 export type DrillConfig =
   | { kind: 'read-name'; level: number }
-  | { kind: 'read-fret'; level: number }
+  | { kind: 'read-fret'; level: number; input?: AnswerInput }
   | { kind: 'interval'; level: number }
   | { kind: 'scale-quality'; level: number }
-  | { kind: 'ear-fret'; level: number }
+  | { kind: 'ear-fret'; level: number; input?: AnswerInput }
   | { kind: 'scale-degree'; scales: ScaleId[] }
-  | { kind: 'scale-build'; scales: ScaleId[] };
+  | { kind: 'scale-build'; scales: ScaleId[]; input?: AnswerInput };
 
 export type DrillKind = DrillConfig['kind'];
 
@@ -41,6 +44,7 @@ export interface ReadNameQuestion {
 
 export interface ReadFretQuestion {
   kind: 'read-fret';
+  input: AnswerInput;
   /** Written pitch shown on the staff. */
   note: SpelledNote;
 }
@@ -63,6 +67,7 @@ export interface ScaleQualityQuestion {
 
 export interface EarFretQuestion {
   kind: 'ear-fret';
+  input: AnswerInput;
   root: FretPosition;
   /** Sounding pitch to find. */
   targetMidi: number;
@@ -80,6 +85,7 @@ export interface ScaleDegreeQuestion {
 
 export interface ScaleBuildQuestion {
   kind: 'scale-build';
+  input: AnswerInput;
   root: PitchName;
   scale: ScaleId;
   /** Sounding pitches to play in order, root first, octave last. */
@@ -161,7 +167,11 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
     }
     case 'read-fret': {
       const prev = previous?.kind === 'read-fret' ? previous.note : undefined;
-      return { kind: 'read-fret', note: pickReadingNote(config.level, rng, prev) };
+      return {
+        kind: 'read-fret',
+        input: config.input ?? 'tap',
+        note: pickReadingNote(config.level, rng, prev),
+      };
     }
     case 'interval': {
       const def = levelOf(INTERVAL_LEVELS, config.level);
@@ -197,7 +207,7 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
       const prevTarget =
         previous?.kind === 'ear-fret' ? previous.targetMidi - midiAt(previous.root) : undefined;
       const semis = pickDifferent(def.semitones, prevTarget, (a, b) => a === b, rng);
-      return { kind: 'ear-fret', root, targetMidi: midiAt(root) + semis };
+      return { kind: 'ear-fret', input: config.input ?? 'tap', root, targetMidi: midiAt(root) + semis };
     }
     case 'scale-degree': {
       const scale = pick(config.scales, rng);
@@ -222,6 +232,7 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
       const midis = scaleSemitones(scale).map((s) => rootMidi + s);
       return {
         kind: 'scale-build',
+        input: config.input ?? 'tap',
         root,
         scale,
         midis,
