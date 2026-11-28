@@ -53,3 +53,36 @@ test('page never scrolls sideways', async ({ page }) => {
     expect(overflow, path).toBeLessThanOrEqual(0);
   }
 });
+
+test('a rhythm lesson counts in, follows the line and grades it', async ({ page }) => {
+  await page.goto('/#/lesson/rhythm-1');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
+  await expect(page.getByRole('heading', { name: 'Beats and bars' })).toBeVisible();
+  await expect(page.locator('.staff svg')).toBeVisible();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Question 1 of 5')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Tap here or press Space' })).toBeDisabled();
+
+  await page.getByRole('button', { name: 'Start', exact: true }).click();
+  await expect(page.locator('.rhythm__count')).toHaveText('1', { timeout: 5_000 });
+  await expect(page.getByRole('button', { name: 'Tap here or press Space' })).toBeEnabled();
+  // Without any taps, every note is missed: 4 count-in beats and 8 line beats at 70 bpm take about 10 s.
+  await expect(page.getByRole('status')).toContainText(/^Not quite0 of \d+ notes on time/, {
+    timeout: 20_000,
+  });
+});
+
+test('the sign-in SDK loads only when someone reaches for sign-in', async ({ page }) => {
+  const firebaseChunks: string[] = [];
+  page.on('request', (request) => {
+    if (/\/assets\/firebase-[^/]*\.js$/.test(request.url())) firebaseChunks.push(request.url());
+  });
+  await page.goto('/');
+  const signIn = page.getByRole('button', { name: 'Sign in' });
+  await expect(signIn).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(firebaseChunks).toEqual([]);
+  await signIn.focus();
+  await expect.poll(() => firebaseChunks.length).toBeGreaterThan(0);
+});

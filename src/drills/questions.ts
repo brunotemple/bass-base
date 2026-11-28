@@ -17,18 +17,41 @@ import {
   type ScaleId,
 } from '../music/scales';
 import { STRINGS, midiAt, positionsOf, soundingMidi, type FretPosition } from '../music/fretboard';
+import { noteLabel, pitchLabel, spellMidi } from '../music/notes';
 import { pick, pickDifferent, randomInt, shuffle, type Rng } from '../music/random';
-import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS, levelOf } from './levels';
+import {
+  beatMs,
+  gradeTiming,
+  onsetsOf,
+  rhythmLevel,
+  rhythmLine,
+  toleranceFor,
+  totalBeats,
+  type RhythmEvent,
+} from '../music/rhythm';
+import {
+  EAR_FRET_LEVELS,
+  INTERVAL_LEVELS,
+  READING_LEVELS,
+  READ_PLAY_LEVELS,
+  SCALE_QUALITY_LEVELS,
+  levelOf,
+} from './levels';
+
+/** How the learner answers fretboard drills: tap the screen, or play the real bass into the mic. */
+export type AnswerInput = 'tap' | 'mic';
 
 /** What a drill practises. Stored in lessons and in practice progress. */
 export type DrillConfig =
   | { kind: 'read-name'; level: number }
-  | { kind: 'read-fret'; level: number }
+  | { kind: 'read-fret'; level: number; input?: AnswerInput }
   | { kind: 'interval'; level: number }
   | { kind: 'scale-quality'; level: number }
-  | { kind: 'ear-fret'; level: number }
+  | { kind: 'ear-fret'; level: number; input?: AnswerInput }
   | { kind: 'scale-degree'; scales: ScaleId[] }
-  | { kind: 'scale-build'; scales: ScaleId[] };
+  | { kind: 'scale-build'; scales: ScaleId[]; input?: AnswerInput }
+  | { kind: 'rhythm'; level: number; input?: AnswerInput }
+  | { kind: 'read-play'; level: number };
 
 export type DrillKind = DrillConfig['kind'];
 
@@ -41,6 +64,7 @@ export interface ReadNameQuestion {
 
 export interface ReadFretQuestion {
   kind: 'read-fret';
+  input: AnswerInput;
   /** Written pitch shown on the staff. */
   note: SpelledNote;
 }
@@ -63,6 +87,7 @@ export interface ScaleQualityQuestion {
 
 export interface EarFretQuestion {
   kind: 'ear-fret';
+  input: AnswerInput;
   root: FretPosition;
   /** Sounding pitch to find. */
   targetMidi: number;
@@ -80,6 +105,7 @@ export interface ScaleDegreeQuestion {
 
 export interface ScaleBuildQuestion {
   kind: 'scale-build';
+  input: AnswerInput;
   root: PitchName;
   scale: ScaleId;
   /** Sounding pitches to play in order, root first, octave last. */
@@ -89,6 +115,29 @@ export interface ScaleBuildQuestion {
   rootPosition: FretPosition;
 }
 
+/** Bars per rhythm question. */
+export const RHYTHM_BARS = 2;
+
+/** Rhythm-only lines sit on the middle line, D: the open D string. */
+const RHYTHM_NOTE: SpelledNote = { letter: 'D', accidental: 0, octave: 3 };
+
+export interface RhythmQuestion {
+  kind: 'rhythm';
+  input: AnswerInput;
+  events: RhythmEvent[];
+  bpm: number;
+  /** Written pitch every note is shown on. */
+  note: SpelledNote;
+}
+
+export interface ReadPlayQuestion {
+  kind: 'read-play';
+  events: RhythmEvent[];
+  bpm: number;
+  /** Written pitch for each event, aligned with `events` (a rest's entry is not shown). */
+  notes: SpelledNote[];
+}
+
 export type Question =
   | ReadNameQuestion
   | ReadFretQuestion
@@ -96,7 +145,9 @@ export type Question =
   | ScaleQualityQuestion
   | EarFretQuestion
   | ScaleDegreeQuestion
-  | ScaleBuildQuestion;
+  | ScaleBuildQuestion
+  | RhythmQuestion
+  | ReadPlayQuestion;
 
 /** Lowest and highest sounding root used by the ear drills. */
 const EAR_ROOT_LOW = 28; // E1, open E string
@@ -116,7 +167,7 @@ function sameNote(a: SpelledNote, b: SpelledNote): boolean {
   return a.letter === b.letter && a.accidental === b.accidental && a.octave === b.octave;
 }
 
-function pickReadingNote(level: number, rng: Rng, previous?: SpelledNote): SpelledNote {
+function readingCandidates(level: number): SpelledNote[] {
   const def = levelOf(READING_LEVELS, level);
   let candidates = def.notes;
   if (def.accidentals) {
@@ -125,8 +176,37 @@ function pickReadingNote(level: number, rng: Rng, previous?: SpelledNote): Spell
     );
   }
   // E♭ below the staff would sound below the open E string.
-  candidates = candidates.filter((n) => positionsOf(soundingMidi(midiOf(n))).length > 0);
-  return pickDifferent(candidates, previous, sameNote, rng);
+  return candidates.filter((n) => positionsOf(soundingMidi(midiOf(n))).length > 0);
+}
+
+function pickReadingNote(level: number, rng: Rng, previous?: SpelledNote): SpelledNote {
+  return pickDifferent(readingCandidates(level), previous, sameNote, rng);
+}
+
+/** Largest leap between consecutive notes of a read-and-play line, in semitones. */
+export const MAX_LEAP = 7;
+
+/** Written notes for a line: a new note for each attack, within a fifth of the last; ties hold. */
+function lineNotes(events: readonly RhythmEvent[], readingLevel: number, rng: Rng): SpelledNote[] {
+  const candidates = readingCandidates(readingLevel);
+  const notes: SpelledNote[] = [];
+  let last: SpelledNote | undefined;
+  events.forEach((e, i) => {
+    if (i > 0 && events[i - 1].tie && last) {
+      notes.push(last);
+      return;
+    }
+    if (e.rest) {
+      notes.push(last ?? RHYTHM_NOTE);
+      return;
+    }
+    const near = last
+      ? candidates.filter((c) => Math.abs(midiOf(c) - midiOf(last as SpelledNote)) <= MAX_LEAP)
+      : candidates;
+    last = pickDifferent(near.length > 1 ? near : candidates, last, sameNote, rng);
+    notes.push(last);
+  });
+  return notes;
 }
 
 /** Root position on the E or A string, frets 0–5, for ear drills. */
@@ -161,7 +241,11 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
     }
     case 'read-fret': {
       const prev = previous?.kind === 'read-fret' ? previous.note : undefined;
-      return { kind: 'read-fret', note: pickReadingNote(config.level, rng, prev) };
+      return {
+        kind: 'read-fret',
+        input: config.input ?? 'tap',
+        note: pickReadingNote(config.level, rng, prev),
+      };
     }
     case 'interval': {
       const def = levelOf(INTERVAL_LEVELS, config.level);
@@ -197,7 +281,7 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
       const prevTarget =
         previous?.kind === 'ear-fret' ? previous.targetMidi - midiAt(previous.root) : undefined;
       const semis = pickDifferent(def.semitones, prevTarget, (a, b) => a === b, rng);
-      return { kind: 'ear-fret', root, targetMidi: midiAt(root) + semis };
+      return { kind: 'ear-fret', input: config.input ?? 'tap', root, targetMidi: midiAt(root) + semis };
     }
     case 'scale-degree': {
       const scale = pick(config.scales, rng);
@@ -222,12 +306,28 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
       const midis = scaleSemitones(scale).map((s) => rootMidi + s);
       return {
         kind: 'scale-build',
+        input: config.input ?? 'tap',
         root,
         scale,
         midis,
         notes: buildScale(root, rootMidi, scale),
         rootPosition: { string: 0, fret: rootMidi - STRINGS[0].openMidi },
       };
+    }
+    case 'rhythm': {
+      const def = rhythmLevel(config.level);
+      return {
+        kind: 'rhythm',
+        input: config.input ?? 'tap',
+        events: rhythmLine(config.level, RHYTHM_BARS, rng),
+        bpm: def.bpm,
+        note: RHYTHM_NOTE,
+      };
+    }
+    case 'read-play': {
+      const def = levelOf(READ_PLAY_LEVELS, config.level);
+      const events = rhythmLine(def.rhythmLevel, RHYTHM_BARS, rng);
+      return { kind: 'read-play', events, bpm: def.bpm, notes: lineNotes(events, def.readingLevel, rng) };
     }
   }
 }
@@ -253,4 +353,95 @@ export function isNameAnswerCorrect(question: ReadNameQuestion, answer: PitchNam
 /** Written spelling helper for showing a sounding pitch on the staff. */
 export function writtenSpelling(soundingNote: SpelledNote): SpelledNote {
   return { ...soundingNote, octave: soundingNote.octave + 1 };
+}
+
+/** What the learner did during a rhythm line, on the performance.now() clock. */
+export interface RhythmAttempt {
+  /** Time of the first beat after the count-in. */
+  startMs: number;
+  /** Attack times (taps or played notes), already corrected for latency. */
+  attacks: number[];
+  /** For read-and-play: the SOUNDING note heard at each attack, or null when unclear. */
+  pitches?: (number | null)[];
+}
+
+export interface RhythmGrade {
+  correct: boolean;
+  /** Indexes of events that were missed, off the beat, or played on the wrong note. */
+  marked: number[];
+  text: string;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** Grade a rhythm or read-and-play attempt: timing first, then pitch for each note on time. */
+export function gradeRhythm(
+  question: RhythmQuestion | ReadPlayQuestion,
+  attempt: RhythmAttempt,
+): RhythmGrade {
+  const beat = beatMs(question.bpm);
+  const tolerance = toleranceFor(question.bpm);
+  const onsets = onsetsOf(question.events);
+  const expected = onsets.map((o) => attempt.startMs + o.beat * beat);
+  const endMs = attempt.startMs + totalBeats(question.events) * beat;
+  // Ignore anything played along with the count-in, or after the line has ended.
+  const inLine = attempt.attacks
+    .map((time, i) => ({ time, pitch: attempt.pitches?.[i] ?? null }))
+    .filter((a) => a.time >= attempt.startMs - tolerance && a.time <= endMs + tolerance);
+  const timing = gradeTiming(
+    expected,
+    inLine.map((a) => a.time),
+    tolerance,
+  );
+
+  const marked: number[] = [];
+  let wrongNotes = 0;
+  let firstWrong = '';
+  timing.matches.forEach((m, k) => {
+    const index = onsets[k].index;
+    if (m === null) {
+      marked.push(index);
+      return;
+    }
+    if (question.kind !== 'read-play') return;
+    const want = soundingMidi(midiOf(question.notes[index]));
+    const heard = inLine[m].pitch;
+    if (heard !== want) {
+      marked.push(index);
+      wrongNotes++;
+      if (!firstWrong) {
+        const name = pitchLabel(question.notes[index]);
+        firstWrong =
+          heard === null
+            ? ` The first one should be ${name}; the mic couldn’t make out the note.`
+            : ` The first was ${noteLabel(spellMidi(heard))} instead of ${name} (${noteLabel(spellMidi(want))}).`;
+      }
+    }
+  });
+
+  const total = onsets.length;
+  const missed = timing.offsets.filter((o) => o === null).length;
+  const onTime = total - missed;
+  const hits = timing.offsets.filter((o): o is number => o !== null);
+  const mean = hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : 0;
+  const lean =
+    hits.length === 0
+      ? ''
+      : Math.abs(mean) < 20
+        ? ' Nicely centred on the beat.'
+        : ` On average you were ${Math.round(Math.abs(mean))} ms ${mean < 0 ? 'early' : 'late'}.`;
+  const attackWord = question.kind === 'rhythm' && question.input === 'tap' ? 'tap' : 'note';
+
+  const correct = timing.correct && wrongNotes === 0;
+  let text: string;
+  if (correct) {
+    text = `All ${plural(total, 'note')} on time${question.kind === 'read-play' ? ' and on the right pitch' : ''}.${lean}`;
+  } else {
+    text = `${onTime} of ${plural(total, 'note')} on time.`;
+    if (missed) text += ` ${missed} missed or off the beat, marked in red.`;
+    if (timing.extras) text += ` ${plural(timing.extras, `extra ${attackWord}`)} between the notes.`;
+    if (wrongNotes) text += ` ${plural(wrongNotes, 'wrong note')}, also in red.${firstWrong}`;
+    text += lean;
+  }
+  return { correct, marked, text };
 }

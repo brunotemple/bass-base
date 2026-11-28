@@ -7,11 +7,17 @@ with short guided lessons and free practice.
 
 - **Reading:** six lessons from the staff lines up to ledger lines and accidentals. Name the note, then
   find it on the fretboard.
+- **Rhythm:** five lessons from quarter notes to syncopation and ties. Read a two-bar line and tap it, or
+  play it, in time with a metronome; then read and play real lines (notes and rhythm) on your bass.
 - **Scales:** major, natural minor, both pentatonics, blues, Dorian and Mixolydian. Play them on the neck
   note by note, and spell their degrees in any key.
 - **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
-- **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser.
+- **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser. Sign in with
+  Google to save it to your account and pick up on another device.
+- **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
+  (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner, mic check and
+  timing calibration.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.
@@ -27,6 +33,7 @@ Requires Node 22 and pnpm 10 (`corepack enable` picks the version pinned in `pac
 pnpm install
 pnpm dev            # start the dev server
 pnpm test           # unit and component tests (Vitest)
+pnpm test:rules     # Firestore security rules tests (needs Java 21 for the emulator)
 pnpm e2e            # end-to-end tests (Playwright, builds first)
 pnpm lint           # oxlint
 pnpm typecheck      # tsc
@@ -37,6 +44,43 @@ pnpm build          # production build in dist/
 The build uses a relative base and hash routing, so `dist/` can be served from any static host or
 subfolder (for example GitHub Pages).
 
+## Deployment
+
+The app is hosted on Firebase Hosting (project `bass-base`): https://bass-base.web.app. The
+`Deploy` workflow builds and deploys every push to `main` to the live site, and gives each pull
+request a preview link that expires after 7 days. `firebase.json` sets caching: hashed assets are
+cached for a year, while `index.html` and the service worker are always revalidated so updates
+reach users.
+
+The workflow needs a `FIREBASE_SERVICE_ACCOUNT_BASS_BASE` repository secret. The easiest way to
+create it is `pnpm dlx firebase-tools@15.36.0 login`, then
+`pnpm dlx firebase-tools@15.36.0 init hosting:github` from the repo root. Discard the workflow files
+it writes; `.github/workflows/deploy.yml` already does the job. To deploy by hand instead, run
+`pnpm deploy:firebase`.
+
+## Cloud save
+
+Signing in uses Firebase Authentication (Google provider) and stores one Firestore document per
+learner at `users/{uid}` (database in `nam5`, US multi-region). Progress always saves to the browser
+first and syncs when online, so the app keeps working offline. Two devices merge rather than
+overwrite each other: completed lessons, best scores and the longer practice record win. Device
+settings (speaker mode, latency calibration) stay on each device. The Firebase SDK is downloaded
+only when someone signs in.
+
+`firestore.rules` lets each signed-in user read and write only their own document. The deploy
+workflow only deploys Hosting, so after changing the rules, publish them in the Firebase console
+(Firestore, Rules) or with `pnpm dlx firebase-tools@15.36.0 deploy --only firestore:rules`, and run
+`pnpm test:rules` first.
+
+Google sign-in works on `localhost` and `bass-base.web.app`. Pull request preview links aren't
+authorized domains, so sign-in shows an error there. To try sign-in and sync locally without the
+real project, start the emulators and point the dev server at them:
+
+```sh
+pnpm dlx firebase-tools@15.36.0 emulators:start --only auth,firestore --project bass-base
+VITE_FIREBASE_EMULATORS=true pnpm dev
+```
+
 See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conventions.
 
 ## Credits
@@ -46,3 +90,4 @@ See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conve
   licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
 - [Tone.js](https://tonejs.github.io/) (MIT) for audio and [VexFlow](https://www.vexflow.com/) (MIT) for
   notation, with the Bravura and Academico fonts (SIL Open Font License 1.1).
+  [pitchy](https://github.com/ianprime0509/pitchy) (MIT) for pitch detection.

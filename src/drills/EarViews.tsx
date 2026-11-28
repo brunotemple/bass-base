@@ -12,6 +12,10 @@ import {
   type ScaleQualityQuestion,
 } from './questions';
 import type { DrillViewProps } from './types';
+import { judgePlayed } from '../audio/pitch';
+import { useMicNotes } from '../audio/useMicrophone';
+import { MicPanel } from '../components/MicPanel';
+import { pitchLabel, spellMidi } from '../music/notes';
 
 /** Play once when the question appears; the learner can replay with the button. */
 function useAutoPlay(play: () => Promise<void>) {
@@ -134,14 +138,30 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
   const play = useCallback(() => playSequence([rootMidi, targetMidi], { gap: 0.9 }), [rootMidi, targetMidi]);
   useAutoPlay(play);
 
+  const mic = question.input === 'mic';
+  const interval = intervalBySemitones(targetMidi - rootMidi).name.toLowerCase();
+
   const handleSelect = (pos: FretPosition) => {
     if (answered) return;
     setPicked(pos);
-    const semis = targetMidi - rootMidi;
-    const interval = intervalBySemitones(semis).name.toLowerCase();
     if (isFretAnswerCorrect(question, pos)) onAnswer(true, `Nice, that's the ${interval} above the root.`);
     else onAnswer(false, `Not quite. The note was the ${interval} above the root (shown in green).`);
   };
+
+  useMicNotes((played) => {
+    if (answered) return;
+    // Playing the root to get your bearings doesn't count as an answer.
+    if (played === rootMidi && targetMidi !== rootMidi) return;
+    const verdict = judgePlayed(targetMidi, played);
+    if (verdict === 'correct') onAnswer(true, `Nice, you played the ${interval} above the root.`);
+    else if (verdict === 'octave')
+      onAnswer(false, `Right note, wrong octave. It was the ${interval} above the root (shown in green).`);
+    else
+      onAnswer(
+        false,
+        `You played ${pitchLabel(spellMidi(played))}. It was the ${interval} above the root (shown in green).`,
+      );
+  }, mic && !answered);
 
   const markers: FretMarker[] = [{ ...root, tone: 'root', label: 'R' }];
   if (answered) {
@@ -153,13 +173,21 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
 
   return (
     <div className="drill">
-      <p className="drill__prompt">You hear the root (R), then another note. Find the second note.</p>
+      <p className="drill__prompt">
+        You hear the root (R), then another note.{' '}
+        {mic ? 'Play the second note on your bass.' : 'Find the second note.'}
+      </p>
       <PlayButton onPlay={play} label="Play again" />
+      {mic && !answered && <MicPanel />}
       <Fretboard
         markers={markers}
-        onSelect={handleSelect}
+        onSelect={mic ? undefined : handleSelect}
         disabled={answered}
-        label="Bass fretboard with the root marked R. Tap the second note."
+        label={
+          mic
+            ? 'Bass fretboard with the root marked R'
+            : 'Bass fretboard with the root marked R. Tap the second note.'
+        }
       />
     </div>
   );

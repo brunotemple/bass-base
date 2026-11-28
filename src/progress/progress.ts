@@ -1,5 +1,6 @@
 /**
- * Learner progress, saved in this browser only (no account in v1).
+ * Learner progress, saved in this browser. Signed-in learners also sync it to
+ * the cloud (see sync.ts and cloud/).
  *
  * Everything that touches localStorage is wrapped in try/catch: storage can be
  * unavailable (private mode, blocked site data), and the app must still work.
@@ -20,6 +21,12 @@ export interface PracticeRecord {
 export interface Settings {
   /** Play everything an octave higher for small speakers. */
   octaveUp: boolean;
+  /**
+   * Measured delay from hearing a click to the app seeing a tap or a played
+   * note, in ms. Subtracted before grading rhythm. Set on the Tuner page.
+   */
+  tapLatencyMs: number;
+  micLatencyMs: number;
 }
 
 export interface Progress {
@@ -39,7 +46,7 @@ export function emptyProgress(): Progress {
     lessons: {},
     practice: {},
     streak: { lastDay: null, count: 0 },
-    settings: { octaveUp: false },
+    settings: { octaveUp: false, tapLatencyMs: 0, micLatencyMs: 0 },
   };
 }
 

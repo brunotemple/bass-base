@@ -3,7 +3,10 @@ import { Staff } from '../components/Staff';
 import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { NamePad } from '../components/NamePad';
 import { playNote } from '../audio/bass';
-import { noteLabel, pitchLabel, type PitchName } from '../music/notes';
+import { noteLabel, pitchLabel, spellMidi, type PitchName } from '../music/notes';
+import { judgePlayed } from '../audio/pitch';
+import { useMicNotes } from '../audio/useMicrophone';
+import { MicPanel } from '../components/MicPanel';
 import { STRINGS, positionsOf, type FretPosition } from '../music/fretboard';
 import { describeStaffPosition } from '../music/staffPosition';
 import {
@@ -47,40 +50,59 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
   const [picked, setPicked] = useState<FretPosition | null>(null);
   const sounding = soundingOf(question.note);
   const correctPositions = positionsOf(sounding);
+  const mic = question.input === 'mic';
+  const name = pitchLabel(question.note);
+  const where = correctPositions
+    .map((p) =>
+      p.fret === 0 ? `open ${STRINGS[p.string].name}` : `${STRINGS[p.string].name} string fret ${p.fret}`,
+    )
+    .join(', ');
 
   const handleSelect = (pos: FretPosition) => {
     if (answered) return;
     setPicked(pos);
     quietly(playNote(sounding));
-    const all = correctPositions.map((p) =>
-      p.fret === 0 ? `open ${STRINGS[p.string].name}` : `${STRINGS[p.string].name} string fret ${p.fret}`,
-    );
     if (isFretAnswerCorrect(question, pos)) {
-      const others = all.length > 1 ? ` Every place to play it: ${all.join(', ')}.` : '';
-      onAnswer(true, `Right, that's ${pitchLabel(question.note)}.${others}`);
+      const others = correctPositions.length > 1 ? ` Every place to play it: ${where}.` : '';
+      onAnswer(true, `Right, that's ${name}.${others}`);
     } else {
-      onAnswer(false, `That's not ${pitchLabel(question.note)}. Look for it at: ${all.join(', ')}.`);
+      onAnswer(false, `That's not ${name}. Look for it at: ${where}.`);
     }
   };
 
+  useMicNotes((played) => {
+    if (answered) return;
+    const verdict = judgePlayed(sounding, played);
+    if (verdict === 'correct') onAnswer(true, `Right, you played ${name}. Every place to play it: ${where}.`);
+    else if (verdict === 'octave')
+      onAnswer(
+        false,
+        `Right letter, but an octave ${played > sounding ? 'too high' : 'too low'}. Play ${name} at: ${where}.`,
+      );
+    else onAnswer(false, `You played ${pitchLabel(spellMidi(played))}. ${name} is at: ${where}.`);
+  }, mic && !answered);
+
   const markers: FretMarker[] = [];
   if (answered) {
-    correctPositions.forEach((p) =>
-      markers.push({ ...p, tone: 'correct', label: pitchLabel(question.note) }),
-    );
+    correctPositions.forEach((p) => markers.push({ ...p, tone: 'correct', label: name }));
     if (picked && !isFretAnswerCorrect(question, picked)) markers.push({ ...picked, tone: 'wrong' });
   }
 
   return (
     <div className="drill">
-      <p className="drill__prompt">Find this note on the neck.</p>
+      <p className="drill__prompt">{mic ? 'Play this note on your bass.' : 'Find this note on the neck.'}</p>
       <Staff notes={[question.note]} label="A bass clef staff with one note to find on the fretboard" />
-      <Fretboard
-        markers={markers}
-        onSelect={handleSelect}
-        disabled={answered}
-        label="Bass fretboard. Tap the fret where this note is played."
-      />
+      {mic && !answered && <MicPanel />}
+      {(!mic || answered) && (
+        <Fretboard
+          markers={markers}
+          onSelect={mic ? undefined : handleSelect}
+          disabled={answered}
+          label={
+            mic ? 'Where this note is played' : 'Bass fretboard. Tap the fret where this note is played.'
+          }
+        />
+      )}
       {answered && (
         <p className="drill__hint">Written {noteLabel(question.note)}, it sounds an octave lower on bass.</p>
       )}

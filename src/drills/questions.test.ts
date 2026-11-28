@@ -4,14 +4,34 @@ import { midiOf, pitchLabel, samePitchName } from '../music/notes';
 import { HIGHEST_MIDI, LOWEST_MIDI, fingeringFor, midiAt, positionsOf } from '../music/fretboard';
 import { scaleType } from '../music/scales';
 import {
+  MAX_LEAP,
+  RHYTHM_BARS,
   createQuestion,
+  gradeRhythm,
   isFretAnswerCorrect,
   isNameAnswerCorrect,
   soundingOf,
   type DrillConfig,
   type Question,
+  type ReadPlayQuestion,
+  type RhythmQuestion,
 } from './questions';
-import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS } from './levels';
+import {
+  EAR_FRET_LEVELS,
+  INTERVAL_LEVELS,
+  READING_LEVELS,
+  READ_PLAY_LEVELS,
+  SCALE_QUALITY_LEVELS,
+} from './levels';
+import {
+  BEATS_PER_BAR,
+  RHYTHM_LEVELS,
+  beatMs,
+  onsetsOf,
+  parseRhythm,
+  toleranceFor,
+  totalBeats,
+} from '../music/rhythm';
 import { drillKey } from './drillKey';
 
 function sample(config: DrillConfig, count = 200): Question[] {
@@ -64,6 +84,7 @@ describe('reading questions', () => {
     // Written E2 is the open E string.
     const fret = {
       kind: 'read-fret' as const,
+      input: 'tap' as const,
       note: { letter: 'E' as const, accidental: 0 as const, octave: 2 },
     };
     expect(isFretAnswerCorrect(fret, { string: 0, fret: 0 })).toBe(true);
@@ -130,6 +151,99 @@ describe('scale questions', () => {
       expect(q.notes.map(midiOf)).toEqual(q.midis);
       expect(fingeringFor(q.midis).map(midiAt)).toEqual(q.midis);
     }
+  });
+});
+
+describe('rhythm questions', () => {
+  it.each(RHYTHM_LEVELS.map((l) => l.level))('rhythm level %i gives two full bars', (level) => {
+    for (const q of sample({ kind: 'rhythm', level }, 50)) {
+      if (q.kind !== 'rhythm') throw new Error('wrong kind');
+      expect(totalBeats(q.events)).toBe(RHYTHM_BARS * BEATS_PER_BAR);
+      expect(q.input).toBe('tap');
+    }
+  });
+
+  it.each(READ_PLAY_LEVELS.map((l) => l.level))(
+    'read-play level %i: playable notes, small leaps, ties hold',
+    (level) => {
+      const def = READ_PLAY_LEVELS[level - 1];
+      const allowed = READING_LEVELS[def.readingLevel - 1].notes.map(pitchLabel);
+      for (const q of sample({ kind: 'read-play', level }, 50)) {
+        if (q.kind !== 'read-play') throw new Error('wrong kind');
+        expect(q.notes).toHaveLength(q.events.length);
+        const played = onsetsOf(q.events).map((o) => q.notes[o.index]);
+        played.forEach((n) => {
+          expect(allowed).toContain(pitchLabel(n));
+          expect(positionsOf(soundingOf(n)).length).toBeGreaterThan(0);
+        });
+        for (let i = 1; i < played.length; i++) {
+          expect(Math.abs(midiOf(played[i]) - midiOf(played[i - 1]))).toBeLessThanOrEqual(MAX_LEAP);
+        }
+        q.events.forEach((e, i) => {
+          if (e.tie) expect(q.notes[i + 1]).toEqual(q.notes[i]);
+        });
+      }
+    },
+  );
+});
+
+describe('gradeRhythm', () => {
+  const rhythm: RhythmQuestion = {
+    kind: 'rhythm',
+    input: 'tap',
+    events: parseRhythm('q q h | 8 8 qr h'),
+    bpm: 60,
+    note: { letter: 'D', accidental: 0, octave: 3 },
+  };
+  const start = 10_000;
+  const beat = beatMs(60);
+  const exact = [0, 1, 2, 4, 4.5, 6].map((b) => start + b * beat);
+
+  it('passes a line played on time, ignoring taps along with the count-in', () => {
+    const taps = [start - 4 * beat, start - 3 * beat, ...exact.map((t, i) => t + (i % 2 ? 15 : -10))];
+    const grade = gradeRhythm(rhythm, { startMs: start, attacks: taps });
+    expect(grade.correct).toBe(true);
+    expect(grade.marked).toEqual([]);
+    expect(grade.text).toContain('All 6 notes on time');
+  });
+
+  it('marks missed notes and counts extra taps', () => {
+    const taps = [
+      exact[0],
+      exact[1] + toleranceFor(60) + 50,
+      exact[2],
+      exact[3],
+      exact[4],
+      exact[5],
+      start + 3 * beat,
+    ];
+    const grade = gradeRhythm(rhythm, { startMs: start, attacks: taps });
+    expect(grade.correct).toBe(false);
+    expect(grade.marked).toEqual([1]);
+    expect(grade.text).toContain('5 of 6 notes on time');
+    expect(grade.text).toContain('2 extra taps');
+  });
+
+  it('says when the learner leans early or late', () => {
+    const grade = gradeRhythm(rhythm, { startMs: start, attacks: exact.map((t) => t + 60) });
+    expect(grade.correct).toBe(true);
+    expect(grade.text).toContain('60 ms late');
+  });
+
+  it('checks pitches for read-and-play', () => {
+    const q: ReadPlayQuestion = {
+      kind: 'read-play',
+      events: parseRhythm('h h | w'),
+      bpm: 60,
+      notes: ['D3', 'E3', 'F3'].map((n) => ({ letter: n[0] as 'D', accidental: 0 as const, octave: 3 })),
+    };
+    const times = [0, 2, 4].map((b) => start + b * beat);
+    const right = q.notes.map(soundingOf);
+    expect(gradeRhythm(q, { startMs: start, attacks: times, pitches: right }).correct).toBe(true);
+    const wrong = gradeRhythm(q, { startMs: start, attacks: times, pitches: [right[0], right[1] + 2, null] });
+    expect(wrong.correct).toBe(false);
+    expect(wrong.marked).toEqual([1, 2]);
+    expect(wrong.text).toContain('2 wrong notes');
   });
 });
 

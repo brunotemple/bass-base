@@ -1,0 +1,163 @@
+/**
+ * Pure helpers for turning pitch-detector frames into played notes.
+ * No browser APIs here, so everything is unit tested.
+ */
+
+/** Fractional MIDI number of a frequency (A4 = 440 Hz = 69). */
+export function frequencyToMidi(frequency: number): number {
+  return 69 + 12 * Math.log2(frequency / 440);
+}
+
+export interface NearestNote {
+  midi: number;
+  /** Distance from the nearest note in cents, -50 to +50. */
+  cents: number;
+}
+
+export function nearestNote(frequency: number): NearestNote {
+  const exact = frequencyToMidi(frequency);
+  const midi = Math.round(exact);
+  return { midi, cents: Math.round((exact - midi) * 100) || 0 };
+}
+
+/** Root-mean-square level of a block of samples, 0 to 1. */
+export function rms(samples: ArrayLike<number>): number {
+  let sum = 0;
+  for (let i = 0; i < samples.length; i++) sum += samples[i] * samples[i];
+  return Math.sqrt(sum / Math.max(1, samples.length));
+}
+
+export interface PitchFrame {
+  /** Detected frequency in Hz (ignored when unclear or quiet). */
+  frequency: number;
+  /** Detector confidence, 0 to 1. */
+  clarity: number;
+  /** Signal level, 0 to 1. */
+  level: number;
+  /** Timestamp in milliseconds. */
+  time: number;
+}
+
+export interface TrackerOptions {
+  minClarity: number;
+  minLevel: number;
+  /** How long a pitch must hold before it counts as a played note. */
+  stableMs: number;
+  /** How long silence must last before the same note can be counted again. */
+  releaseMs: number;
+  /** Ignore pitches outside this MIDI range (bass in standard tuning, with margin). */
+  lowestMidi: number;
+  highestMidi: number;
+}
+
+export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
+  minClarity: 0.9,
+  minLevel: 0.01,
+  stableMs: 80,
+  releaseMs: 150,
+  lowestMidi: 26,
+  highestMidi: 70,
+};
+
+/**
+ * Turns a stream of detector frames into note onsets.
+ *
+ * A note is reported once when the same pitch holds for `stableMs`. It is not
+ * reported again while it keeps ringing, but it can be after `releaseMs` of
+ * silence or after a different note.
+ */
+export class NoteTracker {
+  private readonly options: TrackerOptions;
+  private pending: number | null = null;
+  private pendingSince = 0;
+  private held: number | null = null;
+  private silentSince: number | null = null;
+
+  constructor(options: Partial<TrackerOptions> = {}) {
+    this.options = { ...DEFAULT_TRACKER_OPTIONS, ...options };
+  }
+
+  /** The note currently held, if any. */
+  get current(): number | null {
+    return this.held;
+  }
+
+  reset(): void {
+    this.pending = null;
+    this.held = null;
+    this.silentSince = null;
+  }
+
+  /** Feed one frame. Returns the MIDI number of a new note onset, or null. */
+  push(frame: PitchFrame): number | null {
+    const o = this.options;
+    let candidate: number | null = null;
+    if (frame.clarity >= o.minClarity && frame.level >= o.minLevel && frame.frequency > 0) {
+      const midi = Math.round(frequencyToMidi(frame.frequency));
+      if (midi >= o.lowestMidi && midi <= o.highestMidi) candidate = midi;
+    }
+
+    if (candidate === null) {
+      this.pending = null;
+      this.silentSince ??= frame.time;
+      if (frame.time - this.silentSince >= o.releaseMs) this.held = null;
+      return null;
+    }
+    this.silentSince = null;
+
+    if (candidate === this.held) {
+      this.pending = null;
+      return null;
+    }
+    if (candidate !== this.pending) {
+      this.pending = candidate;
+      this.pendingSince = frame.time;
+    }
+    if (frame.time - this.pendingSince >= o.stableMs) {
+      this.held = candidate;
+      this.pending = null;
+      return candidate;
+    }
+    return null;
+  }
+}
+
+export type PlayedVerdict = 'correct' | 'octave' | 'wrong';
+
+/** Compare a played pitch with the target. Octave mistakes are wrong but named separately. */
+export function judgePlayed(target: number, played: number): PlayedVerdict {
+  if (played === target) return 'correct';
+  return (played - target) % 12 === 0 ? 'octave' : 'wrong';
+}
+
+/** A detected pitch at a moment, e.g. a microphone reading. */
+export interface TimedPitch {
+  /** performance.now() time. */
+  time: number;
+  midi: number | null;
+}
+
+/** Highest note a bass plays (G on the 24th fret); anything above is the metronome or noise. */
+const HIGHEST_BASS_MIDI = 67;
+
+/**
+ * The note heard most often between `from` and `to` (ms), or null if none.
+ * Used to find which note was played at an attack: readings start to show the
+ * new note a little after it, once it fills most of the analysis window.
+ */
+export function pitchDuring(readings: readonly TimedPitch[], from: number, to: number): number | null {
+  const counts = new Map<number, number>();
+  for (const r of readings) {
+    if (r.time < from || r.time > to || r.midi === null || r.midi > HIGHEST_BASS_MIDI) continue;
+    counts.set(r.midi, (counts.get(r.midi) ?? 0) + 1);
+  }
+  let best: number | null = null;
+  let bestCount = 0;
+  counts.forEach((count, midi) => {
+    if (count > bestCount) {
+      best = midi;
+      bestCount = count;
+    }
+  });
+  return best;
+}

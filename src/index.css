@@ -1035,3 +1035,300 @@ input[type='range'] {
     transition: none !important;
   }
 }
+
+/* ── Microphone and tuner ───────────────────────────── */
+
+.mic-panel {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0.9rem;
+  border-radius: 12px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.mic-panel--off {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.mic-panel--off p {
+  margin: 0;
+}
+
+.mic-panel__dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--bad);
+  animation: mic-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes mic-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.mic-panel__label {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.mic-panel__meter {
+  flex: 1;
+  min-width: 80px;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.mic-panel__level {
+  height: 100%;
+  background: var(--teal);
+  transition: width 0.05s linear;
+}
+
+.mic-panel__heard {
+  font-weight: 800;
+  font-size: 1.1rem;
+  min-width: 3ch;
+  text-align: right;
+}
+
+.drill__hint--wrong {
+  color: var(--bad);
+  font-weight: 700;
+}
+
+.tuner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.25rem;
+}
+
+.tuner__note {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1;
+  margin: 0;
+  color: var(--text);
+}
+
+.tuner__note.is-in-tune {
+  color: var(--good);
+}
+
+.tuner__scale {
+  position: relative;
+  width: min(100%, 420px);
+  height: 36px;
+  margin: 0.75rem 0 0.25rem;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--bad-soft), var(--good-soft) 45% 55%, var(--bad-soft));
+}
+
+.tuner__centre {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 2px;
+  background: var(--good);
+}
+
+.tuner__needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  margin-left: -2px;
+  border-radius: 2px;
+  background: var(--accent);
+  transition: left 0.08s linear;
+}
+
+.tuner__cents {
+  font-weight: 700;
+  min-height: 1.5em;
+  margin: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mic-panel__dot {
+    animation: none;
+  }
+}
+
+.fb-marker--hint text {
+  fill: #facc15;
+}
+
+/* Rhythm drills */
+.rhythm__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.rhythm__count {
+  min-height: 2.5rem;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tap-pad {
+  width: 100%;
+  min-height: 7rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.tap-pad:not(:disabled):active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.tap-pad:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.tap-pad:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.calibration {
+  display: grid;
+  gap: 0.75rem;
+}
+
+/* ── Account and cloud sync ─────────────────────────── */
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account {
+  position: relative;
+}
+
+.account__signin {
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
+
+.account__notice {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(280px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+.account__avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.account__avatar:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.account__dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--muted);
+}
+
+.account__dot--saved {
+  background: var(--good);
+}
+
+.account__dot--saving,
+.account__dot--connecting {
+  background: var(--hint);
+}
+
+.account__dot--error {
+  background: var(--bad);
+}
+
+.account__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(280px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.account__panel p {
+  margin: 0;
+}
+
+.account__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account__status,
+.account__hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.account__message {
+  color: var(--bad);
+  font-size: 0.9rem;
+}
