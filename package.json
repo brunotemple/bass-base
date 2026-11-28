@@ -14,10 +14,12 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
+    "test:rules": "pnpm dlx firebase-tools@15.36.0 emulators:exec --only firestore --project demo-bass-base \"vitest run --config vitest.rules.config.ts\"",
     "e2e": "playwright test",
     "deploy:firebase": "pnpm build && pnpm dlx firebase-tools@15.36.0 deploy --only hosting"
   },
   "dependencies": {
+    "firebase": "13.3.0",
     "pitchy": "^4.1.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -26,6 +28,7 @@
     "vexflow": "^5.11.0"
   },
   "devDependencies": {
+    "@firebase/rules-unit-testing": "6.0.0",
     "@playwright/test": "^1.63.0",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",

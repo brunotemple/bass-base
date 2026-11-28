@@ -4,7 +4,8 @@ export function AboutPage() {
       <h1>About Bass Base</h1>
       <p>
         Bass Base is a practice app for bass players. It covers reading the bass clef, scales on the neck and
-        ear training. Your progress is saved in this browser only.
+        ear training. Your progress is saved in this browser. If you sign in with Google, it is also saved to
+        your account so you can continue on another device; only your lesson and practice progress is stored.
       </p>
 
       <h2>A note on notation</h2>

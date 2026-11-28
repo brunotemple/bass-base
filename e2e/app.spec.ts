@@ -72,3 +72,17 @@ test('a rhythm lesson counts in, follows the line and grades it', async ({ page 
     timeout: 20_000,
   });
 });
+
+test('the sign-in SDK loads only when someone reaches for sign-in', async ({ page }) => {
+  const firebaseChunks: string[] = [];
+  page.on('request', (request) => {
+    if (/\/assets\/firebase-[^/]*\.js$/.test(request.url())) firebaseChunks.push(request.url());
+  });
+  await page.goto('/');
+  const signIn = page.getByRole('button', { name: 'Sign in' });
+  await expect(signIn).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  expect(firebaseChunks).toEqual([]);
+  await signIn.focus();
+  await expect.poll(() => firebaseChunks.length).toBeGreaterThan(0);
+});

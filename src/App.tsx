@@ -1,4 +1,5 @@
 import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { CloudProvider } from './cloud/CloudProvider';
 import { Layout } from './components/Layout';
 import { ProgressProvider } from './progress/ProgressContext';
 import { AboutPage } from './pages/AboutPage';
@@ -13,20 +14,22 @@ import { TunerPage } from './pages/TunerPage';
 export default function App() {
   return (
     <ProgressProvider>
-      <HashRouter>
-        <Routes>
-          <Route element={<Layout />}>
-            <Route index element={<HomePage />} />
-            <Route path="learn/:skill" element={<SkillPage />} />
-            <Route path="lesson/:lessonId" element={<LessonPage />} />
-            <Route path="practice" element={<PracticePage />} />
-            <Route path="explore" element={<ExplorerPage />} />
-            <Route path="tuner" element={<TunerPage />} />
-            <Route path="about" element={<AboutPage />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Route>
-        </Routes>
-      </HashRouter>
+      <CloudProvider>
+        <HashRouter>
+          <Routes>
+            <Route element={<Layout />}>
+              <Route index element={<HomePage />} />
+              <Route path="learn/:skill" element={<SkillPage />} />
+              <Route path="lesson/:lessonId" element={<LessonPage />} />
+              <Route path="practice" element={<PracticePage />} />
+              <Route path="explore" element={<ExplorerPage />} />
+              <Route path="tuner" element={<TunerPage />} />
+              <Route path="about" element={<AboutPage />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Route>
+          </Routes>
+        </HashRouter>
+      </CloudProvider>
     </ProgressProvider>
   );
 }

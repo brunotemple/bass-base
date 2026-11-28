@@ -1221,3 +1221,114 @@ input[type='range'] {
   display: grid;
   gap: 0.75rem;
 }
+
+/* ── Account and cloud sync ─────────────────────────── */
+
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.account {
+  position: relative;
+}
+
+.account__signin {
+  padding-left: 0.9rem;
+  padding-right: 0.9rem;
+}
+
+.account__notice {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(280px, calc(100vw - 32px));
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-size: 0.9rem;
+  box-shadow: var(--shadow);
+}
+
+.account__avatar {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.account__avatar:focus-visible {
+  outline: 3px solid var(--teal);
+  outline-offset: 2px;
+}
+
+.account__dot {
+  position: absolute;
+  right: 1px;
+  bottom: 1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 2px solid var(--surface);
+  background: var(--muted);
+}
+
+.account__dot--saved {
+  background: var(--good);
+}
+
+.account__dot--saving,
+.account__dot--connecting {
+  background: var(--hint);
+}
+
+.account__dot--error {
+  background: var(--bad);
+}
+
+.account__panel {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  width: min(280px, calc(100vw - 32px));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.account__panel p {
+  margin: 0;
+}
+
+.account__name {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.account__status,
+.account__hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.account__message {
+  color: var(--bad);
+  font-size: 0.9rem;
+}
