@@ -1169,3 +1169,55 @@ input[type='range'] {
 .fb-marker--hint text {
   fill: #facc15;
 }
+
+/* Rhythm drills */
+.rhythm__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: center;
+}
+
+.rhythm__count {
+  min-height: 2.5rem;
+  margin: 0;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: center;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+
+.tap-pad {
+  width: 100%;
+  min-height: 7rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  touch-action: manipulation;
+  user-select: none;
+  cursor: pointer;
+}
+
+.tap-pad:not(:disabled):active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.tap-pad:disabled {
+  color: var(--muted);
+  cursor: default;
+}
+
+.tap-pad:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.calibration {
+  display: grid;
+  gap: 0.75rem;
+}

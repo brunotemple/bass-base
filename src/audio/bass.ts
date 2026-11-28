@@ -92,6 +92,16 @@ export function isAppAudioPlaying(now: number = performance.now()): boolean {
 }
 let pendingFinishes: (() => void)[] = [];
 
+/** Mark the app as making sound until `untilMs` (performance.now() clock) plus the release tail. */
+export function markAppAudio(untilMs: number): void {
+  busyUntil = Math.max(busyUntil, untilMs + RELEASE_TAIL_MS);
+}
+
+/** The sampler note name for a SOUNDING MIDI number, with small speakers mode applied. */
+export function samplerNote(Tone: Tone, midi: number): string {
+  return Tone.Frequency(midi + 12 * octaveShift, 'midi').toNote();
+}
+
 /** Stop any scheduled callbacks and silence ringing notes. */
 export function stopAll(): void {
   pendingTimers.forEach((id) => window.clearTimeout(id));
@@ -121,7 +131,7 @@ export async function playSequence(midis: readonly number[], options: PlayOption
   const start = Tone.now() + 0.05;
   busyUntil = performance.now() + (0.05 + (midis.length - 1) * gap + duration) * 1000 + RELEASE_TAIL_MS;
   midis.forEach((midi, i) => {
-    const note = Tone.Frequency(midi + 12 * octaveShift, 'midi').toNote();
+    const note = samplerNote(Tone, midi);
     sampler.triggerAttackRelease(note, duration, start + i * gap);
     if (onNote) {
       pendingTimers.push(window.setTimeout(() => onNote(i), (0.05 + i * gap) * 1000));

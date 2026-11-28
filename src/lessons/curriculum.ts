@@ -32,6 +32,8 @@ export type LessonStep =
       fretboard?: ExampleMarker[];
       /** Sounding MIDI notes for a "Listen" button. */
       play?: number[];
+      /** A rhythm to show on the middle line and play with a click, in `parseRhythm` form. */
+      rhythm?: { text: string; bpm: number };
     }
   | { kind: 'drill'; title: string; config: DrillConfig; questions: number };
 
@@ -212,6 +214,107 @@ export const LESSONS: readonly Lesson[] = [
         config: { kind: 'read-fret', level: 7 },
         questions: 6,
       },
+    ],
+  },
+
+  {
+    id: 'rhythm-1',
+    skill: 'reading',
+    title: 'Counting whole, half and quarter notes',
+    summary: 'How long each note lasts in 4/4, counted out loud.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Beats and bars',
+        body: [
+          'Music is counted in beats, steady like a pulse. The “4/4” after the clef means four beats in every bar, with a quarter note getting one beat. Bar lines split the music into those groups of four.',
+          'A whole note (an open oval with no stem) lasts four beats: the whole bar. A half note (open, with a stem) lasts two. A quarter note (filled in, with a stem) lasts one.',
+          'Count “1, 2, 3, 4” steadily and play each note on its count. Hold half and whole notes through the counts they cover, instead of stopping early.',
+        ],
+        rhythm: { text: 'w | h h | q q q q | q q h', bpm: 70 },
+      },
+      {
+        kind: 'explain',
+        title: 'How the drill works',
+        body: [
+          'Each line is two bars. Press Start and you hear one bar of clicks first, so count “1, 2, 3, 4” along with them. Then tap (or press Space) at the start of every note, on the next “1”.',
+          'Listen plays the line for you first. Try reading it without listening, then use Listen to check yourself.',
+          'Every note must land close to its beat, and there must be no extra taps. If your taps always come out late, calibrate your timing on the Tuner page.',
+        ],
+      },
+      { kind: 'drill', title: 'Tap the rhythm', config: { kind: 'rhythm', level: 1 }, questions: 5 },
+    ],
+  },
+  {
+    id: 'rhythm-2',
+    skill: 'reading',
+    title: 'Rests',
+    summary: 'Silence has a length too.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Counting through the silence',
+        body: [
+          'A rest is a written silence with a length, like a note you don’t play. A quarter rest (a squiggle) lasts one beat. A half rest (a small block sitting on the middle line) lasts two.',
+          'Keep counting during a rest. On the bass, stop the string from ringing there: lift your fretting finger slightly, or rest a finger on the string.',
+        ],
+        rhythm: { text: 'q qr q qr | hr h', bpm: 70 },
+      },
+      { kind: 'drill', title: 'Tap the rhythm', config: { kind: 'rhythm', level: 2 }, questions: 5 },
+    ],
+  },
+  {
+    id: 'rhythm-3',
+    skill: 'reading',
+    title: 'Eighth notes',
+    summary: 'Two notes to a beat: count “1 and 2 and”.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Splitting the beat',
+        body: [
+          'An eighth note lasts half a beat. Two eighths are joined by a beam, a thick line across their stems, so each beamed pair fills one beat.',
+          'Count “1 and 2 and 3 and 4 and”. The numbers fall on the beat, the “and”s halfway between. Eighth notes land on both.',
+        ],
+        rhythm: { text: '8 8 8 8 q q | h 8 8 q', bpm: 70 },
+      },
+      { kind: 'drill', title: 'Tap the rhythm', config: { kind: 'rhythm', level: 3 }, questions: 5 },
+    ],
+  },
+  {
+    id: 'rhythm-4',
+    skill: 'reading',
+    title: 'Off-beats and dotted quarters',
+    summary: 'Notes on the “and”, and a dot that adds half.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Playing on the “and”',
+        body: [
+          'An eighth rest followed by an eighth note puts the note on the “and”, between the clicks. Keep counting the beat and come in halfway between.',
+          'A dot after a note adds half its length. A dotted quarter lasts one and a half beats, so the eighth note after it lands on the “and” of the next beat.',
+        ],
+        rhythm: { text: '8r 8 8r 8 q q | q. 8 h', bpm: 70 },
+      },
+      { kind: 'drill', title: 'Tap the rhythm', config: { kind: 'rhythm', level: 4 }, questions: 5 },
+    ],
+  },
+  {
+    id: 'rhythm-5',
+    skill: 'reading',
+    title: 'Syncopation and ties',
+    summary: 'Accents between the beats, and notes held across them.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Between the beats',
+        body: [
+          'Syncopation puts notes where you don’t expect them, between the beats. “Eighth, quarter, eighth” starts on a beat, then lands on the “and” and holds through the next beat.',
+          'A tie is a curved line joining two notes of the same pitch. Play the first and hold it for both lengths: don’t play the second one again.',
+        ],
+        rhythm: { text: '8 q 8 q q | 8 8~ 8 8 h', bpm: 70 },
+      },
+      { kind: 'drill', title: 'Tap the rhythm', config: { kind: 'rhythm', level: 5 }, questions: 5 },
     ],
   },
 

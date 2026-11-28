@@ -20,6 +20,10 @@ export function AboutPage() {
         the note on your device. Audio is never recorded or sent anywhere. The mic is ignored while the app
         itself is playing, and you can turn it off at any time.
       </p>
+      <p>
+        In rhythm drills it also times when each note starts. The metronome click is a high tone that the app
+        filters out, so you can play along with it on speakers.
+      </p>
 
       <h2>Credits</h2>
       <ul>
