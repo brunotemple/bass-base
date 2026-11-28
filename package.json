@@ -14,7 +14,8 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "deploy:firebase": "pnpm build && pnpm dlx firebase-tools@15.36.0 deploy --only hosting"
   },
   "dependencies": {
     "pitchy": "^4.1.0",
