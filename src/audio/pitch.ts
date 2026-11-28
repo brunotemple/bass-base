@@ -129,3 +129,35 @@ export function judgePlayed(target: number, played: number): PlayedVerdict {
   if (played === target) return 'correct';
   return (played - target) % 12 === 0 ? 'octave' : 'wrong';
 }
+
+/** A detected pitch at a moment, e.g. a microphone reading. */
+export interface TimedPitch {
+  /** performance.now() time. */
+  time: number;
+  midi: number | null;
+}
+
+/** Highest note a bass plays (G on the 24th fret); anything above is the metronome or noise. */
+const HIGHEST_BASS_MIDI = 67;
+
+/**
+ * The note heard most often between `from` and `to` (ms), or null if none.
+ * Used to find which note was played at an attack: readings start to show the
+ * new note a little after it, once it fills most of the analysis window.
+ */
+export function pitchDuring(readings: readonly TimedPitch[], from: number, to: number): number | null {
+  const counts = new Map<number, number>();
+  for (const r of readings) {
+    if (r.time < from || r.time > to || r.midi === null || r.midi > HIGHEST_BASS_MIDI) continue;
+    counts.set(r.midi, (counts.get(r.midi) ?? 0) + 1);
+  }
+  let best: number | null = null;
+  let bestCount = 0;
+  counts.forEach((count, midi) => {
+    if (count > bestCount) {
+      best = midi;
+      bestCount = count;
+    }
+  });
+  return best;
+}

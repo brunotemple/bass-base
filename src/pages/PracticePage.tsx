@@ -3,7 +3,14 @@ import { ensureAudio } from '../audio/bass';
 import { microphone } from '../audio/mic';
 import { DrillRunner } from '../drills/DrillRunner';
 import { drillKey } from '../drills/drillKey';
-import { EAR_FRET_LEVELS, INTERVAL_LEVELS, READING_LEVELS, SCALE_QUALITY_LEVELS } from '../drills/levels';
+import {
+  EAR_FRET_LEVELS,
+  INTERVAL_LEVELS,
+  READING_LEVELS,
+  READ_PLAY_LEVELS,
+  SCALE_QUALITY_LEVELS,
+} from '../drills/levels';
+import { RHYTHM_LEVELS } from '../music/rhythm';
 import type { AnswerInput, DrillConfig, DrillKind } from '../drills/questions';
 import { SCALE_TYPES, type ScaleId } from '../music/scales';
 import { recordPractice } from '../progress/progress';
@@ -19,6 +26,13 @@ interface DrillOption {
 const DRILLS: readonly DrillOption[] = [
   { kind: 'read-name', group: 'Reading', name: 'Name the note', levels: READING_LEVELS },
   { kind: 'read-fret', group: 'Reading', name: 'Find the written note on the neck', levels: READING_LEVELS },
+  { kind: 'rhythm', group: 'Reading', name: 'Read rhythms', levels: RHYTHM_LEVELS },
+  {
+    kind: 'read-play',
+    group: 'Reading',
+    name: 'Read and play a line (microphone)',
+    levels: READ_PLAY_LEVELS,
+  },
   { kind: 'scale-build', group: 'Scales', name: 'Play the scale on the neck' },
   { kind: 'scale-degree', group: 'Scales', name: 'Spell scale degrees' },
   { kind: 'interval', group: 'Ear', name: 'Name the interval', levels: INTERVAL_LEVELS },
@@ -27,7 +41,9 @@ const DRILLS: readonly DrillOption[] = [
 ];
 
 /** Drills that can be answered by playing the real bass into the microphone. */
-const MIC_DRILLS: readonly DrillKind[] = ['read-fret', 'ear-fret', 'scale-build'];
+const MIC_DRILLS: readonly DrillKind[] = ['read-fret', 'ear-fret', 'scale-build', 'rhythm'];
+/** Drills that need the microphone: they check the notes played, not just when. */
+const MIC_ONLY_DRILLS: readonly DrillKind[] = ['read-play'];
 
 function buildConfig(kind: DrillKind, level: number, scales: ScaleId[], input: AnswerInput): DrillConfig {
   switch (kind) {
@@ -37,7 +53,10 @@ function buildConfig(kind: DrillKind, level: number, scales: ScaleId[], input: A
       return { kind, scales };
     case 'read-fret':
     case 'ear-fret':
+    case 'rhythm':
       return { kind, level, input };
+    case 'read-play':
+      return { kind, level };
     default:
       return { kind, level };
   }
@@ -73,7 +92,8 @@ export function PracticePage() {
   const start = () => {
     setRunning(true);
     ensureAudio().catch(() => undefined);
-    if (input === 'mic' && MIC_DRILLS.includes(kind)) void microphone.start();
+    if ((input === 'mic' && MIC_DRILLS.includes(kind)) || MIC_ONLY_DRILLS.includes(kind))
+      void microphone.start();
   };
 
   const groups = [...new Set(DRILLS.map((d) => d.group))];

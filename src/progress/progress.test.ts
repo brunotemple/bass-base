@@ -82,6 +82,14 @@ describe('storage', () => {
     const old = { version: 1, lessons: {}, practice: {}, streak: { lastDay: null, count: 0 } };
     expect(loadProgress(memoryStorage({ [STORAGE_KEY]: JSON.stringify(old) })).settings).toEqual({
       octaveUp: false,
+      tapLatencyMs: 0,
+      micLatencyMs: 0,
+    });
+    const withOctave = { ...old, settings: { octaveUp: true } };
+    expect(loadProgress(memoryStorage({ [STORAGE_KEY]: JSON.stringify(withOctave) })).settings).toEqual({
+      octaveUp: true,
+      tapLatencyMs: 0,
+      micLatencyMs: 0,
     });
   });
 

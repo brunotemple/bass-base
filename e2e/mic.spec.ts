@@ -19,3 +19,18 @@ test('a played note answers a reading drill', async ({ page }) => {
   await expect(page.getByRole('status')).toBeVisible({ timeout: 10_000 });
   await expect(page.getByText(/Score \d \/ 1/)).toBeVisible();
 });
+
+test('a rhythm drill times attacks from the microphone', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('rhythm');
+  await page.getByRole('radio', { name: 'Playing my bass' }).click();
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('Play this rhythm on the open D string')).toBeVisible();
+  const start = page.getByRole('button', { name: 'Start', exact: true });
+  await expect(start).toBeEnabled({ timeout: 10_000 });
+  await start.click();
+  // The looped recording plucks every 3 s, so some attacks must be heard: either on a beat or as extras.
+  await expect(page.getByRole('status')).toContainText(/[1-9]\d* of \d+ notes on time|extra note/, {
+    timeout: 20_000,
+  });
+});

@@ -7,13 +7,16 @@ with short guided lessons and free practice.
 
 - **Reading:** six lessons from the staff lines up to ledger lines and accidentals. Name the note, then
   find it on the fretboard.
+- **Rhythm:** five lessons from quarter notes to syncopation and ties. Read a two-bar line and tap it, or
+  play it, in time with a metronome; then read and play real lines (notes and rhythm) on your bass.
 - **Scales:** major, natural minor, both pentatonics, blues, Dorian and Mixolydian. Play them on the neck
   note by note, and spell their degrees in any key.
 - **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
 - **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser.
 - **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
-  (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner and mic check.
+  (pitch detection runs on your device; nothing is recorded or uploaded). Includes a tuner, mic check and
+  timing calibration.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.

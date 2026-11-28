@@ -4,6 +4,7 @@ import { createQuestion, type DrillConfig, type Question } from './questions';
 import { ReadFretView, ReadNameView } from './ReadingViews';
 import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
 import { ScaleBuildView, ScaleDegreeView } from './ScaleViews';
+import { RhythmView } from './RhythmViews';
 
 export interface DrillScore {
   correct: number;
@@ -49,6 +50,9 @@ function QuestionView({
       return <ScaleDegreeView question={question} {...props} />;
     case 'scale-build':
       return <ScaleBuildView question={question} {...props} />;
+    case 'rhythm':
+    case 'read-play':
+      return <RhythmView question={question} {...props} />;
   }
 }
 

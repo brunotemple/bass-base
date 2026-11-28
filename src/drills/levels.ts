@@ -92,6 +92,24 @@ export const EAR_FRET_LEVELS: readonly EarFretLevel[] = [
   { level: 3, name: 'Any note in the octave', semitones: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] },
 ];
 
+export interface ReadPlayLevel {
+  level: number;
+  name: string;
+  /** Level in RHYTHM_LEVELS (music/rhythm.ts) for the rhythms. */
+  rhythmLevel: number;
+  /** Level in READING_LEVELS for the notes. */
+  readingLevel: number;
+  bpm: number;
+}
+
+/** Reading and playing a line: real notes with real rhythms, slower than rhythm-only drills. */
+export const READ_PLAY_LEVELS: readonly ReadPlayLevel[] = [
+  { level: 1, name: 'Quarter and half notes on the staff', rhythmLevel: 1, readingLevel: 3, bpm: 60 },
+  { level: 2, name: 'Add rests', rhythmLevel: 2, readingLevel: 3, bpm: 60 },
+  { level: 3, name: 'Eighth notes, down to open E', rhythmLevel: 3, readingLevel: 4, bpm: 60 },
+  { level: 4, name: 'Off-beats, full range', rhythmLevel: 4, readingLevel: 6, bpm: 65 },
+];
+
 export function levelOf<T extends { level: number }>(levels: readonly T[], level: number): T {
   const found = levels.find((l) => l.level === level);
   if (!found) throw new Error(`Unknown level ${level}`);

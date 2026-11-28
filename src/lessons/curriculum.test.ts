@@ -3,6 +3,7 @@ import { LESSONS, SKILLS, lessonsFor } from './curriculum';
 import { createQuestion } from '../drills/questions';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
+import { BEATS_PER_BAR, parseRhythm, totalBeats } from '../music/rhythm';
 import { HIGHEST_MIDI, LOWEST_MIDI, FRET_COUNT, STRINGS } from '../music/fretboard';
 
 describe('curriculum', () => {
@@ -19,6 +20,11 @@ describe('curriculum', () => {
         expect(() => createQuestion(step.config, seededRng(7))).not.toThrow();
       } else {
         step.staff?.forEach((n) => expect(() => parseNote(n)).not.toThrow());
+        if (step.rhythm) {
+          // Every bar of an example is full: the bar lines in the text must agree with the beats.
+          for (const bar of step.rhythm.text.split('|'))
+            expect(totalBeats(parseRhythm(bar))).toBe(BEATS_PER_BAR);
+        }
         step.play?.forEach((m) => {
           expect(m).toBeGreaterThanOrEqual(LOWEST_MIDI);
           expect(m).toBeLessThanOrEqual(HIGHEST_MIDI);

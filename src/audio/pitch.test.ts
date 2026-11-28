@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { PitchDetector } from 'pitchy';
-import { NoteTracker, frequencyToMidi, judgePlayed, nearestNote, rms } from './pitch';
+import { NoteTracker, frequencyToMidi, judgePlayed, nearestNote, pitchDuring, rms } from './pitch';
 
 const SAMPLE_RATE = 48_000;
 const WINDOW = 4096;
@@ -137,5 +137,22 @@ describe('detection on synthetic bass notes', () => {
     for (let i = 0; i < noise.length; i++)
       noise[i] = (((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1) * 0.05;
     expect(detectOnsets(noise)).toEqual([]);
+  });
+});
+
+describe('pitchDuring', () => {
+  it('returns the most common bass note in the window, ignoring silence and high tones', () => {
+    const readings = [
+      { time: 0, midi: 28 },
+      { time: 100, midi: 33 },
+      { time: 130, midi: 33 },
+      { time: 160, midi: 111 },
+      { time: 170, midi: 111 },
+      { time: 180, midi: 111 },
+      { time: 190, midi: null },
+      { time: 200, midi: 45 },
+    ];
+    expect(pitchDuring(readings, 90, 210)).toBe(33);
+    expect(pitchDuring(readings, 300, 400)).toBeNull();
   });
 });
