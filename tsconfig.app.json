@@ -21,7 +21,10 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    "strict": true
+    "strict": true,
+
+    /* Imports: @/ is src/ (shadcn/ui expects it) */
+    "paths": { "@/*": ["./src/*"] }
   },
   "include": ["src"]
 }
