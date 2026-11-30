@@ -8,6 +8,7 @@ import {
   recordPractice,
   saveProgress,
   touchStreak,
+  validPracticeDays,
 } from './progress';
 
 function memoryStorage(initial: Record<string, string> = {}): Storage {
@@ -88,6 +89,16 @@ describe('storage', () => {
       ...emptyProgress().settings,
       octaveUp: true,
     });
+    expect(loadProgress(memoryStorage({ [STORAGE_KEY]: JSON.stringify(old) })).routine).toEqual({});
+  });
+
+  it('keeps between one and five distinct practice weekdays', () => {
+    expect(validPracticeDays([6, 0, 3])).toEqual([0, 3, 6]);
+    expect(validPracticeDays(undefined)).toEqual([1, 2, 3, 4, 5]);
+    expect(validPracticeDays([])).toEqual([1, 2, 3, 4, 5]);
+    expect(validPracticeDays([0, 1, 2, 3, 4, 5])).toEqual([1, 2, 3, 4, 5]);
+    expect(validPracticeDays([1, 1, 2])).toEqual([1, 2, 3, 4, 5]);
+    expect(validPracticeDays([1, 7])).toEqual([1, 2, 3, 4, 5]);
   });
 
   it('survives a storage that throws', () => {

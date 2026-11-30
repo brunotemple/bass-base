@@ -47,7 +47,14 @@ test('scale explorer shows the scale notes', async ({ page }) => {
 });
 
 test('page never scrolls sideways', async ({ page }) => {
-  for (const path of ['/', '/#/learn/reading', '/#/practice', '/#/explore', '/#/lesson/scales-1']) {
+  for (const path of [
+    '/',
+    '/#/calendar',
+    '/#/learn/reading',
+    '/#/practice',
+    '/#/explore',
+    '/#/lesson/scales-1',
+  ]) {
     await page.goto(path);
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow, path).toBeLessThanOrEqual(0);
@@ -127,4 +134,30 @@ test('chord lessons add the high C string steps only on that bass', async ({ pag
   await page.getByRole('button', { name: 'Start' }).click();
   await expect(page.getByText('Playing on: 5-string, high C (E A D G C).')).toBeVisible();
   await expect(page.getByRole('button', { name: 'C string, fret 22' })).toBeAttached();
+});
+
+test('the calendar shows a session and saves ticks', async ({ page }) => {
+  // Monday 30 November 2026: session 1 of the default Monday-to-Friday week.
+  await page.clock.setFixedTime(new Date('2026-11-30T10:00:00'));
+  await page.goto('/#/calendar');
+  await expect(page.getByRole('heading', { name: 'Practice calendar' })).toBeVisible();
+  await expect(page.getByText('Session 1 of 5 · 30 min · 0 of 4 blocks done')).toBeVisible();
+  for (const name of ['Warm-up', 'Reading', 'Ear training', 'Scales']) {
+    await page.getByRole('checkbox', { name: new RegExp(`^Done: ${name},`) }).check();
+  }
+  await expect(page.getByRole('button', { name: /(November 30|30 November), today: done$/ })).toBeVisible();
+
+  // Tuesday is a chords day, and the future can't be ticked yet.
+  await page.getByRole('button', { name: 'Next month' }).click();
+  await page.getByRole('button', { name: /^Tuesday,? (December 1|1 December):/ }).click();
+  await expect(page.getByRole('heading', { name: /Chords/ })).toBeVisible();
+  await expect(page.getByRole('checkbox', { name: /^Done: Chords,/ })).toBeDisabled();
+
+  const saved = await page.evaluate(() => localStorage.getItem('bass-base:progress:v1'));
+  const routine = JSON.parse(saved ?? '{}').routine['2026-11-30'];
+  expect(routine.blocks.scales.value).toBe(true);
+
+  await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Today' })).toBeVisible();
+  await expect(page.getByText('4 of 4 blocks done')).toBeVisible();
 });

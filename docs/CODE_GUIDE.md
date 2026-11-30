@@ -16,6 +16,7 @@ src/
               pitchy, and the onsetWorklet.ts AudioWorklet). fixtures/ holds chords mixed from the samples.
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
               sync.ts: what syncs to the cloud and how two copies merge (pure, tested).
+              routine.ts: the weekly practice plan, day statuses and calendar ticks (pure, tested).
   cloud/      Google sign-in and Firestore sync: firebase.ts (the only file importing the SDK, loaded
               lazily through loadCloud.ts), ProgressSync (when to merge and write, tested with fakes),
               CloudProvider and useCloud.
@@ -58,8 +59,10 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
 - **New lesson:** add it to `LESSONS` in `lessons/curriculum.ts`; `curriculum.test.ts` validates it.
   Check every fret position and pitch in the text against the fretboard.
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and
-  migrate in `loadProgress` when the shape changes incompatibly; do the same for `SYNC_VERSION` in
-  `progress/sync.ts`, since older app versions stop syncing when they see a newer cloud copy.
+  migrate in `loadProgress` when the shape changes incompatibly. Bump `SYNC_VERSION` in
+  `progress/sync.ts` whenever the synced shape gains a field (older app versions would drop it when
+  they write the whole document), and keep `parseRemote` reading the older versions; older app
+  versions stop syncing when they see a newer cloud copy.
 - **Cloud sync.** localStorage stays the source the app reads; the cloud is a copy merged in. Only
   `cloud/firebase.ts` imports `firebase/*`, and only `loadCloud()` imports it, so the SDK stays out of
   the main bundle (an e2e test checks this). A write replaces the whole `users/{uid}` document, so
@@ -96,6 +99,11 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   (a 2.5 kHz click was measured leaking into the 1–2 kHz band and firing). Onset detection is
   tested on synthetic plucks in `onset.test.ts`; tune it against the real samples in
   `public/samples` before changing thresholds.
+- **Practice calendar.** The plan (sessions 1–5 and their blocks and minutes) lives in
+  `progress/routine.ts`; change it there, not in components. Sessions are numbered through a
+  Monday-first week over `settings.practiceDays` (at most five weekdays, a device setting). Ticks and
+  ratings are `Mark`s with the time they changed; change them only with `setBlockDone` / `setRating`,
+  which keep that time moving forward, so the latest change wins when devices merge.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
 - **Formatting and checks.** Prettier (`pnpm format`), oxlint, `tsc` in strict mode. CI runs all of

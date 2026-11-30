@@ -4,6 +4,7 @@ import { AccountMenu } from './AccountMenu';
 
 const NAV = [
   { to: '/', label: 'Home', end: true },
+  { to: '/calendar', label: 'Calendar' },
   { to: '/learn/reading', label: 'Reading' },
   { to: '/learn/scales', label: 'Scales' },
   { to: '/learn/ear', label: 'Ear' },

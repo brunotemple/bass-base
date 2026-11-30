@@ -35,9 +35,34 @@ export interface Settings {
   inputChannel: InputChannel;
   /** The bass being played: sets the strings on the neck, the tuner and the notes drills accept. */
   bass: BassId;
+  /**
+   * Weekdays that are practice days (0 Sunday to 6 Saturday), at most five. They set which
+   * session of the week (see routine.ts) falls on each calendar day.
+   */
+  practiceDays: number[];
 }
 
 export type InputChannel = 'both' | 'input1' | 'input2';
+
+/** How a skill felt in the weekly self-check. */
+export type Rating = 'easy' | 'ok' | 'hard';
+
+/**
+ * One value in the practice calendar and when it was last changed (ms since 1970). The time
+ * lets two devices agree on the latest change when ticks sync (see sync.ts).
+ */
+export interface Mark<T> {
+  value: T;
+  at: number;
+}
+
+/** What was ticked and rated on one calendar day. */
+export interface RoutineDay {
+  /** Keyed by block id ("reading", "warmup", ...): done or not. */
+  blocks: Record<string, Mark<boolean>>;
+  /** Keyed by skill: the weekly self-check rating. */
+  ratings: Record<string, Mark<Rating>>;
+}
 
 export interface Progress {
   version: 1;
@@ -45,6 +70,8 @@ export interface Progress {
   /** Keyed by drill key, e.g. "interval:2". */
   practice: Record<string, PracticeRecord>;
   streak: { lastDay: string | null; count: number };
+  /** Practice calendar, keyed by local day ("2026-11-30"). */
+  routine: Record<string, RoutineDay>;
   settings: Settings;
 }
 
@@ -56,6 +83,7 @@ export function emptyProgress(): Progress {
     lessons: {},
     practice: {},
     streak: { lastDay: null, count: 0 },
+    routine: {},
     settings: {
       octaveUp: false,
       tapLatencyMs: 0,
@@ -63,9 +91,15 @@ export function emptyProgress(): Progress {
       inputDeviceId: '',
       inputChannel: 'both',
       bass: 'four',
+      practiceDays: [...DEFAULT_PRACTICE_DAYS],
     },
   };
 }
+
+/** Monday to Friday. */
+export const DEFAULT_PRACTICE_DAYS: readonly number[] = [1, 2, 3, 4, 5];
+/** The plan has five sessions a week. */
+export const MAX_PRACTICE_DAYS = 5;
 
 export function loadProgress(storage: Storage | undefined = safeStorage()): Progress {
   try {
@@ -78,6 +112,7 @@ export function loadProgress(storage: Storage | undefined = safeStorage()): Prog
       ...base,
       ...parsed,
       streak: { ...base.streak, ...parsed.streak },
+      routine: parsed.routine ?? {},
       settings: settingsFrom(parsed.settings),
     };
   } catch {
@@ -88,7 +123,18 @@ export function loadProgress(storage: Storage | undefined = safeStorage()): Prog
 function settingsFrom(saved: Partial<Settings> | undefined): Settings {
   const settings = { ...emptyProgress().settings, ...saved };
   if (!isBassId(settings.bass)) settings.bass = 'four';
+  settings.practiceDays = validPracticeDays(settings.practiceDays);
   return settings;
+}
+
+/** Distinct weekdays 0-6, sorted, between one and five of them; otherwise the default. */
+export function validPracticeDays(days: unknown): number[] {
+  if (!Array.isArray(days)) return [...DEFAULT_PRACTICE_DAYS];
+  const unique = [...new Set(days)].filter((d): d is number => Number.isInteger(d) && d >= 0 && d <= 6);
+  if (unique.length === 0 || unique.length > MAX_PRACTICE_DAYS || unique.length !== days.length) {
+    return [...DEFAULT_PRACTICE_DAYS];
+  }
+  return unique.sort((a, b) => a - b);
 }
 
 export function saveProgress(progress: Progress, storage: Storage | undefined = safeStorage()): void {

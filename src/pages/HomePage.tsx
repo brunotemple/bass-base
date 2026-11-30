@@ -2,12 +2,19 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SKILLS, lessonsFor } from '../lessons/curriculum';
 import { useProgress } from '../progress/useProgress';
+import { DaySession } from '../components/DaySession';
 import { currentStreak } from '../progress/progress';
+import { nextPracticeDay, planFor } from '../progress/routine';
+
+const weekdayName = new Intl.DateTimeFormat(undefined, { weekday: 'long' });
 
 export function HomePage() {
   const { progress } = useProgress();
   const [now] = useState(() => new Date());
   const streak = currentStreak(progress, now);
+  const practiceDays = progress.settings.practiceDays;
+  const plan = planFor(now, practiceDays);
+  const next = plan ? null : nextPracticeDay(now, practiceDays);
 
   return (
     <div className="page">
@@ -22,6 +29,20 @@ export function HomePage() {
         <div className="streak" aria-label={`Practice streak: ${streak} day${streak === 1 ? '' : 's'}`}>
           <span className="streak__number">{streak}</span>
           <span className="streak__label">day streak</span>
+        </div>
+      </section>
+
+      <section className="card today" aria-labelledby="today-title">
+        <h2 id="today-title">Today</h2>
+        {plan ? (
+          <DaySession date={now} plan={plan} />
+        ) : (
+          <p className="muted">Rest day.{next ? ` Next session: ${weekdayName.format(next)}.` : ''}</p>
+        )}
+        <div className="card__actions">
+          <Link to="/calendar" className="button button--ghost">
+            Open calendar
+          </Link>
         </div>
       </section>
 
