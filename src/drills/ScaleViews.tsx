@@ -10,6 +10,16 @@ import { useBass } from '../progress/useBass';
 import { scaleType } from '../music/scales';
 import { writtenSpelling, type ScaleBuildQuestion, type ScaleDegreeQuestion } from './questions';
 import type { DrillViewProps } from './types';
+import {
+  answer,
+  answerNote,
+  answerReveal,
+  drill,
+  errorText,
+  hint,
+  optionGridNotes,
+  prompt as promptClass,
+} from '../components/ui';
 
 export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps<ScaleDegreeQuestion>) {
   const type = scaleType(question.scale);
@@ -29,19 +39,19 @@ export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         What is the <strong>{degree}</strong> of <strong>{scaleName}</strong>?
       </p>
-      <p className="drill__hint">Degrees: {type.degrees.join(' · ')}</p>
-      <div className="option-grid option-grid--notes">
+      <p className={hint}>Degrees: {type.degrees.join(' · ')}</p>
+      <div className={optionGridNotes}>
         {question.options.map((o) => {
           const isAnswer = answered && samePitchName(o, question.answer);
           return (
             <button
               key={pitchLabel(o)}
               type="button"
-              className={`answer-button answer-button--note${isAnswer ? ' answer-button--reveal' : ''}`}
+              className={`${answer} ${answerNote} ${isAnswer ? answerReveal : ''}`}
               onClick={() => handlePick(o)}
               disabled={answered}
               aria-label={pitchSpokenLabel(o)}
@@ -137,18 +147,18 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
   }
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         Play <strong>{scaleName}</strong> up one octave{' '}
         {mic ? 'on your bass, starting on the root.' : 'from the root. Tap each note in order.'}
       </p>
-      <p className="drill__hint">
+      <p className={hint}>
         Next: degree <strong>{step < question.midis.length ? degreeLabel(step) : '✓'}</strong> · Formula{' '}
         {type.degrees.join(' ')} 8
       </p>
       {mic && !answered && <MicPanel />}
       {heardWrong && (
-        <p className="drill__hint drill__hint--wrong" role="status">
+        <p className={errorText} role="status">
           Heard {heardWrong}. Try again.
         </p>
       )}

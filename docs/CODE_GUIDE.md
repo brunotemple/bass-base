@@ -20,7 +20,8 @@ src/
   cloud/      Google sign-in and Firestore sync: firebase.ts (the only file importing the SDK, loaded
               lazily through loadCloud.ts), ProgressSync (when to merge and write, tested with fakes),
               CloudProvider and useCloud.
-  components/ Shared UI: Staff and RhythmStaff (VexFlow), Fretboard (SVG), BassPicker, NamePad, PlayButton,
+  components/ Shared UI: ui.ts (class strings for shared controls), PageHeader (page and section headings,
+              FullStop, Arrow), Staff and RhythmStaff (VexFlow), Fretboard (SVG), BassPicker, NamePad, PlayButton,
               MicPanel, InputSettings, LatencyCalibration, AccountMenu, Layout.
   pages/      One component per route.
 e2e/          Playwright tests.
@@ -104,6 +105,18 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   Monday-first week over `settings.practiceDays` (at most five weekdays, a device setting). Ticks and
   ratings are `Mark`s with the time they changed; change them only with `setBlockDone` / `setRating`,
   which keep that time moving forward, so the latest change wins when devices merge.
+- **Design.** The look is the "broadsheet" system from Bruno's personal site (brunotemple.dev, its
+  DESIGN.md is the source of truth): paper `#EFECE3`, ink `#0A0A0A` and one safety orange `#FF3D00`;
+  Space Grotesk for text and JetBrains Mono for labels and data (bundled with @fontsource, so the
+  installed app works offline); square corners, no shadows or gradients, 2px ink rules instead of
+  cards; interactive surfaces invert to ink on hover and primary actions go orange; headings are
+  uppercase and end in an orange full stop (`FullStop`). Light only. Style with Tailwind utilities on
+  the tokens in `src/index.css` (`bg-paper`, `text-ink/70`, `border-accent`); new greys are ink at an
+  opacity, never a new hex. Reuse `components/ui.ts` for buttons, fields, chips, segmented controls and
+  answer pads. Orange means wrong or needs attention; right answers are ink with a ✓. The only other
+  colours are marks inside drawings: the fretboard's wood and its green "correct" dot (`--color-good`).
+  VexFlow takes colour values, not tokens, so `Staff` and `RhythmStaff` repeat ink and orange; keep
+  them in step with `src/index.css`. Tests find elements by role, label or `data-testid`, not by class.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
 - **Formatting and checks.** Prettier (`pnpm format`), oxlint, `tsc` in strict mode. CI runs all of

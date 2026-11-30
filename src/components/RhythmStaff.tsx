@@ -25,9 +25,11 @@ interface RhythmStaffProps {
 }
 
 const HEIGHT = 120;
-const INK = '#1d1a16';
-const ACCENT = '#c2410c';
-const MISS = '#b91c1c';
+// Plotter ink and safety orange, as in src/index.css (VexFlow needs the values, not the tokens).
+// Orange marks both the note being played and, after grading, missed notes; the two never show together.
+const INK = '#0a0a0a';
+const ACCENT = '#ff3d00';
+const MISS = ACCENT;
 
 /** Split a line into 4/4 bars, keeping each event's index. */
 function splitBars(events: readonly RhythmEvent[]): { event: RhythmEvent; index: number }[][] {
@@ -146,8 +148,13 @@ export function RhythmStaff({ events, pitches, highlight = null, missed = [], la
   }, [events, pitches, highlight, missed, width, fontsReady]);
 
   return (
-    <figure className="staff" aria-label={label} role="img">
-      <div ref={containerRef} className="staff__canvas" />
+    <figure
+      className="m-0 flex justify-center overflow-hidden border-2 border-ink px-2 py-1"
+      aria-label={label}
+      role="img"
+      data-testid="staff"
+    >
+      <div ref={containerRef} className="flex min-h-39 w-full justify-center" />
     </figure>
   );
 }

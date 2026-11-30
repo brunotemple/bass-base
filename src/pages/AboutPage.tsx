@@ -1,21 +1,27 @@
+import { PageHeader, SectionHeading } from '../components/PageHeader';
+
 export function AboutPage() {
   return (
-    <div className="page prose">
-      <h1>About Bass Base</h1>
-      <p>
+    <div className="flex max-w-3xl flex-col gap-5 text-lg leading-snug">
+      <PageHeader kicker="Bass Base" section="About" title="About Bass Base" />
+      <p className="mt-4">
         Bass Base is a practice app for bass players. It covers reading the bass clef, scales on the neck and
         ear training. Your progress is saved in this browser. If you sign in with Google, it is also saved to
         your account so you can continue on another device; only your lesson and practice progress is stored.
       </p>
 
-      <h2>A note on notation</h2>
+      <div className="mt-8">
+        <SectionHeading title="A note on notation" />
+      </div>
       <p>
         Bass is written one octave higher than it sounds. The open E string sounds E1 (about 41 Hz) but is
         written as the E on the first ledger line below the bass staff. The app follows this standard
         everywhere.
       </p>
 
-      <h2>Microphone</h2>
+      <div className="mt-8">
+        <SectionHeading title="Microphone" />
+      </div>
       <p>
         When you choose to answer by playing your bass, the app listens through your microphone and works out
         the note on your device. Audio is never recorded or sent anywhere. The mic is ignored while the app
@@ -26,8 +32,10 @@ export function AboutPage() {
         filters out, so you can play along with it on speakers.
       </p>
 
-      <h2>Credits</h2>
-      <ul>
+      <div className="mt-8">
+        <SectionHeading title="Credits" />
+      </div>
+      <ul className="flex list-disc flex-col gap-3 pl-5 marker:text-accent">
         <li>
           Electric bass samples by Karoryfer Samples, edited and distributed in{' '}
           <a href="https://github.com/nbrosowsky/tonejs-instruments" target="_blank" rel="noreferrer">
@@ -51,6 +59,13 @@ export function AboutPage() {
           (Bravura font, SIL Open Font License). Pitch detection with{' '}
           <a href="https://github.com/ianprime0509/pitchy" target="_blank" rel="noreferrer">
             pitchy
+          </a>
+          .
+        </li>
+        <li>
+          Type set in Space Grotesk and JetBrains Mono (SIL Open Font License), bundled with{' '}
+          <a href="https://fontsource.org/" target="_blank" rel="noreferrer">
+            Fontsource
           </a>
           .
         </li>

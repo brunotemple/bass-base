@@ -105,3 +105,5 @@ See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conve
 - [Tone.js](https://tonejs.github.io/) (MIT) for audio and [VexFlow](https://www.vexflow.com/) (MIT) for
   notation, with the Bravura and Academico fonts (SIL Open Font License 1.1).
   [pitchy](https://github.com/ianprime0509/pitchy) (MIT) for pitch detection.
+- Space Grotesk and JetBrains Mono typefaces (SIL Open Font License 1.1), bundled through
+  [Fontsource](https://fontsource.org/).

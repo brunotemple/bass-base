@@ -3,6 +3,15 @@ import { levelAdvice, type LevelAdvice } from '../audio/input';
 import { useAudioInputs, useMicInputInfo, useMicReading, useMicStatus } from '../audio/useMicrophone';
 import type { InputChannel } from '../progress/progress';
 import { useProgress } from '../progress/useProgress';
+import { SectionHeading } from './PageHeader';
+import { errorText, field, fieldLabel, input, muted } from './ui';
+
+const METER: Record<LevelAdvice, string> = {
+  silent: 'bg-ink/40',
+  quiet: 'bg-ink/40',
+  good: 'bg-ink',
+  loud: 'bg-accent',
+};
 
 const ADVICE: Record<LevelAdvice, string> = {
   silent: 'Play a note to check the level.',
@@ -51,18 +60,19 @@ export function InputSettings() {
   const advice = levelAdvice(heldPeak);
 
   return (
-    <section className="card input-settings" aria-labelledby={`${deviceSelect}-title`}>
-      <h2 id={`${deviceSelect}-title`}>Input</h2>
-      <p className="muted">
+    <section className="flex flex-col gap-5" aria-labelledby={`${deviceSelect}-title`}>
+      <SectionHeading id={`${deviceSelect}-title`} title="Input" />
+      <p className={`${muted} max-w-2xl`}>
         Using an audio interface? Plug the bass into an instrument input and pick the interface here. Your
         choice is saved on this device.
       </p>
-      <div className="input-settings__fields">
-        <div className="field">
-          <label htmlFor={deviceSelect} className="field__label">
+      <div className="flex flex-wrap gap-4">
+        <div className={`${field} flex-[1_1_220px]`}>
+          <label htmlFor={deviceSelect} className={fieldLabel}>
             Input device
           </label>
           <select
+            className={`${input} w-full`}
             id={deviceSelect}
             value={inputDeviceId}
             onChange={(e) => setSetting({ inputDeviceId: e.target.value })}
@@ -77,11 +87,12 @@ export function InputSettings() {
           </select>
         </div>
         {showChannel && (
-          <div className="field">
-            <label htmlFor={channelSelect} className="field__label">
+          <div className={`${field} flex-[1_1_220px]`}>
+            <label htmlFor={channelSelect} className={fieldLabel}>
               Bass is plugged into
             </label>
             <select
+              className={`${input} w-full`}
               id={channelSelect}
               value={inputChannel}
               onChange={(e) => setSetting({ inputChannel: e.target.value as InputChannel })}
@@ -94,29 +105,32 @@ export function InputSettings() {
         )}
       </div>
       {inputs.length === 0 && !listening && (
-        <p className="muted">Turn on the microphone once to see the names of your inputs.</p>
+        <p className={muted}>Turn on the microphone once to see the names of your inputs.</p>
       )}
       {listening && info.deviceMissing && (
-        <p className="input-settings__warning" role="status">
+        <p className={errorText} role="status">
           Your saved input isn’t connected, so the default input is in use.
         </p>
       )}
       {listening && inputChannel !== 'both' && info.channelCount < 2 && (
-        <p className="muted">This input has a single channel, so the input choice doesn’t apply.</p>
+        <p className={muted}>This input has a single channel, so the input choice doesn’t apply.</p>
       )}
       {listening && (
-        <div className="input-settings__level">
+        <div className="flex flex-col gap-2">
           <div
-            className={`level-meter level-meter--${advice}`}
+            className="h-3 bg-ink/10"
             role="meter"
             aria-label="Input level"
             aria-valuemin={0}
             aria-valuemax={100}
             aria-valuenow={peakPercent}
           >
-            <div className="level-meter__fill" style={{ width: `${peakPercent}%` }} />
+            <div
+              className={`h-full transition-[width] duration-75 ${METER[advice]}`}
+              style={{ width: `${peakPercent}%` }}
+            />
           </div>
-          <p className="input-settings__advice" aria-live="polite">
+          <p className="font-bold" aria-live="polite">
             {ADVICE[advice]}
           </p>
         </div>

@@ -13,6 +13,8 @@ import {
   type SessionPlan,
 } from '../progress/routine';
 import { useProgress } from '../progress/useProgress';
+import { Arrow } from './PageHeader';
+import { button, hiddenInput, label, muted, segmented, segmentedItem } from './ui';
 
 const RATING_LABEL: Record<Rating, string> = { easy: 'Easy', ok: 'OK', hard: 'Hard' };
 const SKILL_LABEL: Record<RatedSkill, string> = {
@@ -46,19 +48,25 @@ export function DaySession({ date, plan, readOnly = false }: DaySessionProps) {
   const done = plan.blocks.filter((b) => blockDone(log, b.id)).length;
 
   return (
-    <div className="session">
-      <p className="session__summary">
+    <div className="flex flex-col gap-4">
+      <p className={`${label} text-ink/70`}>
         Session {plan.session} of 5 · {plan.minutes} min · {done} of {plan.blocks.length} blocks done
       </p>
-      <ol className="session__blocks">
+      <ol className="border-2 border-ink">
         {plan.blocks.map((block) => {
           const isDone = blockDone(log, block.id);
           const link = readOnly ? null : startLink(block, progress);
           return (
-            <li key={block.id} className={`session-block${isDone ? ' session-block--done' : ''}`}>
-              <label className="session-block__tick">
+            <li
+              key={block.id}
+              className={`flex items-start gap-3 border-b-2 border-ink p-3 last:border-b-0 sm:gap-4 sm:p-4 ${
+                isDone ? 'bg-ink/5' : ''
+              }`}
+            >
+              <label className="relative flex size-11 flex-none items-center justify-center">
                 <input
                   type="checkbox"
+                  className={hiddenInput}
                   checked={isDone}
                   disabled={readOnly}
                   aria-label={`Done: ${block.title}, ${block.minutes} minutes`}
@@ -67,28 +75,41 @@ export function DaySession({ date, plan, readOnly = false }: DaySessionProps) {
                     update((p) => setBlockDone(p, date, block.id, checked, new Date()));
                   }}
                 />
+                <span
+                  aria-hidden="true"
+                  className="flex size-8 items-center justify-center border-2 border-ink font-bold text-transparent transition-colors peer-checked:bg-ink peer-checked:text-paper peer-hover:bg-ink/10 peer-checked:peer-hover:bg-ink peer-focus-visible:outline-2 peer-focus-visible:outline-offset-3 peer-focus-visible:outline-accent peer-disabled:opacity-50"
+                >
+                  ✓
+                </span>
               </label>
-              <div className="session-block__body">
-                <h3 className="session-block__title">
-                  {block.title} <span className="session-block__minutes">{block.minutes} min</span>
+              <div className="flex min-w-0 flex-1 flex-col items-start gap-2">
+                <h3
+                  className={`mt-2 font-display text-lg leading-tight font-bold tracking-tight uppercase sm:text-xl ${
+                    isDone ? 'text-ink/60 line-through decoration-2' : ''
+                  }`}
+                >
+                  {block.title}{' '}
+                  <span className="font-mono text-xs font-normal tracking-[0.15em] whitespace-nowrap text-ink/70 no-underline">
+                    {block.minutes} min
+                  </span>
                 </h3>
-                <p className="muted">{block.description}</p>
+                <p className={muted}>{block.description}</p>
                 {block.id === 'check' && (
-                  <div className="ratings">
+                  <div className="flex flex-col gap-2">
                     {RATED_SKILLS.map((skill) => {
                       const current = ratingOf(log, skill);
                       return (
-                        <div key={skill} className="ratings__row">
-                          <span className="ratings__skill" id={`rate-${skill}`}>
+                        <div key={skill} className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                          <span className="min-w-28 font-bold" id={`rate-${skill}`}>
                             {SKILL_LABEL[skill]}
                           </span>
-                          <div className="segmented" role="radiogroup" aria-labelledby={`rate-${skill}`}>
+                          <div className={segmented} role="radiogroup" aria-labelledby={`rate-${skill}`}>
                             {RATINGS.map((rating) => (
                               <button
                                 key={rating}
                                 type="button"
                                 role="radio"
-                                className="segmented__item"
+                                className={segmentedItem}
                                 aria-checked={current === rating}
                                 disabled={readOnly}
                                 onClick={() => update((p) => setRating(p, date, skill, rating, new Date()))}
@@ -103,8 +124,8 @@ export function DaySession({ date, plan, readOnly = false }: DaySessionProps) {
                   </div>
                 )}
                 {link && (
-                  <Link to={link.to} className="button button--secondary session-block__start">
-                    {link.label}
+                  <Link to={link.to} className={button.outline}>
+                    {link.label} <Arrow />
                   </Link>
                 )}
               </div>

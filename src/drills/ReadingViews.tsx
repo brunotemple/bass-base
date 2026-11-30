@@ -18,6 +18,7 @@ import {
   type ReadNameQuestion,
 } from './questions';
 import type { DrillViewProps } from './types';
+import { drill, hint, prompt as promptClass } from '../components/ui';
 
 function quietly(promise: Promise<unknown>): void {
   promise.catch(() => undefined);
@@ -38,11 +39,11 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">Name this note.</p>
+    <div className={drill}>
+      <p className={promptClass}>Name this note.</p>
       <Staff notes={[note]} label="A bass clef staff with one note to name" />
       <NamePad onPick={handlePick} disabled={answered} withAccidentals={question.accidentals} />
-      <p className="drill__hint">Tip: you can type the letter on your keyboard.</p>
+      <p className={hint}>Tip: you can type the letter on your keyboard.</p>
     </div>
   );
 }
@@ -89,8 +90,8 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
   }
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">{mic ? 'Play this note on your bass.' : 'Find this note on the neck.'}</p>
+    <div className={drill}>
+      <p className={promptClass}>{mic ? 'Play this note on your bass.' : 'Find this note on the neck.'}</p>
       <Staff notes={[question.note]} label="A bass clef staff with one note to find on the fretboard" />
       {mic && !answered && <MicPanel />}
       {(!mic || answered) && (
@@ -104,7 +105,7 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
         />
       )}
       {answered && (
-        <p className="drill__hint">Written {noteLabel(question.note)}, it sounds an octave lower on bass.</p>
+        <p className={hint}>Written {noteLabel(question.note)}, it sounds an octave lower on bass.</p>
       )}
     </div>
   );

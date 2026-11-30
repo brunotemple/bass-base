@@ -7,6 +7,7 @@ import {
   type Letter,
   type PitchName,
 } from '../music/notes';
+import { answer, answerNote, segmented, segmentedItem } from './ui';
 
 interface NamePadProps {
   onPick: (name: PitchName) => void;
@@ -43,9 +44,9 @@ export function NamePad({ onPick, disabled = false, withAccidentals = false }: N
   }, [disabled, onPick, withAccidentals, accidental]);
 
   return (
-    <div className="name-pad">
+    <div className="flex flex-col gap-3">
       {withAccidentals && (
-        <div className="segmented" role="radiogroup" aria-label="Accidental">
+        <div className={segmented} role="radiogroup" aria-label="Accidental">
           {ACCIDENTALS.map((a) => (
             <button
               key={a.value}
@@ -53,7 +54,7 @@ export function NamePad({ onPick, disabled = false, withAccidentals = false }: N
               role="radio"
               aria-checked={accidental === a.value}
               aria-label={a.label}
-              className="segmented__item"
+              className={`${segmentedItem} font-display text-lg normal-case`}
               onClick={() => setAccidental(a.value)}
               disabled={disabled}
             >
@@ -62,14 +63,14 @@ export function NamePad({ onPick, disabled = false, withAccidentals = false }: N
           ))}
         </div>
       )}
-      <div className="name-pad__letters">
+      <div className="grid grid-cols-7 gap-1 sm:gap-2">
         {LETTERS.map((letter) => {
           const name = { letter, accidental: withAccidentals ? accidental : 0 } as PitchName;
           return (
             <button
               key={letter}
               type="button"
-              className="answer-button answer-button--note"
+              className={`${answer} ${answerNote}`}
               onClick={() => onPick(name)}
               disabled={disabled}
               aria-label={pitchSpokenLabel(name)}

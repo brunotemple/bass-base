@@ -3,6 +3,8 @@ import { DaySession } from '../components/DaySession';
 import { MAX_PRACTICE_DAYS, dayKey } from '../progress/progress';
 import { dayStatus, monthGrid, planFor, weekOrder, type DayStatus } from '../progress/routine';
 import { useProgress } from '../progress/useProgress';
+import { PageHeader, SectionHeading } from '../components/PageHeader';
+import { button, chip, field, hiddenInput, label, muted } from '../components/ui';
 
 const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 /** Monday-first position to JavaScript weekday (0 Sunday). */
@@ -16,6 +18,17 @@ const STATUS_LABEL: Record<DayStatus, string> = {
   todo: 'to do today',
   upcoming: 'upcoming',
   untracked: 'before you started',
+};
+
+/** How each day looks: ink for done, orange for missed, fainter ink for days that don't count yet. */
+const DAY_STYLE: Record<DayStatus, string> = {
+  rest: 'border-transparent text-ink/40',
+  untracked: 'border-ink/20 text-ink/50',
+  upcoming: 'border-ink/40',
+  todo: 'border-ink',
+  partial: 'border-ink bg-ink/25',
+  done: 'border-ink bg-ink text-paper',
+  missed: 'border-accent bg-accent/15',
 };
 
 const LEGEND: DayStatus[] = ['done', 'partial', 'missed', 'upcoming', 'rest', 'untracked'];
@@ -48,38 +61,41 @@ export function CalendarPage() {
     });
 
   return (
-    <div className="page">
-      <h1>Practice calendar</h1>
-      <p className="lead">
-        Five sessions a week: reading, ear training, and scales or chords. Tick each block when you finish it;
-        a day is done once every block is ticked.
-      </p>
+    <div className="flex flex-col gap-12">
+      <PageHeader
+        kicker="Five sessions a week"
+        section="Calendar"
+        title="Practice calendar"
+        lead="Five sessions a week: reading, ear training, and scales or chords. Tick each block when you finish it; a day is done once every block is ticked."
+      />
 
-      <section className="card calendar" aria-label="Calendar">
-        <div className="calendar__header">
+      <section className="flex flex-col gap-4" aria-label="Calendar">
+        <div className="flex items-center justify-between gap-2 border-b-2 border-ink pb-3">
           <button
             type="button"
-            className="button button--ghost"
+            className={`${button.outline} ${button.square}`}
             aria-label="Previous month"
             onClick={() => shiftMonth(-1)}
           >
             ‹
           </button>
-          <h2 className="calendar__title">{monthTitle.format(new Date(month.year, month.month, 1))}</h2>
+          <h2 className="text-2xl leading-none font-bold tracking-tight uppercase sm:text-3xl">
+            {monthTitle.format(new Date(month.year, month.month, 1))}
+          </h2>
           <button
             type="button"
-            className="button button--ghost"
+            className={`${button.outline} ${button.square}`}
             aria-label="Next month"
             onClick={() => shiftMonth(1)}
           >
             ›
           </button>
         </div>
-        <table className="calendar__grid">
+        <table className="w-full table-fixed border-separate border-spacing-0.5 sm:border-spacing-1">
           <thead>
             <tr>
               {WEEKDAYS.map((name) => (
-                <th key={name} scope="col" abbr={name}>
+                <th key={name} scope="col" abbr={name} className={`${label} pb-1 font-normal text-ink/60`}>
                   {name.slice(0, 3)}
                 </th>
               ))}
@@ -94,15 +110,21 @@ export function CalendarPage() {
                   const key = dayKey(date);
                   const isToday = key === dayKey(today);
                   return (
-                    <td key={j}>
+                    <td key={j} className="p-0">
                       <button
                         type="button"
-                        className={`calendar__day calendar__day--${status}${isToday ? ' calendar__day--today' : ''}`}
+                        className={`relative min-h-11 w-full border-2 font-mono text-sm font-bold transition-colors hover:border-ink aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-ink sm:min-h-14 sm:text-base ${DAY_STYLE[status]}`}
                         aria-pressed={key === dayKey(selected)}
                         aria-label={`${longDate.format(date)}${isToday ? ', today' : ''}: ${STATUS_LABEL[status]}`}
                         onClick={() => setSelected(date)}
                       >
                         {date.getDate()}
+                        {isToday && (
+                          <span
+                            className="absolute bottom-1 left-1/2 h-1 w-4 -translate-x-1/2 bg-accent"
+                            aria-hidden="true"
+                          />
+                        )}
                       </button>
                     </td>
                   );
@@ -111,37 +133,43 @@ export function CalendarPage() {
             ))}
           </tbody>
         </table>
-        <ul className="calendar__legend" aria-label="Legend">
+        <ul className={`${label} flex flex-wrap gap-x-5 gap-y-2 text-ink/70`} aria-label="Legend">
           {LEGEND.map((status) => (
-            <li key={status}>
-              <span className={`calendar__swatch calendar__day--${status}`} aria-hidden="true" />
+            <li key={status} className="inline-flex items-center gap-2">
+              <span className={`inline-block size-3.5 border-2 ${DAY_STYLE[status]}`} aria-hidden="true" />
               {STATUS_LABEL[status]}
             </li>
           ))}
+          <li className="inline-flex items-center gap-2">
+            <span className="inline-block h-1 w-4 bg-accent" aria-hidden="true" />
+            today
+          </li>
         </ul>
       </section>
 
-      <section className="card" aria-labelledby="selected-day">
-        <h2 id="selected-day">{longDate.format(selected)}</h2>
+      <section className="flex flex-col gap-6" aria-labelledby="selected-day">
+        <SectionHeading id="selected-day" title={longDate.format(selected)} />
         {plan ? (
           <DaySession date={selected} plan={plan} readOnly={isFuture} />
         ) : (
-          <p className="muted">Rest day. Pick your practice days below.</p>
+          <p className={muted}>Rest day. Pick your practice days below.</p>
         )}
       </section>
 
-      <section className="card">
-        <fieldset className="field">
-          <legend className="field__label">Practice days (up to {MAX_PRACTICE_DAYS})</legend>
-          <div className="chips">
+      <section className="flex flex-col gap-6" aria-labelledby="practice-days">
+        <SectionHeading id="practice-days" title="Practice days" meta={`Up to ${MAX_PRACTICE_DAYS}`} />
+        <fieldset className={field}>
+          <legend className="sr-only">Practice days (up to {MAX_PRACTICE_DAYS})</legend>
+          <div className="flex flex-wrap gap-2">
             {WEEKDAYS.map((name, i) => {
               const weekday = WEEKDAY_NUMBER[i];
               const on = practiceDays.includes(weekday);
               const full = practiceDays.length >= MAX_PRACTICE_DAYS;
               return (
-                <label key={name} className="chip">
+                <label key={name} className={chip}>
                   <input
                     type="checkbox"
+                    className={hiddenInput}
                     checked={on}
                     disabled={(on && practiceDays.length === 1) || (!on && full)}
                     onChange={(e) => toggleDay(weekday, e.target.checked)}
@@ -151,7 +179,7 @@ export function CalendarPage() {
               );
             })}
           </div>
-          <p className="muted">
+          <p className={`${muted} mt-2`}>
             Sessions follow the week from Monday:{' '}
             {weekOrder(practiceDays)
               .map((d, i) => `${WEEKDAYS[WEEKDAY_NUMBER.indexOf(d)].slice(0, 3)} ${i + 1}`)

@@ -4,6 +4,8 @@ import { playAlong, stopMetronome } from '../audio/metronome';
 import { useMicStatus } from '../audio/useMicrophone';
 import { BEATS_PER_BAR, estimateLatency } from '../music/rhythm';
 import { useProgress } from '../progress/useProgress';
+import { SectionHeading } from './PageHeader';
+import { button, count as countClass, hint, muted, tapPad } from './ui';
 
 type Mode = 'tap' | 'mic';
 
@@ -74,19 +76,19 @@ export function LatencyCalibration() {
   };
 
   return (
-    <section className="card calibration" aria-labelledby="calibration-title">
-      <h2 id="calibration-title">Timing calibration</h2>
-      <p className="muted">
+    <section className="flex flex-col gap-4" aria-labelledby="calibration-title">
+      <SectionHeading id="calibration-title" title="Timing calibration" />
+      <p className={`${muted} max-w-2xl`}>
         Speakers, Bluetooth headphones and touch screens all add a little delay. After a bar of count-in, tap
         or play an open string on each of the next {BEATS} clicks, and rhythm drills will allow for the delay.
       </p>
-      <p>
+      <p className="font-mono text-sm">
         Tapping: <strong>{tapLatencyMs} ms</strong> · Playing: <strong>{micLatencyMs} ms</strong>
       </p>
-      <div className="rhythm__controls">
+      <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          className="button button--secondary"
+          className={button.outline}
           disabled={running !== null}
           onClick={() => void calibrate('tap')}
         >
@@ -94,21 +96,21 @@ export function LatencyCalibration() {
         </button>
         <button
           type="button"
-          className="button button--secondary"
+          className={button.outline}
           disabled={running !== null || status !== 'listening' || !microphone.onsetsAvailable}
           onClick={() => void calibrate('mic')}
         >
           Calibrate playing
         </button>
       </div>
-      {status !== 'listening' && <p className="drill__hint">Turn on the microphone to calibrate playing.</p>}
-      <p className="rhythm__count" aria-live="assertive">
+      {status !== 'listening' && <p className={hint}>Turn on the microphone to calibrate playing.</p>}
+      <p className={countClass} aria-live="assertive">
         {count}
       </p>
       {running === 'tap' && (
         <button
           type="button"
-          className="tap-pad"
+          className={tapPad}
           onPointerDown={(e) => {
             e.preventDefault();
             attacks.current.push(e.timeStamp);

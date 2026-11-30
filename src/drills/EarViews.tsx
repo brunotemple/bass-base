@@ -24,6 +24,7 @@ import { judgePlayed } from '../audio/pitch';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
 import { pitchLabel, spellMidi } from '../music/notes';
+import { answer, answerSub, drill, optionGrid, prompt as promptClass } from '../components/ui';
 
 /** Play once when the question appears; the learner can replay with the button. */
 function useAutoPlay(play: () => Promise<void>) {
@@ -79,20 +80,20 @@ export function IntervalView({ question, answered, onAnswer }: DrillViewProps<In
   }
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">Which interval do you hear?</p>
+    <div className={drill}>
+      <p className={promptClass}>Which interval do you hear?</p>
       <PlayButton onPlay={play} label="Play again" />
-      <div className="option-grid">
+      <div className={optionGrid}>
         {question.options.map((o) => (
           <button
             key={o.semitones}
             type="button"
-            className="answer-button"
+            className={answer}
             onClick={() => handlePick(o.semitones)}
             disabled={answered}
           >
-            <span className="answer-button__main">{o.short}</span>
-            <span className="answer-button__sub">{o.name}</span>
+            <span>{o.short}</span>
+            <span className={answerSub}>{o.name}</span>
           </button>
         ))}
       </div>
@@ -121,19 +122,19 @@ export function ScaleQualityView({ question, answered, onAnswer }: DrillViewProp
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">Which scale is this?</p>
+    <div className={drill}>
+      <p className={promptClass}>Which scale is this?</p>
       <PlayButton onPlay={play} label="Play again" />
-      <div className="option-grid">
+      <div className={optionGrid}>
         {question.options.map((id) => (
           <button
             key={id}
             type="button"
-            className="answer-button"
+            className={answer}
             onClick={() => handlePick(id)}
             disabled={answered}
           >
-            <span className="answer-button__main">{scaleType(id).name}</span>
+            <span>{scaleType(id).name}</span>
           </button>
         ))}
       </div>
@@ -183,8 +184,8 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
   }
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         You hear the root (R), then another note.{' '}
         {mic ? 'Play the second note on your bass.' : 'Find the second note.'}
       </p>

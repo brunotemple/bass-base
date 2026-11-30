@@ -3,6 +3,8 @@ import { BASSES, BASS_IDS, stringName, type BassId } from '../music/fretboard';
 import { noteLabel, spellMidi } from '../music/notes';
 import { useBass } from '../progress/useBass';
 import { useProgress } from '../progress/useProgress';
+import { SectionHeading } from './PageHeader';
+import { field, fieldLabel, input, muted } from './ui';
 
 /** Choose the bass being played. Saved on this device; progress is shared across basses. */
 export function BassPicker() {
@@ -10,13 +12,14 @@ export function BassPicker() {
   const bass = useBass();
   const id = useId();
   return (
-    <section className="card bass-picker" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>Your bass</h2>
-      <div className="field">
-        <label htmlFor={id} className="field__label">
+    <section className="flex flex-col gap-5" aria-labelledby={`${id}-title`}>
+      <SectionHeading id={`${id}-title`} title="Your bass" />
+      <div className={field}>
+        <label htmlFor={id} className={fieldLabel}>
           Bass you’re playing
         </label>
         <select
+          className={`${input} w-full sm:max-w-sm`}
           id={id}
           value={bass.id}
           onChange={(e) => {
@@ -31,7 +34,7 @@ export function BassPicker() {
           ))}
         </select>
       </div>
-      <p className="muted">
+      <p className={`${muted} max-w-2xl`}>
         Open strings:{' '}
         {bass.strings
           .map((s) => `${stringName(s.openMidi)} (${noteLabel(spellMidi(s.openMidi))})`)

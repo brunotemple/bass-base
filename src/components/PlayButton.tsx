@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { button, errorText } from './ui';
 
 interface PlayButtonProps {
   onPlay: () => Promise<void>;
@@ -21,17 +22,17 @@ export function PlayButton({ onPlay, label = 'Play', className = '' }: PlayButto
   };
 
   return (
-    <span className="play-button-wrap">
+    <span className="inline-flex flex-wrap items-center gap-2">
       <button
         type="button"
-        className={`button button--secondary ${className}`}
+        className={`${button.outline} ${className}`}
         onClick={handleClick}
         disabled={state === 'busy'}
       >
         <span aria-hidden="true">▶</span> {state === 'busy' ? 'Playing…' : label}
       </button>
       {state === 'error' && (
-        <span className="play-button__error" role="alert">
+        <span className={errorText} role="alert">
           Couldn’t play the sound. Check your volume and try again.
         </span>
       )}

@@ -10,6 +10,15 @@ import { useProgress } from '../progress/useProgress';
 import { useMicStatus } from '../audio/useMicrophone';
 import { gradeRhythm, soundingOf, type ReadPlayQuestion, type RhythmQuestion } from './questions';
 import type { DrillViewProps } from './types';
+import {
+  button,
+  count as countClass,
+  drill,
+  errorText,
+  hint,
+  prompt as promptClass,
+  tapPad,
+} from '../components/ui';
 
 type Phase = 'ready' | 'listening' | 'count-in' | 'playing';
 
@@ -162,9 +171,9 @@ export function RhythmView({
         : 'Tap this rhythm in time with the click.';
 
   return (
-    <div className="drill rhythm">
-      <p className="drill__prompt">{prompt}</p>
-      <p className="drill__hint">
+    <div className={drill}>
+      <p className={promptClass}>{prompt}</p>
+      <p className={hint}>
         {question.bpm} beats per minute. You get one bar of clicks first: count “1, 2, 3, 4” and start on the
         next beat.
       </p>
@@ -177,24 +186,19 @@ export function RhythmView({
       />
       {mic && !answered && <MicPanel />}
       {mic && status === 'listening' && !microphone.onsetsAvailable && (
-        <p className="drill__hint" role="alert">
+        <p className={hint} role="alert">
           This browser can’t time notes from the microphone. Try a recent Chrome, Edge or Firefox, or tap the
           rhythm instead.
         </p>
       )}
-      <div className="rhythm__controls">
-        <button
-          type="button"
-          className="button button--secondary"
-          onClick={() => void run(true)}
-          disabled={busy}
-        >
+      <div className="flex flex-wrap justify-center gap-3">
+        <button type="button" className={button.outline} onClick={() => void run(true)} disabled={busy}>
           <span aria-hidden="true">▶</span> {phase === 'listening' ? 'Playing…' : 'Listen'}
         </button>
         {!answered && (
           <button
             type="button"
-            className="button button--primary"
+            className={button.primary}
             onClick={() => void run(false)}
             disabled={busy || !micReady}
           >
@@ -202,13 +206,13 @@ export function RhythmView({
           </button>
         )}
       </div>
-      <p className="rhythm__count" aria-live="assertive">
+      <p className={countClass} aria-live="assertive" data-testid="rhythm-count">
         {count !== null ? `${count}` : phase === 'playing' ? (mic ? 'Play' : 'Tap') : ' '}
       </p>
       {!mic && (
         <button
           type="button"
-          className="tap-pad"
+          className={tapPad}
           disabled={phase !== 'count-in' && phase !== 'playing'}
           onPointerDown={(e) => {
             e.preventDefault();
@@ -219,7 +223,7 @@ export function RhythmView({
         </button>
       )}
       {error && (
-        <p className="play-button__error" role="alert">
+        <p className={errorText} role="alert">
           Couldn’t start the sound. Check your volume and try again.
         </p>
       )}

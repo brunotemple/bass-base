@@ -24,6 +24,20 @@ import {
   type ChordSpellQuestion,
 } from './questions';
 import type { DrillViewProps } from './types';
+import {
+  answer,
+  answerNote,
+  answerReveal,
+  answerSub,
+  drill,
+  errorText,
+  hint,
+  optionGrid,
+  optionGridNotes,
+  prompt as promptClass,
+  segmented,
+  segmentedItem,
+} from '../components/ui';
 
 /** "6th", "2nd". */
 function ordinal(n: number): string {
@@ -42,28 +56,28 @@ export function ChordDegreeView({ question, answered, onAnswer }: DrillViewProps
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         In <strong>{keyName}</strong>, which chord is built on the <strong>{ordinal(degree + 1)}</strong>{' '}
         degree?
       </p>
-      <p className="drill__hint">
+      <p className={hint}>
         Triad pattern: major, minor, minor, major, major, minor, diminished
         {question.sevenths && ' · 7ths: maj7, m7, m7, maj7, 7, m7, m7♭5'}
       </p>
-      <div className="option-grid">
+      <div className={optionGrid}>
         {question.options.map((o) => {
           const symbol = chordSymbol(o.root, o.chord);
           return (
             <button
               key={symbol}
               type="button"
-              className={`answer-button${answered && symbol === right ? ' answer-button--reveal' : ''}`}
+              className={`${answer} ${answered && symbol === right ? answerReveal : ''}`}
               onClick={() => handlePick(symbol)}
               disabled={answered}
             >
-              <span className="answer-button__main">{symbol}</span>
-              <span className="answer-button__sub">{chordType(o.chord).name}</span>
+              <span>{symbol}</span>
+              <span className={answerSub}>{chordType(o.chord).name}</span>
             </button>
           );
         })}
@@ -85,19 +99,19 @@ export function ChordSpellView({ question, answered, onAnswer }: DrillViewProps<
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         What is the <strong>{tone}</strong> of <strong>{symbol}</strong>?
       </p>
-      <p className="drill__hint">
+      <p className={hint}>
         {type.name}: {type.degrees.join(' · ')}
       </p>
-      <div className="option-grid option-grid--notes">
+      <div className={optionGridNotes}>
         {question.options.map((o) => (
           <button
             key={pitchLabel(o)}
             type="button"
-            className={`answer-button answer-button--note${answered && samePitchName(o, question.answer) ? ' answer-button--reveal' : ''}`}
+            className={`${answer} ${answerNote} ${answered && samePitchName(o, question.answer) ? answerReveal : ''}`}
             onClick={() => handlePick(o)}
             disabled={answered}
             aria-label={pitchSpokenLabel(o)}
@@ -127,21 +141,21 @@ export function ChordQualityView({ question, answered, onAnswer }: DrillViewProp
   };
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">Which chord do you hear?</p>
-      <p className="drill__hint">One note at a time, then all together.</p>
+    <div className={drill}>
+      <p className={promptClass}>Which chord do you hear?</p>
+      <p className={hint}>One note at a time, then all together.</p>
       <PlayButton onPlay={play} label="Play again" />
-      <div className="option-grid">
+      <div className={optionGrid}>
         {question.options.map((id) => (
           <button
             key={id}
             type="button"
-            className={`answer-button${answered && id === chord ? ' answer-button--reveal' : ''}`}
+            className={`${answer} ${answered && id === chord ? answerReveal : ''}`}
             onClick={() => handlePick(id)}
             disabled={answered}
           >
-            <span className="answer-button__main">{chordType(id).name}</span>
-            <span className="answer-button__sub">{chordType(id).degrees.join(' ')}</span>
+            <span>{chordType(id).name}</span>
+            <span className={answerSub}>{chordType(id).degrees.join(' ')}</span>
           </button>
         ))}
       </div>
@@ -251,18 +265,18 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
   if (wrong) markers.push({ ...wrong, tone: 'wrong' });
 
   return (
-    <div className="drill">
-      <p className="drill__prompt">
+    <div className={drill}>
+      <p className={promptClass}>
         Play <strong>{symbol}</strong> as a <strong>{v.name.toLowerCase()}</strong>, starting on{' '}
         {positionText(lowest)}.
       </p>
-      <p className="drill__hint">
+      <p className={hint}>
         {v.description}. Notes low to high: {shape.degrees.join(' · ')}
         {!mic && ` · Found ${found.length} of ${shape.midis.length}`}
       </p>
       {mic && !answered && (
         <>
-          <div className="segmented" role="radiogroup" aria-label="The mic listens for">
+          <div className={segmented} role="radiogroup" aria-label="The mic listens for">
             {(
               [
                 ['chord', 'The whole chord'],
@@ -274,14 +288,14 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
                 type="button"
                 role="radio"
                 aria-checked={micMode === value}
-                className="segmented__item"
+                className={segmentedItem}
                 onClick={() => setMicMode(value)}
               >
                 {label}
               </button>
             ))}
           </div>
-          <p className="drill__hint">
+          <p className={hint}>
             {micMode === 'chord'
               ? 'Strum the shape and let it ring for about a second.'
               : 'Play each note of the shape, one at a time.'}
@@ -290,7 +304,7 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
         </>
       )}
       {status && (
-        <p className="drill__hint drill__hint--wrong" role="status">
+        <p className={errorText} role="status">
           {status}
         </p>
       )}

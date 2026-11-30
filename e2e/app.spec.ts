@@ -13,7 +13,7 @@ test('a reading lesson runs from intro to first answer and saves progress', asyn
   await page.getByRole('button', { name: 'Start lesson' }).click();
   await expect(page.getByRole('heading', { name: 'The F clef' })).toBeVisible();
   // The staff is drawn with VexFlow as SVG.
-  await expect(page.locator('.staff svg')).toBeVisible();
+  await expect(page.getByTestId('staff').locator('svg')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Question 1 of 8')).toBeVisible();
@@ -43,7 +43,7 @@ test('scale explorer shows the scale notes', async ({ page }) => {
   await page.getByLabel('Root').selectOption({ label: 'F' });
   await expect(page.getByText('F G A B♭ C D E', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Whole neck' }).click();
-  await expect(page.locator('.fb-marker').first()).toBeVisible();
+  await expect(page.locator('[data-tone]').first()).toBeVisible();
 });
 
 test('page never scrolls sideways', async ({ page }) => {
@@ -65,14 +65,14 @@ test('a rhythm lesson counts in, follows the line and grades it', async ({ page 
   await page.goto('/#/lesson/rhythm-1');
   await page.getByRole('button', { name: 'Start lesson' }).click();
   await expect(page.getByRole('heading', { name: 'Beats and bars' })).toBeVisible();
-  await expect(page.locator('.staff svg')).toBeVisible();
+  await expect(page.getByTestId('staff').locator('svg')).toBeVisible();
   await page.getByRole('button', { name: 'Continue' }).click();
   await page.getByRole('button', { name: 'Continue' }).click();
   await expect(page.getByText('Question 1 of 5')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Tap here or press Space' })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Start', exact: true }).click();
-  await expect(page.locator('.rhythm__count')).toHaveText('1', { timeout: 5_000 });
+  await expect(page.getByTestId('rhythm-count')).toHaveText('1', { timeout: 5_000 });
   await expect(page.getByRole('button', { name: 'Tap here or press Space' })).toBeEnabled();
   // Without any taps, every note is missed: 4 count-in beats and 8 line beats at 70 bpm take about 10 s.
   await expect(page.getByRole('status')).toContainText(/^Not quite0 of \d+ notes on time/, {

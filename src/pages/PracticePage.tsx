@@ -19,6 +19,19 @@ import type { AnswerInput, DrillConfig, DrillKind } from '../drills/questions';
 import { SCALE_TYPES, type ScaleId } from '../music/scales';
 import { recordPractice } from '../progress/progress';
 import { useProgress } from '../progress/useProgress';
+import { Arrow, PageHeader } from '../components/PageHeader';
+import {
+  button,
+  chip,
+  field,
+  fieldLabel,
+  hiddenInput,
+  input as inputClass,
+  label as labelClass,
+  panel,
+  segmented,
+  segmentedItem,
+} from '../components/ui';
 
 interface DrillOption {
   kind: DrillKind;
@@ -108,16 +121,22 @@ export function PracticePage() {
   const groups = [...new Set(DRILLS.map((d) => d.group))];
 
   return (
-    <div className="page">
-      <h1>Free practice</h1>
-      <p className="lead">
-        Choose a drill and keep going for as long as you like. Every answer counts toward your streak.
-      </p>
+    <div className="flex flex-col gap-12">
+      <PageHeader
+        kicker="Tools"
+        section="Practice"
+        title="Free practice"
+        lead="Choose a drill and keep going for as long as you like. Every answer counts toward your streak."
+      />
 
-      <section className="card practice-setup">
-        <label className="field">
-          <span className="field__label">Drill</span>
-          <select value={kind} onChange={(e) => chooseKind(e.target.value as DrillKind)}>
+      <section className={`${panel} flex flex-col gap-5`}>
+        <label className={field}>
+          <span className={fieldLabel}>Drill</span>
+          <select
+            className={`${inputClass} sm:max-w-md`}
+            value={kind}
+            onChange={(e) => chooseKind(e.target.value as DrillKind)}
+          >
             {groups.map((g) => (
               <optgroup key={g} label={g}>
                 {DRILLS.filter((d) => d.group === g).map((d) => (
@@ -131,9 +150,10 @@ export function PracticePage() {
         </label>
 
         {drill.levels ? (
-          <label className="field">
-            <span className="field__label">Level</span>
+          <label className={field}>
+            <span className={fieldLabel}>Level</span>
             <select
+              className={`${inputClass} sm:max-w-md`}
               value={level}
               onChange={(e) => {
                 setLevel(Number(e.target.value));
@@ -148,12 +168,17 @@ export function PracticePage() {
             </select>
           </label>
         ) : (
-          <fieldset className="field">
-            <legend className="field__label">Scales</legend>
-            <div className="chips">
+          <fieldset className={field}>
+            <legend className={`${fieldLabel} mb-2`}>Scales</legend>
+            <div className="flex flex-wrap gap-2">
               {SCALE_TYPES.map((s) => (
-                <label key={s.id} className="chip">
-                  <input type="checkbox" checked={scales.includes(s.id)} onChange={() => toggleScale(s.id)} />
+                <label key={s.id} className={chip}>
+                  <input
+                    type="checkbox"
+                    className={hiddenInput}
+                    checked={scales.includes(s.id)}
+                    onChange={() => toggleScale(s.id)}
+                  />
                   <span>{s.name}</span>
                 </label>
               ))}
@@ -162,9 +187,9 @@ export function PracticePage() {
         )}
 
         {MIC_DRILLS.includes(kind) && (
-          <fieldset className="field">
-            <legend className="field__label">Answer by</legend>
-            <div className="segmented" role="radiogroup" aria-label="Answer by">
+          <fieldset className={field}>
+            <legend className={`${fieldLabel} mb-2`}>Answer by</legend>
+            <div className={segmented} role="radiogroup" aria-label="Answer by">
               {(
                 [
                   ['tap', 'Tapping the screen'],
@@ -176,7 +201,7 @@ export function PracticePage() {
                   type="button"
                   role="radio"
                   aria-checked={input === value}
-                  className="segmented__item"
+                  className={segmentedItem}
                   onClick={() => {
                     setInput(value);
                     setRunning(false);
@@ -189,22 +214,22 @@ export function PracticePage() {
           </fieldset>
         )}
 
-        <div className="practice-setup__footer">
-          <span className="muted">
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t-2 border-ink pt-4">
+          <span className={`${labelClass} text-ink/70`}>
             {stats
               ? `All-time: ${stats.correct} / ${stats.total} (${Math.round((stats.correct / stats.total) * 100)}%)`
               : 'No answers yet'}
           </span>
           {!running && (
-            <button type="button" className="button button--primary" onClick={start}>
-              Start
+            <button type="button" className={button.primary} onClick={start}>
+              Start <Arrow />
             </button>
           )}
         </div>
       </section>
 
       {running && (
-        <section className="card">
+        <section className={panel}>
           <DrillRunner
             key={key}
             config={config}

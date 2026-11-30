@@ -12,10 +12,11 @@ interface StaffProps {
 }
 
 const HEIGHT = 120;
-const INK = '#1d1a16';
-const ACCENT = '#c2410c';
+// Plotter ink and safety orange, as in src/index.css (VexFlow needs the values, not the tokens).
+const INK = '#0a0a0a';
+const ACCENT = '#ff3d00';
 
-/** Bass clef staff rendered with VexFlow on a paper-coloured card. */
+/** Bass clef staff rendered with VexFlow in a ruled ink frame. */
 export function Staff({ notes, highlight = null, label }: StaffProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(0);
@@ -89,8 +90,13 @@ export function Staff({ notes, highlight = null, label }: StaffProps) {
   }, [notes, highlight, width, fontsReady]);
 
   return (
-    <figure className="staff" aria-label={label} role="img">
-      <div ref={containerRef} className="staff__canvas" />
+    <figure
+      className="m-0 flex justify-center overflow-hidden border-2 border-ink px-2 py-1"
+      aria-label={label}
+      role="img"
+      data-testid="staff"
+    >
+      <div ref={containerRef} className="flex min-h-39 w-full justify-center" />
     </figure>
   );
 }

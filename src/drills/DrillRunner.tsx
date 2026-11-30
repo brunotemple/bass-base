@@ -7,6 +7,8 @@ import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
 import { ScaleBuildView, ScaleDegreeView } from './ScaleViews';
 import { RhythmView } from './RhythmViews';
 import { ChordDegreeView, ChordQualityView, ChordShapeView, ChordSpellView } from './ChordViews';
+import { Arrow } from '../components/PageHeader';
+import { button, label, meter, meterFill } from '../components/ui';
 
 /** Drills answered on the neck, where the bass's strings matter. */
 const NECK_KINDS = new Set<Question['kind']>(['read-fret', 'ear-fret', 'scale-build', 'chord-shape']);
@@ -14,7 +16,7 @@ const NECK_KINDS = new Set<Question['kind']>(['read-fret', 'ear-fret', 'scale-bu
 function BassNote() {
   const bass = useBass();
   return (
-    <p className="drill-runner__bass">
+    <p className={`${label} text-ink/70`}>
       Playing on: {bass.name}. <a href="#/tuner">Change</a>
     </p>
   );
@@ -111,15 +113,15 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
   };
 
   return (
-    <section className="drill-runner" aria-live="polite">
-      <div className="drill-runner__meta">
+    <section className="flex flex-col gap-5" aria-live="polite">
+      <div className={`${label} flex items-center gap-4 font-bold`}>
         {length !== null ? (
           <>
             <span>
               Question {index + 1} of {length}
             </span>
             <div
-              className="meter"
+              className={meter}
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={length}
@@ -127,7 +129,7 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
               aria-label="Lesson progress"
             >
               <div
-                className="meter__fill"
+                className={meterFill}
                 style={{ width: `${((index + (feedback ? 1 : 0)) / length) * 100}%` }}
               />
             </div>
@@ -144,11 +146,22 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
       <QuestionView key={index} question={question} answered={feedback !== null} onAnswer={handleAnswer} />
 
       {feedback && (
-        <div className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`} role="status">
-          <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
-          <p className="feedback__text">{feedback.text}</p>
-          <button ref={nextRef} type="button" className="button button--primary" onClick={handleNext}>
-            {isLast ? 'See results' : 'Next'}
+        <div
+          className={`flex flex-col items-start gap-2 border-2 p-4 sm:p-5 ${
+            feedback.correct ? 'border-ink' : 'border-accent bg-accent/10'
+          }`}
+          role="status"
+        >
+          <p
+            className={`text-2xl leading-none font-bold tracking-tight uppercase before:mr-2 sm:text-3xl ${
+              feedback.correct ? "before:content-['✓']" : "text-accent before:content-['⨯']"
+            }`}
+          >
+            {feedback.correct ? 'Correct' : 'Not quite'}
+          </p>
+          <p className="mb-2 max-w-2xl text-lg">{feedback.text}</p>
+          <button ref={nextRef} type="button" className={button.primary} onClick={handleNext}>
+            {isLast ? 'See results' : 'Next'} <Arrow />
           </button>
         </div>
       )}
