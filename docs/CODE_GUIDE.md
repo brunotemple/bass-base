@@ -71,6 +71,7 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `questions.test.ts` and judging cases to `judge.test.ts`; `catalogue.test.ts` checks every level and
   input the practice page can pick. Ask `usesMic(config)` rather than listing kinds that use the mic.
 - **New lesson:** add it to `LESSONS` in `lessons/curriculum.ts`; `curriculum.test.ts` validates it.
+  Whether a lesson is passed comes from `lessonOutcome` there, never from a page.
   Check every fret position and pitch in the text against the fretboard.
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and
   migrate in `loadProgress` when the shape changes incompatibly. Bump `SYNC_VERSION` in

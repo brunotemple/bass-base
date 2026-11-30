@@ -62,6 +62,18 @@ export interface Lesson {
 /** Share of drill questions to get right to complete a lesson. */
 export const PASS_SCORE = 0.8;
 
+export interface LessonOutcome {
+  /** Share of drill questions answered right, 0 to 1. */
+  ratio: number;
+  passed: boolean;
+}
+
+/** How a lesson went, from its drill questions. A lesson with no questions counts as passed. */
+export function lessonOutcome({ correct, total }: { correct: number; total: number }): LessonOutcome {
+  const ratio = total === 0 ? 1 : correct / total;
+  return { ratio, passed: ratio >= PASS_SCORE };
+}
+
 export const LESSONS: readonly Lesson[] = [
   // ── Reading ────────────────────────────────────────────────────────────
   {

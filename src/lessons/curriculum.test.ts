@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { LESSONS, SKILLS, lessonsFor } from './curriculum';
+import { LESSONS, PASS_SCORE, SKILLS, lessonOutcome, lessonsFor } from './curriculum';
 import { createQuestion } from '../drills/questions';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
@@ -55,5 +55,17 @@ describe('curriculum', () => {
         });
       }
     }
+  });
+});
+
+describe('lessonOutcome', () => {
+  it('passes at the pass score and not below', () => {
+    expect(lessonOutcome({ correct: 8, total: 10 })).toEqual({ ratio: 0.8, passed: true });
+    expect(PASS_SCORE).toBe(0.8);
+    expect(lessonOutcome({ correct: 7, total: 10 })).toEqual({ ratio: 0.7, passed: false });
+  });
+
+  it('passes a lesson with no questions, such as one made only of explanations', () => {
+    expect(lessonOutcome({ correct: 0, total: 0 })).toEqual({ ratio: 1, passed: true });
   });
 });

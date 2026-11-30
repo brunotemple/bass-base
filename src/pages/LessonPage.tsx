@@ -10,6 +10,7 @@ import { DrillRunner, type DrillScore } from '../drills/DrillRunner';
 import {
   PASS_SCORE,
   lessonById,
+  lessonOutcome,
   lessonQuestionCount,
   lessonsFor,
   skillInfo,
@@ -64,8 +65,8 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       setPhase({ kind: 'step', index: index + 1 });
       return;
     }
-    const ratio = nextScore.total === 0 ? 1 : nextScore.correct / nextScore.total;
-    update((p) => recordLesson(p, lesson.id, ratio, ratio >= PASS_SCORE, new Date()));
+    const { ratio, passed } = lessonOutcome(nextScore);
+    update((p) => recordLesson(p, lesson.id, ratio, passed, new Date()));
     setPhase({ kind: 'done' });
   };
 
@@ -226,8 +227,7 @@ function LessonResult({
   score: DrillScore;
   onRetry: () => void;
 }) {
-  const ratio = score.total === 0 ? 1 : score.correct / score.total;
-  const passed = ratio >= PASS_SCORE;
+  const { ratio, passed } = lessonOutcome(score);
   const siblings = lessonsFor(lesson.skill);
   const next = siblings[siblings.findIndex((l) => l.id === lesson.id) + 1];
 
