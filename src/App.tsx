@@ -3,6 +3,7 @@ import { CloudProvider } from './cloud/CloudProvider';
 import { Layout } from './components/Layout';
 import { ProgressProvider } from './progress/ProgressContext';
 import { AboutPage } from './pages/AboutPage';
+import { CalendarPage } from './pages/CalendarPage';
 import { ExplorerPage } from './pages/ExplorerPage';
 import { HomePage } from './pages/HomePage';
 import { LessonPage } from './pages/LessonPage';
@@ -19,6 +20,7 @@ export default function App() {
           <Routes>
             <Route element={<Layout />}>
               <Route index element={<HomePage />} />
+              <Route path="calendar" element={<CalendarPage />} />
               <Route path="learn/:skill" element={<SkillPage />} />
               <Route path="lesson/:lessonId" element={<LessonPage />} />
               <Route path="practice" element={<PracticePage />} />

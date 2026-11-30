@@ -1009,9 +1009,215 @@ input[type='range'] {
   padding-left: 1.2rem;
 }
 
+/* ── Practice calendar ──────────────────────────────── */
+
+.session__summary {
+  margin: 0 0 0.75rem;
+  font-weight: 600;
+}
+
+.session__blocks {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.session-block {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  padding: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.session-block--done {
+  background: var(--good-soft);
+}
+
+.session-block__tick {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  cursor: pointer;
+}
+
+.session-block__tick input {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--good);
+  cursor: inherit;
+}
+
+.session-block__body {
+  min-width: 0;
+  flex: 1;
+}
+
+.session-block__title {
+  margin: 0.55rem 0 0.1rem;
+  font-size: 1.05rem;
+}
+
+.session-block__minutes {
+  font-weight: 600;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.session-block__body .muted {
+  margin: 0 0 0.5rem;
+}
+
+.ratings {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-bottom: 0.25rem;
+}
+
+.ratings__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.ratings__skill {
+  min-width: 7rem;
+  font-weight: 600;
+}
+
+.ratings .segmented__item {
+  min-height: 44px;
+}
+
+.calendar__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.calendar__title {
+  margin: 0;
+  font-size: 1.2rem;
+}
+
+.calendar__grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 4px;
+  margin-top: 0.5rem;
+}
+
+.calendar__grid th {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.calendar__grid td {
+  padding: 0;
+}
+
+.calendar__day {
+  width: 100%;
+  min-height: 44px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  background: var(--surface-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.calendar__day--rest {
+  background: transparent;
+  color: var(--muted);
+}
+
+.calendar__day--upcoming {
+  background: var(--surface-2);
+}
+
+.calendar__day--untracked {
+  background: transparent;
+  border-color: var(--border);
+}
+
+.calendar__day--done {
+  background: var(--good);
+  color: var(--surface);
+}
+
+.calendar__day--partial {
+  background: var(--good-soft);
+  border-color: var(--good);
+}
+
+.calendar__day--missed {
+  background: var(--bad-soft);
+}
+
+.calendar__day--todo {
+  background: var(--accent-soft);
+}
+
+.calendar__day--today {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.calendar__day[aria-pressed='true'] {
+  border-color: var(--text);
+}
+
+.calendar__legend {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.calendar__legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.calendar__swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+}
+
 @media (max-width: 560px) {
   .hero {
     flex-direction: column;
+  }
+
+  .card.calendar {
+    padding: 0.5rem;
+  }
+
+  .calendar__grid {
+    border-spacing: 2px;
   }
 
   .switch__label {

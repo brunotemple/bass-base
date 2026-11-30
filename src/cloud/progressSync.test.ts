@@ -113,7 +113,7 @@ describe('ProgressSync', () => {
 
   it('stops syncing when the cloud copy is from a newer app', async () => {
     const t = setup(recordLesson(emptyProgress(), 'reading-1', 1, true, now));
-    t.sync.handleSnapshot(server({ progress: { version: 2 } }));
+    t.sync.handleSnapshot(server({ progress: { version: 3 } }));
     await vi.advanceTimersByTimeAsync(1000);
     expect(t.write).not.toHaveBeenCalled();
     expect(t.statuses.at(-1)).toEqual({ status: 'error', message: NEWER_VERSION_MESSAGE });

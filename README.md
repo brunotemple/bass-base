@@ -16,6 +16,10 @@ chords, with short guided lessons and free practice.
   closed and open voicings, ii–V–I voice leading, tenths, double stops and tritone substitution. Spell
   chords, name them by ear, and play the shapes on the neck. Strum a shape into the microphone and the app
   checks that every note rings, or play it one note at a time.
+- **Practice calendar:** five sessions a week on the days you pick (Monday to Friday by default). Each
+  day shows its blocks and minutes (warm-up, reading, ear training, then scales or chords; the fifth
+  session is a shorter review plus a self-check), with a button to the right lesson and a tick for each
+  block. The month view shows which days are done, partly done or missed, and Home shows today.
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
 - **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser. Sign in with
   Google to save it to your account and pick up on another device.
@@ -71,8 +75,9 @@ it writes; `.github/workflows/deploy.yml` already does the job. To deploy by han
 Signing in uses Firebase Authentication (Google provider) and stores one Firestore document per
 learner at `users/{uid}` (database in `nam5`, US multi-region). Progress always saves to the browser
 first and syncs when online, so the app keeps working offline. Two devices merge rather than
-overwrite each other: completed lessons, best scores and the longer practice record win. Device
-settings (speaker mode, latency calibration) stay on each device. The Firebase SDK is downloaded
+overwrite each other: completed lessons, best scores and the longer practice record win, and for
+each calendar tick or rating the latest change wins. Device settings (speaker mode, latency
+calibration, practice days) stay on each device. The Firebase SDK is downloaded
 only when someone signs in.
 
 `firestore.rules` lets each signed-in user read and write only their own document. The deploy

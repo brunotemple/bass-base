@@ -10,11 +10,19 @@
  * Settings stay on the device: latency calibration and the speaker switch
  * belong to the hardware, not the learner.
  */
-import type { LessonRecord, PracticeRecord, Progress } from './progress';
+import type { LessonRecord, Mark, PracticeRecord, Progress, Rating, RoutineDay } from './progress';
+import { BLOCK_IDS, RATED_SKILLS, RATINGS } from './routine';
 
-export const SYNC_VERSION = 1;
+/**
+ * Version of the cloud document. 2 added the practice calendar (`routine`).
+ * Version 1 documents are still read; an app that only knows version 1 stops
+ * syncing when it sees version 2, instead of overwriting the calendar.
+ */
+export const SYNC_VERSION = 2;
 
-export type SyncedProgress = Pick<Progress, 'version' | 'lessons' | 'practice' | 'streak'>;
+export type SyncedProgress = Pick<Progress, 'lessons' | 'practice' | 'streak' | 'routine'> & {
+  version: typeof SYNC_VERSION;
+};
 
 export type ParsedRemote =
   | { kind: 'empty' }
@@ -24,10 +32,11 @@ export type ParsedRemote =
 
 export function toSynced(progress: Progress): SyncedProgress {
   return {
-    version: progress.version,
+    version: SYNC_VERSION,
     lessons: progress.lessons,
     practice: progress.practice,
     streak: progress.streak,
+    routine: progress.routine,
   };
 }
 
@@ -67,6 +76,33 @@ function parseMap<T>(value: unknown, parse: (v: unknown) => T | null): Record<st
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
+function parseMark<T>(value: unknown, isValue: (v: unknown) => v is T): Mark<T> | null {
+  if (!isRecord(value) || !isValue(value.value)) return null;
+  const at = value.at;
+  return typeof at === 'number' && Number.isFinite(at) && at >= 0 ? { value: value.value, at } : null;
+}
+
+const isBoolean = (v: unknown): v is boolean => typeof v === 'boolean';
+const isRating = (v: unknown): v is Rating => RATINGS.includes(v as Rating);
+
+function parseKeyed<T>(value: unknown, keys: readonly string[], parse: (v: unknown) => T | null) {
+  const all = parseMap(value, parse);
+  return Object.fromEntries(Object.entries(all).filter(([key]) => keys.includes(key)));
+}
+
+function parseRoutineDay(value: unknown): RoutineDay | null {
+  if (!isRecord(value)) return null;
+  return {
+    blocks: parseKeyed(value.blocks, BLOCK_IDS, (v) => parseMark(v, isBoolean)),
+    ratings: parseKeyed(value.ratings, RATED_SKILLS, (v) => parseMark(v, isRating)),
+  };
+}
+
+function parseRoutine(value: unknown): Record<string, RoutineDay> {
+  const all = parseMap(value, parseRoutineDay);
+  return Object.fromEntries(Object.entries(all).filter(([key]) => DAY.test(key)));
+}
+
 /**
  * Read a cloud document defensively: it may be missing, from a newer app
  * version, or hand-edited. Invalid entries are dropped rather than trusted.
@@ -75,16 +111,17 @@ export function parseRemote(data: unknown): ParsedRemote {
   if (!isRecord(data) || !isRecord(data.progress)) return { kind: 'empty' };
   const raw = data.progress;
   if (typeof raw.version === 'number' && raw.version > SYNC_VERSION) return { kind: 'newer' };
-  if (raw.version !== SYNC_VERSION) return { kind: 'empty' };
+  if (raw.version !== 1 && raw.version !== SYNC_VERSION) return { kind: 'empty' };
   const streak = isRecord(raw.streak) ? raw.streak : {};
   const lastDay = typeof streak.lastDay === 'string' && DAY.test(streak.lastDay) ? streak.lastDay : null;
   return {
     kind: 'ok',
     progress: {
-      version: 1,
+      version: SYNC_VERSION,
       lessons: parseMap(raw.lessons, parseLesson),
       practice: parseMap(raw.practice, parsePractice),
       streak: { lastDay, count: lastDay ? (count(streak.count) ?? 0) : 0 },
+      routine: parseRoutine(raw.routine),
     },
   };
 }
@@ -126,18 +163,37 @@ function mergeStreak(a: Progress['streak'], b: Progress['streak']): Progress['st
   return a.lastDay > b.lastDay ? a : b;
 }
 
-export function mergeSynced(a: SyncedProgress, b: SyncedProgress): SyncedProgress {
+/**
+ * The later change wins. Equal times (rare: two devices in the same
+ * millisecond) fall back to a fixed order of the values, so the result never
+ * depends on which copy is merged into which.
+ */
+function mergeMark<T>(a: Mark<T>, b: Mark<T>): Mark<T> {
+  if (a.at !== b.at) return a.at > b.at ? a : b;
+  return JSON.stringify(a.value) >= JSON.stringify(b.value) ? a : b;
+}
+
+function mergeRoutineDay(a: RoutineDay, b: RoutineDay): RoutineDay {
   return {
-    version: 1,
-    lessons: mergeMaps(a.lessons, b.lessons, mergeLesson),
-    practice: mergeMaps(a.practice, b.practice, mergePractice),
-    streak: mergeStreak(a.streak, b.streak),
+    blocks: mergeMaps(a.blocks, b.blocks, mergeMark),
+    ratings: mergeMaps(a.ratings, b.ratings, mergeMark),
   };
 }
 
-/** Merge a cloud copy into local progress, keeping local settings. */
+export function mergeSynced(a: SyncedProgress, b: SyncedProgress): SyncedProgress {
+  return {
+    version: SYNC_VERSION,
+    lessons: mergeMaps(a.lessons, b.lessons, mergeLesson),
+    practice: mergeMaps(a.practice, b.practice, mergePractice),
+    streak: mergeStreak(a.streak, b.streak),
+    routine: mergeMaps(a.routine, b.routine, mergeRoutineDay),
+  };
+}
+
+/** Merge a cloud copy into local progress, keeping local settings and the local storage version. */
 export function mergeIntoLocal(local: Progress, remote: SyncedProgress): Progress {
-  return { ...local, ...mergeSynced(toSynced(local), remote) };
+  const { lessons, practice, streak, routine } = mergeSynced(toSynced(local), remote);
+  return { ...local, lessons, practice, streak, routine };
 }
 
 function canonical(value: unknown): unknown {

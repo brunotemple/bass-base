@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { emptyProgress, recordLesson, recordPractice, type Progress } from './progress';
-import { mergeIntoLocal, mergeSynced, parseRemote, sameSynced, toSynced, type SyncedProgress } from './sync';
+import { setBlockDone, setRating } from './routine';
+import {
+  SYNC_VERSION,
+  mergeIntoLocal,
+  mergeSynced,
+  parseRemote,
+  sameSynced,
+  toSynced,
+  type SyncedProgress,
+} from './sync';
 
 const day = (s: string) => new Date(`${s}T12:00:00`);
 
@@ -34,6 +43,14 @@ const c = synced((p) =>
   ),
 );
 
+const at = (s: string) => new Date(`2026-11-23T${s}`);
+const monday = day('2026-11-23');
+const tickedEarly = synced((p) => setBlockDone(p, monday, 'reading', true, at('09:00:00')));
+const untickedLater = synced((p) =>
+  setRating(setBlockDone(p, monday, 'reading', false, at('10:00:00')), monday, 'ear', 'hard', at('10:00:00')),
+);
+const otherBlock = synced((p) => setBlockDone(p, monday, 'warmup', true, at('08:00:00')));
+
 describe('mergeSynced', () => {
   it('keeps the best of each lesson and the union of drills', () => {
     const merged = mergeSynced(a, b);
@@ -49,12 +66,37 @@ describe('mergeSynced', () => {
     expect(sameSynced(mergeSynced(ab, a), ab)).toBe(true);
   });
 
+  it('merges calendar ticks the same way whatever the order', () => {
+    const [x, y, z] = [tickedEarly, untickedLater, otherBlock];
+    expect(sameSynced(mergeSynced(x, y), mergeSynced(y, x))).toBe(true);
+    expect(sameSynced(mergeSynced(mergeSynced(x, y), z), mergeSynced(x, mergeSynced(y, z)))).toBe(true);
+    const xy = mergeSynced(x, y);
+    expect(sameSynced(mergeSynced(xy, xy), xy)).toBe(true);
+    const tie = {
+      ...x,
+      routine: { '2026-11-23': { blocks: { reading: { value: false, at: 5 } }, ratings: {} } },
+    };
+    const tie2 = {
+      ...x,
+      routine: { '2026-11-23': { blocks: { reading: { value: true, at: 5 } }, ratings: {} } },
+    };
+    expect(sameSynced(mergeSynced(tie, tie2), mergeSynced(tie2, tie))).toBe(true);
+  });
+
+  it('keeps the latest change to each block, and blocks ticked on either device', () => {
+    const merged = mergeSynced(mergeSynced(tickedEarly, untickedLater), otherBlock).routine['2026-11-23'];
+    expect(merged.blocks.reading.value).toBe(false);
+    expect(merged.blocks.warmup.value).toBe(true);
+    expect(merged.ratings.ear.value).toBe('hard');
+  });
+
   it('keeps the practice record with more answers', () => {
-    const more = {
-      version: 1 as const,
+    const more: SyncedProgress = {
+      version: SYNC_VERSION,
       lessons: {},
       practice: { k: { correct: 3, total: 9 } },
       streak: b.streak,
+      routine: {},
     };
     const fewer = { ...more, practice: { k: { correct: 5, total: 6 } } };
     expect(mergeSynced(fewer, more).practice.k).toEqual({ correct: 3, total: 9 });
@@ -82,6 +124,7 @@ describe('mergeSynced', () => {
     const merged = mergeIntoLocal(local, a);
     expect(merged.settings).toEqual(local.settings);
     expect(merged.lessons).toEqual(a.lessons);
+    expect(merged.version).toBe(1);
   });
 });
 
@@ -97,7 +140,45 @@ describe('parseRemote', () => {
   });
 
   it('refuses a document from a newer app version', () => {
-    expect(parseRemote({ progress: { ...a, version: 2 } })).toEqual({ kind: 'newer' });
+    expect(parseRemote({ progress: { ...a, version: SYNC_VERSION + 1 } })).toEqual({ kind: 'newer' });
+  });
+
+  it('reads a version 1 document, which has no calendar', () => {
+    const { routine: _, ...old } = a;
+    expect(parseRemote({ progress: { ...old, version: 1 } })).toEqual({ kind: 'ok', progress: a });
+  });
+
+  it('reads calendar ticks and drops invalid ones', () => {
+    expect(parseRemote({ progress: untickedLater })).toEqual({ kind: 'ok', progress: untickedLater });
+    const parsed = parseRemote({
+      progress: {
+        ...a,
+        routine: {
+          '2026-11-23': {
+            blocks: {
+              reading: { value: true, at: 1 },
+              unknown: { value: true, at: 1 },
+              noTime: { value: true },
+              ear: { value: 'yes', at: 1 },
+            },
+            ratings: { ear: { value: 'ok', at: 2 }, scales: { value: 'great', at: 2 } },
+          },
+          tomorrow: { blocks: {}, ratings: {} },
+        },
+      },
+    });
+    expect(parsed).toEqual({
+      kind: 'ok',
+      progress: {
+        ...a,
+        routine: {
+          '2026-11-23': {
+            blocks: { reading: { value: true, at: 1 } },
+            ratings: { ear: { value: 'ok', at: 2 } },
+          },
+        },
+      },
+    });
   });
 
   it('drops invalid entries instead of trusting them', () => {
@@ -121,10 +202,11 @@ describe('parseRemote', () => {
     expect(parsed).toEqual({
       kind: 'ok',
       progress: {
-        version: 1,
+        version: SYNC_VERSION,
         lessons: { good: { completed: true, bestScore: 1, attempts: 2 } },
         practice: { good: { correct: 1, total: 2 } },
         streak: { lastDay: null, count: 0 },
+        routine: {},
       },
     });
   });
@@ -132,7 +214,13 @@ describe('parseRemote', () => {
 
 describe('sameSynced', () => {
   it('ignores key order', () => {
-    const reordered = { streak: a.streak, practice: a.practice, lessons: a.lessons, version: 1 as const };
+    const reordered: SyncedProgress = {
+      routine: a.routine,
+      streak: a.streak,
+      practice: a.practice,
+      lessons: a.lessons,
+      version: SYNC_VERSION,
+    };
     expect(sameSynced(a, reordered)).toBe(true);
     expect(sameSynced(a, b)).toBe(false);
   });
