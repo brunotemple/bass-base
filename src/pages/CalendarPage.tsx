@@ -1,3 +1,4 @@
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useState } from 'react';
 import { DaySession } from '../components/DaySession';
 import { MAX_PRACTICE_DAYS, dayKey } from '../progress/progress';
@@ -63,7 +64,7 @@ export function CalendarPage() {
             aria-label="Previous month"
             onClick={() => shiftMonth(-1)}
           >
-            ‹
+            <ChevronLeft aria-hidden="true" size={20} strokeWidth={2.5} />
           </button>
           <h2 className="calendar__title">{monthTitle.format(new Date(month.year, month.month, 1))}</h2>
           <button
@@ -72,7 +73,7 @@ export function CalendarPage() {
             aria-label="Next month"
             onClick={() => shiftMonth(1)}
           >
-            ›
+            <ChevronRight aria-hidden="true" size={20} strokeWidth={2.5} />
           </button>
         </div>
         <table className="calendar__grid">

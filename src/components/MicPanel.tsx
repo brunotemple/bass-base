@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { Mic } from 'lucide-react';
 import { useMicReading, useMicStatus } from '../audio/useMicrophone';
 import { noteLabel, spellMidi } from '../music/notes';
 
@@ -25,7 +26,7 @@ export function MicPanel({ compact = false }: { compact?: boolean }) {
           onClick={() => void start()}
           disabled={status === 'requesting'}
         >
-          <span aria-hidden="true">🎙</span> Turn on microphone
+          <Mic aria-hidden="true" size={20} strokeWidth={2.25} /> Turn on microphone
         </button>
         <p className="muted">
           {STATUS_TEXT[status] ??

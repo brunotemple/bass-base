@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Bass Base · Today (Sleeve Colour Fields)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Archivo:wdth,wght@62..125,400..800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0f0f0f;--paper:#efebe2;--paper-2:#e4dfd3;--rule:#cfc8b8;--muted:#55524b;--cobalt:#1f4fd8;--cobalt-tint:#dde3f4;--mustard:#e5b700;--verm:#d8401f;--green:#1f7a4d;--display:"Anton",Impact,sans-serif;--body:"Archivo",system-ui,sans-serif;--gutter:56px}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1440px;height:900px;overflow:hidden}
+body{background:var(--paper);color:var(--ink);font:400 16px/1.45 var(--body);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer}
+/* top bar */
+.top{height:64px;background:var(--ink);color:var(--paper);display:flex;align-items:center;gap:32px;padding:0 var(--gutter)}
+.mark{font:400 26px/1 var(--display);letter-spacing:.02em;text-transform:uppercase;display:flex;align-items:center;gap:10px}
+.mark i{width:14px;height:26px;background:var(--mustard);display:block}
+.nav{display:flex;gap:2px;flex:1}
+.nav a{height:44px;display:flex;align-items:center;padding:0 12px;font-weight:600;font-stretch:92%;color:#d9d4c8;border-bottom:3px solid transparent;padding-top:3px}
+.nav a:hover{color:var(--paper)}
+.nav a[aria-current]{color:var(--paper);border-bottom-color:var(--mustard)}
+.switch{display:flex;align-items:center;gap:10px;min-height:44px;font-weight:500;color:#d9d4c8;cursor:pointer}
+.switch input{appearance:none;width:44px;height:24px;border-radius:12px;background:#4a4844;position:relative;cursor:pointer}
+.switch input::before{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--paper)}
+.switch input:checked{background:var(--mustard)}
+.switch input:checked::before{left:23px}
+.signin{height:44px;padding:0 20px;background:transparent;color:var(--paper);border:2px solid var(--paper);font-weight:700}
+/* colour field */
+.field{position:relative;height:256px;background:var(--cobalt);color:var(--paper);overflow:hidden;padding:0 var(--gutter)}
+.field h1{position:absolute;left:40px;bottom:-.17em;font:400 372px/.8 var(--display);letter-spacing:-.01em;text-transform:uppercase;white-space:nowrap}
+.cat{position:absolute;top:22px;left:var(--gutter);font-weight:700;font-stretch:80%;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#c9d4f6}
+.meta{position:absolute;right:var(--gutter);top:0;bottom:0;width:452px;display:flex;flex-direction:column;justify-content:center;gap:18px}
+.meta .eyebrow{font-weight:700;font-stretch:80%;font-size:14px;letter-spacing:.14em;text-transform:uppercase;color:#c9d4f6}
+.meta .line{font-size:20px;font-weight:600;line-height:1.3}
+.segs{display:grid;grid-template-columns:2fr 12fr 8fr 8fr;gap:4px;height:12px}
+.segs span{border:2px solid var(--paper)}
+.segs .on{background:var(--paper)}
+.streak{display:flex;align-items:center;gap:14px;border-top:2px solid rgba(239,235,226,.35);padding-top:16px}
+.streak b{font:400 52px/1 var(--display);color:var(--mustard)}
+.streak span{font-size:18px;font-weight:600;line-height:1.2}
+/* side A */
+main{padding:0 var(--gutter)}
+.sec-head{display:flex;align-items:baseline;gap:16px;padding:22px 0 10px;border-bottom:3px solid var(--ink)}
+.sec-head h2{font:400 30px/1 var(--display);text-transform:uppercase;letter-spacing:.02em}
+.sec-head p{color:var(--muted);font-weight:500}
+.sec-head a{margin-left:auto;font-weight:700;text-decoration:underline;text-underline-offset:4px;min-height:44px;display:flex;align-items:center;margin-block:-14px}
+.cols,.track{display:grid;grid-template-columns:48px 44px 1fr 88px 312px;column-gap:24px;align-items:center}
+.cols{height:30px;font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--rule)}
+.cols .r{text-align:right}
+ol{list-style:none}
+.track{min-height:78px;border-bottom:1px solid var(--rule);margin:0 calc(-1*var(--gutter));padding:0 var(--gutter)}
+.no{font:400 34px/1 var(--display);color:var(--ink)}
+.check{width:44px;height:44px;display:grid;place-items:center}
+.check input{width:24px;height:24px;accent-color:var(--ink);cursor:pointer}
+.title{font-size:20px;font-weight:700;line-height:1.25;display:flex;align-items:center;gap:10px}
+.desc{color:var(--muted);margin-top:2px}
+.dur{text-align:right;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.btn{height:48px;width:100%;padding:0 18px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;text-align:left;display:flex;align-items:center;justify-content:space-between}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn::after{content:"\2192";font-weight:800}
+.tag{font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:3px 8px;line-height:1.2}
+.done .title span{text-decoration:line-through;text-decoration-thickness:2px}
+.done .title,.done .no,.done .dur{color:var(--muted)}
+.done .tag{background:var(--ink);color:var(--paper)}
+.next{background:var(--cobalt-tint);box-shadow:inset 8px 0 0 var(--cobalt)}
+.next .no{color:var(--cobalt)}
+.next .title{font-size:22px}
+.next .tag{background:var(--cobalt);color:var(--paper)}
+.next .btn{background:var(--cobalt);border-color:var(--cobalt);color:var(--paper);height:52px}
+.next .btn:hover{background:var(--ink);border-color:var(--ink)}
+/* skills */
+.skills{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;padding-top:14px}
+.skill{display:grid;grid-template-columns:10px 1fr auto;column-gap:14px;align-items:center;min-height:72px;padding:12px 16px 12px 0;border-bottom:2px solid var(--ink)}
+.skill:hover{background:var(--paper-2)}
+.skill .bar{grid-row:span 2;align-self:stretch;background:var(--c)}
+.skill h3{font-size:18px;font-weight:700;line-height:1.2}
+.skill p{grid-column:2;color:var(--muted)}
+.skill .go{grid-row:1/3;grid-column:3;font-weight:800}
+.meter{grid-column:2/4;height:6px;background:var(--rule);margin-top:8px}
+.meter i{display:block;height:100%;background:var(--c)}
+.skills-head{padding-top:18px}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="mark" href="#"><i></i>Bass Base</a>
+  <nav class="nav" aria-label="Main">
+    <a href="#" aria-current="page">Home</a><a href="#">Calendar</a><a href="#">Reading</a><a href="#">Scales</a><a href="#">Ear</a><a href="#">Chords</a><a href="#">Practice</a><a href="#">Explorer</a><a href="#">Tuner</a>
+  </nav>
+  <label class="switch"><input type="checkbox" role="switch"> Small speakers</label>
+  <button class="signin" type="button">Sign in</button>
+</header>
+
+<section class="field" aria-labelledby="today">
+  <h1 id="today">Today</h1>
+  <div class="meta">
+    <p class="eyebrow">Session 1</p>
+    <p class="line">Session 1 of 5 &middot; 30 min &middot; 1 of 4 blocks done</p>
+    <div class="segs" aria-hidden="true"><span class="on"></span><span></span><span></span><span></span></div>
+    <div class="streak"><b>6</b><span>day streak<br><small style="font-size:16px;font-weight:500;color:#c9d4f6">Play today to make it 7</small></span></div>
+  </div>
+</section>
+
+<main>
+  <div class="sec-head"><h2>Side A</h2><p>Today&rsquo;s session &middot; 4 tracks &middot; 30 min</p><a href="#">See the week in Calendar</a></div>
+  <div class="cols" aria-hidden="true"><span>No.</span><span>Done</span><span>Track</span><span class="r">Time</span><span></span></div>
+  <ol>
+    <li class="track done">
+      <span class="no">1</span>
+      <label class="check"><input type="checkbox" checked aria-label="Warm-up done"></label>
+      <div><p class="title"><span>Warm-up</span><em class="tag" style="font-style:normal">Done</em></p><p class="desc">Tune up, then play the open strings and a chromatic run to the metronome.</p></div>
+      <span class="dur">2 min</span>
+      <button class="btn" type="button">Open tuner</button>
+    </li>
+    <li class="track next">
+      <span class="no">2</span>
+      <label class="check"><input type="checkbox" aria-label="Reading done"></label>
+      <div><p class="title">Reading<em class="tag" style="font-style:normal">Next</em></p><p class="desc">Name and find notes on the staff, then read and play a short line on your bass.</p></div>
+      <span class="dur">12 min</span>
+      <button class="btn" type="button">Start: Meet the bass clef</button>
+    </li>
+    <li class="track">
+      <span class="no">3</span>
+      <label class="check"><input type="checkbox" aria-label="Ear training done"></label>
+      <div><p class="title">Ear training</p><p class="desc">Intervals and finding notes by ear, then a minute of just listening.</p></div>
+      <span class="dur">8 min</span>
+      <button class="btn" type="button">Start: Fourths, fifths and octaves</button>
+    </li>
+    <li class="track">
+      <span class="no">4</span>
+      <label class="check"><input type="checkbox" aria-label="Scales done"></label>
+      <div><p class="title">Scales</p><p class="desc">Play the scale through several keys with the metronome, then a quick degree quiz.</p></div>
+      <span class="dur">8 min</span>
+      <button class="btn" type="button">Start: The major scale</button>
+    </li>
+  </ol>
+
+  <div class="sec-head skills-head"><h2>Your skills</h2><p>Lessons finished in each</p></div>
+  <div class="skills">
+    <a class="skill" href="#" style="--c:var(--cobalt)"><span class="bar"></span><h3>Reading</h3><span class="go">&rarr;</span><p>3 of 11 lessons</p><span class="meter"><i style="width:27%"></i></span></a>
+    <a class="skill" href="#" style="--c:var(--mustard)"><span class="bar"></span><h3>Scales</h3><span class="go">&rarr;</span><p>1 of 4 lessons</p><span class="meter"><i style="width:25%"></i></span></a>
+    <a class="skill" href="#" style="--c:var(--verm)"><span class="bar"></span><h3>Ear training</h3><span class="go">&rarr;</span><p>2 of 6 lessons</p><span class="meter"><i style="width:33%"></i></span></a>
+    <a class="skill" href="#" style="--c:var(--green)"><span class="bar"></span><h3>Chords</h3><span class="go">&rarr;</span><p>0 of 10 lessons</p><span class="meter"><i style="width:0"></i></span></a>
+  </div>
+</main>
+</body>
+</html>

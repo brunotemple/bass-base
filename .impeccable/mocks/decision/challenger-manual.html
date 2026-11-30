@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Bass Base Today</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Martian+Mono:wght@400;500&family=Source+Serif+4:opsz,wght@8..60,400;8..60,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#1a1a1a;--ink-2:#5a5955;--milk:#f4f3ef;--desk:#d8d5cc;--err:#e03a1e;
+  --today:#c8551e;--cal:#33322f;--reading:#1f8a8a;--scales:#e9b824;--ear:#2b4bb5;
+  --chords:#3f9a3c;--practice:#8a4b2a;--explorer:#6b4c9a;--tuner:#55544f;
+  --head:"Archivo",system-ui,sans-serif;--body:"Source Serif 4",Georgia,serif;--mono:"Martian Mono",ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;width:1440px;height:900px;overflow:hidden}
+body{background:var(--desk);color:var(--ink);font:400 16px/1.5 var(--body)}
+button,input,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+
+/* top strip */
+.strip{height:64px;display:flex;align-items:center;gap:28px;padding:0 24px 0 32px;background:var(--ink);color:var(--milk)}
+.mark{display:flex;align-items:center;gap:12px;font:800 22px/1 var(--head);letter-spacing:-.015em;text-decoration:none}
+.mark i{width:10px;height:24px;background:var(--today);border-radius:0 3px 3px 0}
+.strip .sp{flex:1}
+.switch{display:flex;align-items:center;gap:12px;min-height:44px;font:500 15px/1 var(--head);cursor:pointer}
+.switch input{appearance:none;margin:0;width:44px;height:24px;border:2px solid var(--milk);border-radius:12px;position:relative;cursor:pointer}
+.switch input::before{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:var(--milk)}
+.switch input:checked{background:var(--scales);border-color:var(--scales)}
+.switch input:checked::before{left:22px;background:var(--ink)}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:space-between;gap:16px;min-height:48px;padding:0 18px 0 20px;border:2px solid var(--ink);border-radius:4px;background:transparent;font:700 16px/1.2 var(--head);cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn .ar{font-family:var(--mono);font-weight:500}
+.btn.primary{background:var(--ink);color:var(--milk);min-height:56px;font-size:17px}
+.btn.signin{min-height:44px;padding:0 20px;justify-content:center;background:var(--milk);border-color:var(--milk);color:var(--ink)}
+
+/* board + tab rail: tabs carry milk label inserts so text never sits on a hue */
+.main{display:flex;height:836px}
+.board{flex:0 0 1300px;position:relative;z-index:0;background:var(--today);padding:28px 40px 36px 32px}
+.rail{flex:1;display:flex;flex-direction:column;gap:3px;padding:12px 0}
+.tab{flex:var(--u) 1 0;min-height:48px;margin-right:14px;padding:6px;display:flex;flex-direction:column;
+  background:var(--h);border-radius:0 6px 6px 0;text-decoration:none;box-shadow:0 2px 0 rgba(26,26,26,.22)}
+.lab{display:flex;flex-direction:column;gap:3px;padding:5px 8px 6px;background:var(--milk);color:var(--ink);border-radius:2px}
+.tab small{font:400 10px/1 var(--mono);letter-spacing:.02em;color:var(--ink-2);margin-right:5px}
+.tab b{font:700 15px/1.2 var(--head)}
+.tab em{font:400 11px/1.2 var(--mono);font-style:normal;color:var(--ink-2)}
+.tab[aria-current]{margin-right:0;padding:8px 10px 8px 0;border-radius:0 8px 8px 0;box-shadow:none}
+.tab[aria-current] .lab{border-radius:0 2px 2px 0}
+.tab[aria-current] b{font-size:18px;font-weight:800}
+
+/* leaf */
+.leaf{position:relative;height:100%;padding:32px 40px 32px 80px;background:rgba(244,243,239,.97);border-radius:2px;box-shadow:0 6px 0 rgba(26,26,26,.3)}
+.leaf::before{content:"";position:absolute;z-index:-1;inset:10px -8px -12px 8px;background:rgba(244,243,239,.5);border-radius:2px}
+.hole{position:absolute;left:30px;width:16px;height:16px;border-radius:50%;background:var(--today);box-shadow:inset 2px 2px 0 rgba(26,26,26,.32)}
+.head{display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;padding:0 20px 24px;border-bottom:2px solid var(--ink)}
+.eyebrow{margin:0 0 14px;font:500 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+h1{margin:0;font:800 76px/.88 var(--head);letter-spacing:-.03em}
+.meta{margin:18px 0 0;font:400 13px/1.4 var(--mono)}
+.status{display:flex;align-items:flex-end;gap:28px}
+.prog{display:flex;gap:4px}
+.prog i{width:44px;height:12px;border:2px solid var(--h)}
+.prog i.on{background:var(--h)}
+.prog-l{display:block;margin-top:8px;font:400 11px/1 var(--mono);color:var(--ink-2)}
+.streak{display:flex;align-items:center;gap:12px;padding:10px 18px 10px 16px;border:2px solid var(--ink);border-radius:4px}
+.streak b{font:800 46px/1 var(--head);letter-spacing:-.02em}
+.streak span{font:500 11px/1.35 var(--mono);text-transform:uppercase;letter-spacing:.04em}
+
+/* blocks */
+.blocks{list-style:none;margin:8px 0 0;padding:0}
+.blk{display:grid;grid-template-columns:44px 220px 1fr 360px;gap:28px;align-items:center;min-height:128px;padding:0 20px;border-bottom:1px solid rgba(26,26,26,.18)}
+.blk.next{background:#fff;box-shadow:inset 6px 0 0 var(--reading)}
+.chk{width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.chk input{width:24px;height:24px;margin:0;accent-color:var(--ink);cursor:pointer}
+.kick{display:flex;align-items:center;gap:10px;margin-bottom:10px;font:500 12px/1 var(--mono)}
+.chip{display:inline-flex;align-items:center;gap:7px;padding:5px 8px 5px 6px;border:1px solid rgba(26,26,26,.25);border-radius:3px;text-transform:uppercase;letter-spacing:.04em;font-size:11px}
+.chip::before{content:"";width:12px;height:12px;background:var(--h)}
+.tag{padding:5px 8px;border-radius:3px;font-size:11px;text-transform:uppercase;letter-spacing:.04em;background:var(--ink);color:var(--milk)}
+.tag.ok{background:transparent;border:1px solid var(--ink-2);color:var(--ink-2)}
+.blk h2{margin:0;font:700 28px/1.1 var(--head);letter-spacing:-.015em}
+.blk p{margin:0;font:400 18px/1.45 var(--body);max-width:46ch}
+.blk .btn{width:100%}
+.done h2,.done p{color:var(--ink-2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+</head>
+<body>
+<header class="strip">
+  <a class="mark" href="#"><i></i>Bass Base</a>
+  <span class="sp"></span>
+  <label class="switch"><input type="checkbox" role="switch"> Small speakers</label>
+  <button class="btn signin" type="button">Sign in</button>
+</header>
+
+<div class="main">
+  <main class="board">
+    <section class="leaf" aria-labelledby="t">
+      <span class="hole" style="top:22%"></span><span class="hole" style="top:76%"></span>
+      <div class="head">
+        <div>
+          <p class="eyebrow">Section 01 &middot; Home</p>
+          <h1 id="t">Today</h1>
+          <p class="meta">Session 1 of 5 &middot; 30 min &middot; 1 of 4 blocks done</p>
+        </div>
+        <div class="status">
+          <div>
+            <div class="prog" role="img" aria-label="1 of 4 blocks done">
+              <i class="on" style="--h:var(--tuner)"></i><i style="--h:var(--reading)"></i><i style="--h:var(--ear)"></i><i style="--h:var(--scales)"></i>
+            </div>
+            <span class="prog-l">Blocks 1/4</span>
+          </div>
+          <div class="streak"><b>6</b><span>day<br>streak</span></div>
+        </div>
+      </div>
+
+      <ol class="blocks">
+        <li class="blk done">
+          <label class="chk"><input type="checkbox" checked><span class="sr">Warm-up done</span></label>
+          <div><div class="kick"><span class="chip" style="--h:var(--tuner)">Tuner</span>2 min<span class="tag ok">Done</span></div><h2>Warm-up</h2></div>
+          <p>Tune up, then play the open strings and a chromatic run to the metronome.</p>
+          <a class="btn" href="#">Open tuner<span class="ar">&rarr;</span></a>
+        </li>
+        <li class="blk next">
+          <label class="chk"><input type="checkbox"><span class="sr">Mark Reading done</span></label>
+          <div><div class="kick"><span class="chip" style="--h:var(--reading)">Reading</span>12 min<span class="tag">Up next</span></div><h2>Reading</h2></div>
+          <p>Name and find notes on the staff, then read and play a short line on your bass.</p>
+          <a class="btn primary" href="#">Start: Meet the bass clef<span class="ar">&rarr;</span></a>
+        </li>
+        <li class="blk">
+          <label class="chk"><input type="checkbox"><span class="sr">Mark Ear training done</span></label>
+          <div><div class="kick"><span class="chip" style="--h:var(--ear)">Ear</span>8 min</div><h2>Ear training</h2></div>
+          <p>Intervals and finding notes by ear, then a minute of just listening.</p>
+          <a class="btn" href="#">Start: Fourths, fifths and octaves<span class="ar">&rarr;</span></a>
+        </li>
+        <li class="blk">
+          <label class="chk"><input type="checkbox"><span class="sr">Mark Scales done</span></label>
+          <div><div class="kick"><span class="chip" style="--h:var(--scales)">Scales</span>8 min</div><h2>Scales</h2></div>
+          <p>Play the scale through several keys with the metronome, then a quick degree quiz.</p>
+          <a class="btn" href="#">Start: The major scale<span class="ar">&rarr;</span></a>
+        </li>
+      </ol>
+    </section>
+  </main>
+
+  <nav class="rail" aria-label="Sections">
+    <a class="tab" aria-current="page" href="#" style="--u:4;--h:var(--today)"><span class="lab"><span><small>01</small><b>Today</b></span></span></a>
+    <a class="tab" href="#" style="--u:3;--h:var(--cal)"><span class="lab"><span><small>02</small><b>Calendar</b></span></span></a>
+    <a class="tab" href="#" style="--u:11;--h:var(--reading)"><span class="lab"><span><small>03</small><b>Reading</b></span><em>11 lessons</em></span></a>
+    <a class="tab" href="#" style="--u:4;--h:var(--scales)"><span class="lab"><span><small>04</small><b>Scales</b></span><em>4 lessons</em></span></a>
+    <a class="tab" href="#" style="--u:6;--h:var(--ear)"><span class="lab"><span><small>05</small><b>Ear training</b></span><em>6 lessons</em></span></a>
+    <a class="tab" href="#" style="--u:10;--h:var(--chords)"><span class="lab"><span><small>06</small><b>Chords</b></span><em>10 lessons</em></span></a>
+    <a class="tab" href="#" style="--u:3;--h:var(--practice)"><span class="lab"><span><small>07</small><b>Practice</b></span></span></a>
+    <a class="tab" href="#" style="--u:3;--h:var(--explorer)"><span class="lab"><span><small>08</small><b>Explorer</b></span></span></a>
+    <a class="tab" href="#" style="--u:3;--h:var(--tuner)"><span class="lab"><span><small>09</small><b>Tuner</b></span></span></a>
+  </nav>
+</div>
+</body>
+</html>

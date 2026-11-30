@@ -26,7 +26,8 @@ describe('DaySession', () => {
     await userEvent.click(screen.getByRole('checkbox', { name: 'Done: Chords, 8 minutes' }));
     expect(screen.getByText(/1 of 4 blocks done/)).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Open tuner' })).toHaveAttribute('href', '/tuner');
-    expect(screen.getAllByRole('link', { name: /^Start: / })).toHaveLength(3);
+    // A ticked block folds to one struck line, so Chords no longer offers its Start link.
+    expect(screen.getAllByRole('link', { name: /^Start: / })).toHaveLength(2);
   });
 
   it('rates each skill in the weekly check', async () => {

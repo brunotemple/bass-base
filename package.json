@@ -19,7 +19,8 @@
     "deploy:firebase": "pnpm build && pnpm dlx firebase-tools@15.36.0 deploy --only hosting"
   },
   "dependencies": {
-    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource-variable/atkinson-hyperlegible-next": "5.3.0",
+    "@fontsource-variable/bricolage-grotesque": "5.3.0",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "firebase": "13.3.0",

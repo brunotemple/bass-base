@@ -30,3 +30,8 @@ playwright-report
 test-results
 .firebase
 firestore-debug.log
+
+# Impeccable design tooling caches
+.impeccable/hook.cache.json
+.impeccable/questions
+.impeccable/review

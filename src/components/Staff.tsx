@@ -12,8 +12,9 @@ interface StaffProps {
 }
 
 const HEIGHT = 120;
-const INK = '#1d1a16';
-const ACCENT = '#c2410c';
+const INK = '#141311';
+/** The note playing now; a deep blue that reads on the paper and isn't a right/wrong colour. */
+const ACCENT = '#1f5fd6';
 
 /** Bass clef staff rendered with VexFlow on a paper-coloured card. */
 export function Staff({ notes, highlight = null, label }: StaffProps) {
@@ -33,13 +34,23 @@ export function Staff({ notes, highlight = null, label }: StaffProps) {
   }, []);
 
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const measure = () => setWidth(el.clientWidth);
+    // Measure the figure, not the canvas: VexFlow writes a fixed width onto the canvas, which
+    // would otherwise feed the drawn size back in and lock the staff at its first, smaller scale.
+    const box = containerRef.current?.parentElement;
+    if (!box) return;
+    const measure = () => {
+      const style = getComputedStyle(box);
+      setWidth(
+        Math.max(
+          0,
+          box.clientWidth - (parseFloat(style.paddingLeft) || 0) - (parseFloat(style.paddingRight) || 0),
+        ),
+      );
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
-    observer.observe(el);
+    observer.observe(box);
     return () => observer.disconnect();
   }, []);
 
@@ -48,9 +59,10 @@ export function Staff({ notes, highlight = null, label }: StaffProps) {
     if (!el || !fontsReady || width === 0) return;
     el.innerHTML = '';
     const single = notes.length <= 1;
-    // Draw at a larger scale than VexFlow's default so notes read easily.
-    const scale = width < 480 ? 1.3 : 1.6;
-    const desired = single ? 170 : 110 + notes.length * 52;
+    // Draw at a larger scale than VexFlow's default so notes read easily; a single note to name
+    // is the drill's focal point, so it is drawn larger still.
+    const scale = single ? (width < 480 ? 2.2 : 2.6) : width < 480 ? 1.3 : 1.6;
+    const desired = single ? 240 : 110 + notes.length * 52;
     const logicalWidth = Math.min(width / scale, desired);
 
     const renderer = new Renderer(el, Renderer.Backends.SVG);

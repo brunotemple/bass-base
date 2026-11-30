@@ -1,19 +1,18 @@
 /*
- * Tailwind v4 without its reset (preflight): only the theme and utility layers load, so the
- * existing styles in index.css render exactly as before. Turn on preflight with the redesign.
+ * Tailwind v4 without its reset (preflight): only the theme and utility layers load. The app's
+ * look lives in index.css (Setlist & Spike Tape); shadcn/ui components are not used yet.
  */
 @layer theme, base, components, utilities;
 @import 'tailwindcss/theme.css' layer(theme);
 @import 'tailwindcss/utilities.css' layer(utilities);
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/geist';
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Geist Variable', sans-serif;
+  --font-sans: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
