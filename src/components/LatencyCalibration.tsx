@@ -1,11 +1,12 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { microphone } from '../audio/mic';
-import { playAlong, stopMetronome } from '../audio/metronome';
+import { stopMetronome } from '../audio/metronome';
 import { useMicStatus } from '../audio/useMicrophone';
+import { useRhythmTake, type AttackSource } from '../drills/useRhythmTake';
 import { BEATS_PER_BAR, estimateLatency } from '../music/rhythm';
 import { useProgress } from '../progress/useProgress';
 
-type Mode = 'tap' | 'mic';
+type Mode = AttackSource;
 
 const BPM = 90;
 const BEATS = 8;
@@ -21,38 +22,25 @@ export function LatencyCalibration() {
   const [running, setRunning] = useState<Mode | null>(null);
   const [count, setCount] = useState<string>(' ');
   const [message, setMessage] = useState<string | null>(null);
-  const attacks = useRef<number[]>([]);
-  const mode = useRef<Mode | null>(null);
+  const [source, setSource] = useState<Mode>('tap');
+  const takes = useRhythmTake(source);
   const { tapLatencyMs, micLatencyMs } = progress.settings;
 
-  useEffect(() => microphone.onOnset((t) => mode.current === 'mic' && attacks.current.push(t)), []);
   useEffect(() => () => stopMetronome(), []);
-
-  useEffect(() => {
-    if (running !== 'tap') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return;
-      e.preventDefault();
-      attacks.current.push(e.timeStamp);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [running]);
 
   const calibrate = async (which: Mode) => {
     setMessage(null);
-    attacks.current = [];
-    mode.current = which;
+    setSource(which);
     setRunning(which);
     try {
-      const along = await playAlong({
+      const take = await takes.record({
         bpm: BPM,
         countIn: BEATS_PER_BAR,
         beats: BEATS,
         onClick: (i) => setCount(i < BEATS_PER_BAR ? `${i + 1}` : which === 'tap' ? 'Tap' : 'Play'),
       });
-      await along.done;
-      const latency = estimateLatency(along.clickMs.slice(BEATS_PER_BAR), attacks.current);
+      if (!take) return;
+      const latency = estimateLatency(take.clickMs.slice(BEATS_PER_BAR), take.attacks);
       if (latency === null) {
         setMessage(
           'Not enough taps or notes landed near the clicks. Try again, on every click after the count-in.',
@@ -67,7 +55,6 @@ export function LatencyCalibration() {
     } catch {
       setMessage('Couldn’t start the click. Check your volume and try again.');
     } finally {
-      mode.current = null;
       setRunning(null);
       setCount(' ');
     }
@@ -111,7 +98,7 @@ export function LatencyCalibration() {
           className="tap-pad"
           onPointerDown={(e) => {
             e.preventDefault();
-            attacks.current.push(e.timeStamp);
+            takes.attack(e.timeStamp);
           }}
         >
           Tap here or press Space

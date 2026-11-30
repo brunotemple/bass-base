@@ -102,8 +102,11 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `music/rhythm.ts`, so every bar fills 4/4 and beams stay inside a beat. Write examples with
   `parseRhythm` (`"q. 8 | 8 8~ 8 8 h"`). All times compared in grading are on the `performance.now()`
   clock: `playAlong` in `audio/metronome.ts` converts audio-context times, taps use the event's
-  `timeStamp`, and mic onsets come from the worklet. Subtract the saved `tapLatencyMs` / `micLatencyMs`
-  before grading with `gradeRhythm`.
+  `timeStamp`, and mic onsets come from the worklet. Record a rhythm with `useRhythmTake` (taps and
+  Space, or mic onsets and readings, feed a `TakeRecorder` in `drills/rhythmTake.ts`), then grade
+  `toAttempt(take, latency)` with `gradeRhythm`: `toAttempt` subtracts the saved `tapLatencyMs` /
+  `micLatencyMs` and names each played note from the readings after its raw attack time. Calibration
+  passes the take to `estimateLatency`. Tests drive `TakeRecorder` with a fake play-along.
 - **Metronome click vs. the mic.** Clicks are smooth 5–6 kHz tones and don't mute the mic.
   `OnsetDetector` listens below 400 Hz and at 1–2 kHz, so the click stays out; keep it that way
   (a 2.5 kHz click was measured leaking into the 1–2 kHz band and firing). Onset detection is

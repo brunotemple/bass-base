@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { stopAll } from '../audio/bass';
 import { microphone } from '../audio/mic';
-import { playAlong, stopMetronome } from '../audio/metronome';
-import { pitchDuring, type TimedPitch } from '../audio/pitch';
+import { playAlong, stopMetronome, type PlayAlong, type PlayAlongOptions } from '../audio/metronome';
 import { MicPanel } from '../components/MicPanel';
 import { RhythmStaff } from '../components/RhythmStaff';
 import { BEATS_PER_BAR, beatMs, onsetsOf, timedNotes, totalBeats } from '../music/rhythm';
@@ -10,13 +9,14 @@ import { useProgress } from '../progress/useProgress';
 import { useMicStatus } from '../audio/useMicrophone';
 import { soundingOf, type ReadPlayQuestion, type RhythmQuestion } from './questions';
 import { gradeRhythm } from './judge';
+import { toAttempt } from './rhythmTake';
+import { useRhythmTake } from './useRhythmTake';
 import type { DrillViewProps } from './types';
 
 type Phase = 'ready' | 'listening' | 'count-in' | 'playing';
 
-/** Readings start to show a new note once it fills most of the 85 ms analysis window. */
-const PITCH_FROM_MS = 60;
-const PITCH_UNTIL_MS = 260;
+/** Time after the last beat for a late last note, and for the mic to name it. */
+const TAIL_MS = 300;
 
 /** Rhythm reading and read-and-play: count in, then tap or play the line in time with the click. */
 export function RhythmView({
@@ -32,12 +32,8 @@ export function RhythmView({
   const [highlight, setHighlight] = useState<number | null>(null);
   const [marked, setMarked] = useState<number[]>([]);
   const [error, setError] = useState(false);
-  const attacks = useRef<number[]>([]);
-  const rawAttacks = useRef<number[]>([]);
-  const readings = useRef<TimedPitch[]>([]);
   const timers = useRef<number[]>([]);
-  const recording = useRef(false);
-  const latency = mic ? progress.settings.micLatencyMs : progress.settings.tapLatencyMs;
+  const takes = useRhythmTake(mic ? 'mic' : 'tap');
 
   const pitches = useMemo(
     () => (question.kind === 'rhythm' ? question.events.map(() => question.note) : question.notes),
@@ -59,42 +55,11 @@ export function RhythmView({
     [],
   );
 
-  const record = (rawTime: number) => {
-    if (!recording.current) return;
-    rawAttacks.current.push(rawTime);
-    attacks.current.push(rawTime - latency);
-  };
-
-  // Mic attacks and pitch readings, only while an attempt is running.
-  useEffect(() => {
-    if (!mic) return;
-    const offOnset = microphone.onOnset(record);
-    const offReading = microphone.onReading((r) => {
-      if (recording.current) readings.current.push({ time: r.time, midi: r.midi });
-    });
-    return () => {
-      offOnset();
-      offReading();
-    };
-  });
-
-  // Space bar taps along with the pad.
-  useEffect(() => {
-    if (mic || phase === 'ready' || phase === 'listening') return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.code !== 'Space' || e.repeat) return;
-      e.preventDefault();
-      record(e.timeStamp);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  });
-
   /** Highlight each note as its moment passes. */
-  const followAlong = (startMs: number) => {
+  const followAlong = (along: PlayAlong) => {
     const beat = beatMs(question.bpm);
     onsets.forEach((o) => {
-      const at = startMs + o.beat * beat - performance.now();
+      const at = along.startMs + o.beat * beat - performance.now();
       timers.current.push(window.setTimeout(() => setHighlight(o.index), Math.max(0, at)));
     });
   };
@@ -103,51 +68,44 @@ export function RhythmView({
     setError(false);
     setMarked([]);
     clearTimers();
-    attacks.current = [];
-    rawAttacks.current = [];
-    readings.current = [];
     setPhase(demo ? 'listening' : 'count-in');
-    try {
-      const beats = totalBeats(question.events);
-      const along = await playAlong({
-        bpm: question.bpm,
-        countIn: BEATS_PER_BAR,
-        beats,
-        notes: demo ? timedNotes(question.events, (i) => soundingOf(pitches[i])) : [],
-        onClick: (i) => {
-          if (i < BEATS_PER_BAR) setCount(i + 1);
-          else {
-            setCount(null);
-            if (!demo) setPhase('playing');
-          }
-        },
-      });
-      recording.current = !demo;
-      followAlong(along.startMs);
-      await along.done;
-      // Leave time for a late last note, and for the mic to name it.
-      await new Promise<void>((resolve) => timers.current.push(window.setTimeout(resolve, 300)));
-      recording.current = false;
+    const options: PlayAlongOptions = {
+      bpm: question.bpm,
+      countIn: BEATS_PER_BAR,
+      beats: totalBeats(question.events),
+      notes: demo ? timedNotes(question.events, (i) => soundingOf(pitches[i])) : [],
+      onClick: (i) => {
+        if (i < BEATS_PER_BAR) setCount(i + 1);
+        else {
+          setCount(null);
+          if (!demo) setPhase('playing');
+        }
+      },
+    };
+    const reset = () => {
       setHighlight(null);
       setCount(null);
       setPhase('ready');
-      if (demo) return;
-      const heard =
-        question.kind === 'read-play'
-          ? rawAttacks.current.map((t, i) => {
-              const next = rawAttacks.current[i + 1] ?? Infinity;
-              return pitchDuring(readings.current, t + PITCH_FROM_MS, Math.min(t + PITCH_UNTIL_MS, next));
-            })
-          : undefined;
-      const grade = gradeRhythm(question, {
-        startMs: along.startMs,
-        attacks: attacks.current,
-        pitches: heard,
-      });
+    };
+    try {
+      if (demo) {
+        const along = await playAlong(options);
+        followAlong(along);
+        await along.done;
+        reset();
+        return;
+      }
+      const take = await takes.record({ ...options, tailMs: TAIL_MS, onStart: followAlong });
+      if (!take) return;
+      reset();
+      const latency = mic ? progress.settings.micLatencyMs : progress.settings.tapLatencyMs;
+      const grade = gradeRhythm(
+        question,
+        toAttempt(take, latency, { pitches: question.kind === 'read-play' }),
+      );
       setMarked(grade.marked);
       onAnswer(grade.correct, grade.text);
     } catch {
-      recording.current = false;
       setPhase('ready');
       setError(true);
     }
@@ -213,7 +171,7 @@ export function RhythmView({
           disabled={phase !== 'count-in' && phase !== 'playing'}
           onPointerDown={(e) => {
             e.preventDefault();
-            record(e.timeStamp);
+            takes.attack(e.timeStamp);
           }}
         >
           Tap here or press Space
