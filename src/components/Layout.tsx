@@ -7,6 +7,7 @@ const NAV = [
   { to: '/learn/reading', label: 'Reading' },
   { to: '/learn/scales', label: 'Scales' },
   { to: '/learn/ear', label: 'Ear' },
+  { to: '/learn/chords', label: 'Chords' },
   { to: '/practice', label: 'Practice' },
   { to: '/explore', label: 'Explorer' },
   { to: '/tuner', label: 'Tuner' },

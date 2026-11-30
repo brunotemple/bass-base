@@ -17,6 +17,21 @@ import {
   type ScaleId,
 } from '../music/scales';
 import {
+  SEVENTH_IDS,
+  TRIAD_IDS,
+  chordShapes,
+  chordType,
+  diatonicChord,
+  spellChord,
+  spellsSimply,
+  voicing,
+  type ChordId,
+  type ChordShape,
+  type DiatonicChord,
+  type VoicingId,
+} from '../music/chords';
+import {
+  type Bass,
   DEFAULT_BASS,
   STANDARD_STRINGS,
   midiAt,
@@ -37,6 +52,10 @@ import {
   type RhythmEvent,
 } from '../music/rhythm';
 import {
+  CHORD_DEGREE_LEVELS,
+  CHORD_QUALITY_LEVELS,
+  CHORD_SHAPE_LEVELS,
+  CHORD_SPELL_LEVELS,
   EAR_FRET_LEVELS,
   INTERVAL_LEVELS,
   READING_LEVELS,
@@ -58,7 +77,11 @@ export type DrillConfig =
   | { kind: 'scale-degree'; scales: ScaleId[] }
   | { kind: 'scale-build'; scales: ScaleId[]; input?: AnswerInput }
   | { kind: 'rhythm'; level: number; input?: AnswerInput }
-  | { kind: 'read-play'; level: number };
+  | { kind: 'read-play'; level: number }
+  | { kind: 'chord-degree'; level: number }
+  | { kind: 'chord-spell'; level: number }
+  | { kind: 'chord-quality'; level: number }
+  | { kind: 'chord-shape'; level: number; input?: AnswerInput };
 
 export type DrillKind = DrillConfig['kind'];
 
@@ -145,6 +168,44 @@ export interface ReadPlayQuestion {
   notes: SpelledNote[];
 }
 
+export interface ChordDegreeQuestion {
+  kind: 'chord-degree';
+  key: PitchName;
+  /** Scale degree, 0 = the key note. */
+  degree: number;
+  sevenths: boolean;
+  answer: DiatonicChord;
+  options: DiatonicChord[];
+}
+
+export interface ChordSpellQuestion {
+  kind: 'chord-spell';
+  root: PitchName;
+  chord: ChordId;
+  /** Index into the chord's tones, never 0 (the root). */
+  toneIndex: number;
+  answer: PitchName;
+  options: PitchName[];
+}
+
+export interface ChordQualityQuestion {
+  kind: 'chord-quality';
+  /** Sounding pitches of the chord, root first. */
+  midis: number[];
+  chord: ChordId;
+  options: ChordId[];
+}
+
+export interface ChordShapeQuestion {
+  kind: 'chord-shape';
+  /** 'mic' means strumming the chord (or playing it note by note) into the microphone. */
+  input: AnswerInput;
+  root: PitchName;
+  chord: ChordId;
+  voicing: VoicingId;
+  shape: ChordShape;
+}
+
 export type Question =
   | ReadNameQuestion
   | ReadFretQuestion
@@ -154,7 +215,11 @@ export type Question =
   | ScaleDegreeQuestion
   | ScaleBuildQuestion
   | RhythmQuestion
-  | ReadPlayQuestion;
+  | ReadPlayQuestion
+  | ChordDegreeQuestion
+  | ChordSpellQuestion
+  | ChordQualityQuestion
+  | ChordShapeQuestion;
 
 /** Lowest and highest sounding root used by the ear drills. */
 const EAR_ROOT_LOW = 28; // E1, open E string
@@ -236,7 +301,27 @@ function distractorsFor(answer: PitchName, rng: Rng): PitchName[] {
   return shuffle(candidates, rng).slice(0, 3);
 }
 
-export function createQuestion(config: DrillConfig, rng: Rng, previous?: Question): Question {
+/** Roots whose chords spell with single sharps and flats only. */
+function simpleRoots(chord: ChordId): PitchName[] {
+  return SCALE_ROOTS.filter((r) => spellsSimply(r, chord));
+}
+
+/** The chord qualities a degree question chooses from. */
+function degreeQualities(sevenths: boolean): readonly ChordId[] {
+  return sevenths ? SEVENTH_IDS : TRIAD_IDS;
+}
+
+/**
+ * Create the next question. `bass` matters only for chord shapes, which are
+ * placed on the chosen bass's strings (a high C string adds shapes); every
+ * other question is the same on every bass.
+ */
+export function createQuestion(
+  config: DrillConfig,
+  rng: Rng,
+  previous?: Question,
+  bass: Bass = DEFAULT_BASS,
+): Question {
   switch (config.kind) {
     case 'read-name': {
       const def = levelOf(READING_LEVELS, config.level);
@@ -336,6 +421,59 @@ export function createQuestion(config: DrillConfig, rng: Rng, previous?: Questio
       const def = levelOf(READ_PLAY_LEVELS, config.level);
       const events = rhythmLine(def.rhythmLevel, RHYTHM_BARS, rng);
       return { kind: 'read-play', events, bpm: def.bpm, notes: lineNotes(events, def.readingLevel, rng) };
+    }
+    case 'chord-degree': {
+      const { sevenths } = levelOf(CHORD_DEGREE_LEVELS, config.level);
+      const key = pick(SCALE_ROOTS, rng);
+      const prevDegree = previous?.kind === 'chord-degree' ? previous.degree : undefined;
+      // The key note itself is too easy to ask.
+      const degree = pickDifferent([1, 2, 3, 4, 5, 6], prevDegree, (a, b) => a === b, rng);
+      const answer = diatonicChord(key, degree, sevenths);
+      const options = degreeQualities(sevenths).map((chord) => ({ root: answer.root, chord }));
+      return { kind: 'chord-degree', key, degree, sevenths, answer, options };
+    }
+    case 'chord-spell': {
+      const { chords } = levelOf(CHORD_SPELL_LEVELS, config.level);
+      const chord = pick(chords, rng);
+      const root = pick(simpleRoots(chord), rng);
+      const toneIndex = randomInt(1, chordType(chord).steps.length - 1, rng);
+      const spelled = spellChord(root, lowRootMidi(root), chord)[toneIndex];
+      const answer: PitchName = { letter: spelled.letter, accidental: spelled.accidental };
+      return {
+        kind: 'chord-spell',
+        root,
+        chord,
+        toneIndex,
+        answer,
+        options: shuffle([answer, ...distractorsFor(answer, rng)], rng),
+      };
+    }
+    case 'chord-quality': {
+      const { chords } = levelOf(CHORD_QUALITY_LEVELS, config.level);
+      const prevChord = previous?.kind === 'chord-quality' ? previous.chord : undefined;
+      const chord = pickDifferent(chords, prevChord, (a, b) => a === b, rng);
+      // Roots from C2 (A string, fret 3) to B2, high enough for the chord to sound clear.
+      const root = randomInt(36, 47, rng);
+      return {
+        kind: 'chord-quality',
+        midis: chordType(chord).steps.map((st) => root + st),
+        chord,
+        options: [...chords],
+      };
+    }
+    case 'chord-shape': {
+      const def = levelOf(CHORD_SHAPE_LEVELS, config.level);
+      const combos = def.voicings.flatMap((v) =>
+        def.chords.filter((c) => voicing(v).chords.includes(c)).map((chord) => ({ voicing: v, chord })),
+      );
+      const prev = previous?.kind === 'chord-shape' ? previous : undefined;
+      const { voicing: v, chord } = pick(combos, rng);
+      const roots = simpleRoots(chord).filter(
+        (r) => !prev || prev.chord !== chord || !samePitchName(prev.root, r),
+      );
+      const root = pick(roots, rng);
+      const shape = pick(chordShapes(root, chord, v, bass), rng);
+      return { kind: 'chord-shape', input: config.input ?? 'tap', root, chord, voicing: v, shape };
     }
   }
 }

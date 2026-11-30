@@ -4,6 +4,10 @@ import { microphone } from '../audio/mic';
 import { DrillRunner } from '../drills/DrillRunner';
 import { drillKey } from '../drills/drillKey';
 import {
+  CHORD_DEGREE_LEVELS,
+  CHORD_QUALITY_LEVELS,
+  CHORD_SHAPE_LEVELS,
+  CHORD_SPELL_LEVELS,
   EAR_FRET_LEVELS,
   INTERVAL_LEVELS,
   READING_LEVELS,
@@ -38,10 +42,14 @@ const DRILLS: readonly DrillOption[] = [
   { kind: 'interval', group: 'Ear', name: 'Name the interval', levels: INTERVAL_LEVELS },
   { kind: 'scale-quality', group: 'Ear', name: 'Name the scale by ear', levels: SCALE_QUALITY_LEVELS },
   { kind: 'ear-fret', group: 'Ear', name: 'Find the note by ear', levels: EAR_FRET_LEVELS },
+  { kind: 'chord-shape', group: 'Chords', name: 'Play the chord shape', levels: CHORD_SHAPE_LEVELS },
+  { kind: 'chord-degree', group: 'Chords', name: 'Chords of the major scale', levels: CHORD_DEGREE_LEVELS },
+  { kind: 'chord-spell', group: 'Chords', name: 'Spell the chord', levels: CHORD_SPELL_LEVELS },
+  { kind: 'chord-quality', group: 'Chords', name: 'Name the chord by ear', levels: CHORD_QUALITY_LEVELS },
 ];
 
 /** Drills that can be answered by playing the real bass into the microphone. */
-const MIC_DRILLS: readonly DrillKind[] = ['read-fret', 'ear-fret', 'scale-build', 'rhythm'];
+const MIC_DRILLS: readonly DrillKind[] = ['read-fret', 'ear-fret', 'scale-build', 'rhythm', 'chord-shape'];
 /** Drills that need the microphone: they check the notes played, not just when. */
 const MIC_ONLY_DRILLS: readonly DrillKind[] = ['read-play'];
 
@@ -54,6 +62,7 @@ function buildConfig(kind: DrillKind, level: number, scales: ScaleId[], input: A
     case 'read-fret':
     case 'ear-fret':
     case 'rhythm':
+    case 'chord-shape':
       return { kind, level, input };
     case 'read-play':
       return { kind, level };

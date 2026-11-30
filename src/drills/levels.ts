@@ -1,3 +1,4 @@
+import type { ChordId, VoicingId } from '../music/chords';
 import { parseNote, type SpelledNote } from '../music/notes';
 import type { ScaleId } from '../music/scales';
 
@@ -108,6 +109,64 @@ export const READ_PLAY_LEVELS: readonly ReadPlayLevel[] = [
   { level: 2, name: 'Add rests', rhythmLevel: 2, readingLevel: 3, bpm: 60 },
   { level: 3, name: 'Eighth notes, down to open E', rhythmLevel: 3, readingLevel: 4, bpm: 60 },
   { level: 4, name: 'Off-beats, full range', rhythmLevel: 4, readingLevel: 6, bpm: 65 },
+];
+
+export interface ChordDegreeLevel {
+  level: number;
+  name: string;
+  sevenths: boolean;
+}
+
+/** Naming the chord on a degree of a major key. */
+export const CHORD_DEGREE_LEVELS: readonly ChordDegreeLevel[] = [
+  { level: 1, name: 'Triads of the major scale', sevenths: false },
+  { level: 2, name: '7th chords of the major scale', sevenths: true },
+];
+
+export interface ChordSetLevel {
+  level: number;
+  name: string;
+  chords: ChordId[];
+}
+
+/** Spelling chord tones. */
+export const CHORD_SPELL_LEVELS: readonly ChordSetLevel[] = [
+  { level: 1, name: 'Major and minor triads', chords: ['maj', 'min'] },
+  { level: 2, name: 'All triads', chords: ['maj', 'min', 'dim'] },
+  { level: 3, name: '7th chords', chords: ['maj7', '7', 'm7', 'm7b5'] },
+];
+
+/** Naming a chord by ear. */
+export const CHORD_QUALITY_LEVELS: readonly ChordSetLevel[] = [
+  { level: 1, name: 'Major or minor', chords: ['maj', 'min'] },
+  { level: 2, name: 'Major, minor or diminished', chords: ['maj', 'min', 'dim'] },
+  { level: 3, name: 'maj7, 7 or m7', chords: ['maj7', '7', 'm7'] },
+  { level: 4, name: 'All four 7th chords', chords: ['maj7', '7', 'm7', 'm7b5'] },
+];
+
+export interface ChordShapeLevel {
+  level: number;
+  name: string;
+  voicings: VoicingId[];
+  /** Chords to use; each voicing keeps only those it fits. */
+  chords: ChordId[];
+}
+
+/** Playing chord shapes on the neck. */
+export const CHORD_SHAPE_LEVELS: readonly ChordShapeLevel[] = [
+  { level: 1, name: 'Triads, root position', voicings: ['triad-root'], chords: ['maj', 'min'] },
+  {
+    level: 2,
+    name: 'Triads and inversions',
+    voicings: ['triad-root', 'triad-first', 'triad-second'],
+    chords: ['maj', 'min', 'dim'],
+  },
+  { level: 3, name: 'Closed 7th chords', voicings: ['closed'], chords: ['maj7', '7', 'm7', 'm7b5'] },
+  { level: 4, name: 'Open 7th chords', voicings: ['open'], chords: ['maj7', '7', 'm7'] },
+  { level: 5, name: 'Closed and open', voicings: ['closed', 'open'], chords: ['maj7', '7', 'm7', 'm7b5'] },
+  { level: 6, name: 'Tenths', voicings: ['tenth'], chords: ['maj', 'min'] },
+  { level: 7, name: 'Double stops', voicings: ['third-pair', 'fifth-pair'], chords: ['maj', 'min'] },
+  { level: 8, name: 'Guide tones (3rd and 7th)', voicings: ['guide-tones'], chords: ['maj7', '7', 'm7'] },
 ];
 
 export function levelOf<T extends { level: number }>(levels: readonly T[], level: number): T {

@@ -143,6 +143,33 @@ export async function playSequence(midis: readonly number[], options: PlayOption
   });
 }
 
+/** Seconds between strings when the app strums a chord. */
+const STRUM_GAP = 0.025;
+
+/**
+ * Play a chord: strummed, or first as an arpeggio (one note at a time) and
+ * then strummed, so the ear hears each note and then the whole sound.
+ */
+export async function playChord(midis: readonly number[], { arpeggio = false } = {}): Promise<void> {
+  if (!arpeggio) return playSequence(midis, { gap: STRUM_GAP, duration: 1.8 });
+  const { Tone, sampler } = await ensureAudio();
+  stopAll();
+  const gap = 0.45;
+  const start = Tone.now() + 0.05;
+  const strumAt = midis.length * gap + 0.3;
+  midis.forEach((midi, i) => {
+    const note = samplerNote(Tone, midi);
+    sampler.triggerAttackRelease(note, 0.6, start + i * gap);
+    sampler.triggerAttackRelease(note, 1.8, start + strumAt + i * STRUM_GAP);
+  });
+  const endSeconds = 0.05 + strumAt + midis.length * STRUM_GAP + 1.8;
+  busyUntil = performance.now() + endSeconds * 1000 + RELEASE_TAIL_MS;
+  await new Promise<void>((resolve) => {
+    pendingFinishes.push(resolve);
+    pendingTimers.push(window.setTimeout(resolve, (0.05 + strumAt) * 1000));
+  });
+}
+
 export function playNote(midi: number, duration = 1.2): Promise<void> {
   return playSequence([midi], { duration });
 }

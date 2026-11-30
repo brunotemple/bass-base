@@ -1,5 +1,6 @@
 import { PitchDetector } from 'pitchy';
 import { isAppAudioPlaying } from './bass';
+import { CHORD_WINDOW } from './chord';
 import { channelIndex, micConstraints, peakOf } from './input';
 import { contextToPerformanceMs } from './metronome';
 import { ONSET_PROCESSOR } from './onset';
@@ -62,6 +63,9 @@ class Microphone {
   private context: AudioContext | null = null;
   private stream: MediaStream | null = null;
   private analyser: AnalyserNode | null = null;
+  /** A long window for checking chords (see chord.ts). */
+  private chordAnalyser: AnalyserNode | null = null;
+  private chordBuffer = new Float32Array(CHORD_WINDOW);
   private onsetNode: AudioWorkletNode | null = null;
   private timer: number | undefined;
   private detector = PitchDetector.forFloat32Array(WINDOW);
@@ -134,6 +138,9 @@ class Microphone {
       this.analyser = this.context.createAnalyser();
       this.analyser.fftSize = WINDOW;
       source.connect(this.analyser);
+      this.chordAnalyser = this.context.createAnalyser();
+      this.chordAnalyser.fftSize = CHORD_WINDOW;
+      source.connect(this.chordAnalyser);
       await this.startOnsets(this.context, source);
       this.tracker.reset();
       this.timer = window.setInterval(() => this.tick(), TICK_MS);
@@ -187,6 +194,7 @@ class Microphone {
     this.context?.close().catch(() => undefined);
     this.context = null;
     this.analyser = null;
+    this.chordAnalyser = null;
     this.onsetNode?.port.close();
     this.onsetNode = null;
     if (this.status === 'listening' || this.status === 'requesting') this.setStatus('idle');
@@ -216,6 +224,21 @@ class Microphone {
     this.readingListeners.forEach((l) => l({ time: now, level, peak, midi, cents, muted: false }));
     const onset = this.tracker.push({ frequency, clarity, level, time: now });
     if (onset !== null) this.noteListeners.forEach((l) => l(onset));
+  }
+
+  /** Sample rate of the open input; 48 kHz until listening starts. */
+  get sampleRate(): number {
+    return this.context?.sampleRate ?? 48_000;
+  }
+
+  /**
+   * The latest `CHORD_WINDOW` samples (about 0.7 s) for checking a chord, or
+   * null when not listening or while the app itself is playing.
+   */
+  chordWindow(): { samples: Float32Array; sampleRate: number } | null {
+    if (!this.chordAnalyser || !this.context || isAppAudioPlaying()) return null;
+    this.chordAnalyser.getFloatTimeDomainData(this.chordBuffer);
+    return { samples: this.chordBuffer, sampleRate: this.context.sampleRate };
   }
 
   onReading(listener: ReadingListener): () => void {

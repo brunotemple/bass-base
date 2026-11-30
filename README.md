@@ -1,7 +1,7 @@
 # Bass Base
 
-An interactive web app for learning bass: reading the bass clef, scales on the neck and ear training,
-with short guided lessons and free practice.
+An interactive web app for learning bass: reading the bass clef, scales on the neck, ear training and
+chords, with short guided lessons and free practice.
 
 ## Features
 
@@ -12,15 +12,20 @@ with short guided lessons and free practice.
 - **Scales:** major, natural minor, both pentatonics, blues, Dorian and Mixolydian. Play them on the neck
   note by note, and spell their degrees in any key.
 - **Ear training:** intervals (up and down), scale recognition, and "hear it, then find it on the neck".
+- **Chords:** ten lessons from the chords of the major scale through triads, inversions, 7th chords,
+  closed and open voicings, ii–V–I voice leading, tenths, double stops and tritone substitution. Spell
+  chords, name them by ear, and play the shapes on the neck. Strum a shape into the microphone and the app
+  checks that every note rings, or play it one note at a time.
 - **Scale explorer:** any root and scale on the staff and the fretboard, played up and down at your tempo.
 - **Progress:** lesson scores, practice accuracy and a daily streak, saved in the browser. Sign in with
   Google to save it to your account and pick up on another device.
-- **Play your real bass:** reading, scale and ear drills can be answered by playing into the microphone
+- **Play your real bass:** reading, scale, ear and chord drills can be answered by playing into the microphone
   (pitch detection runs on your device; nothing is recorded or uploaded). Works with an audio interface:
   pick the device and the input the bass is plugged into, and set the gain with the level meter. Includes a
   tuner, mic check and timing calibration.
-- **Your bass:** 4-string (E A D G), 5-string with a low B, or 5-string with a high C. The neck, tuner and
-  drills follow the bass chosen on the Tuner page.
+- **Your bass:** 4-string (E A D G), 5-string with a low B, or 5-string with a high C, all with 22 frets.
+  The neck, tuner and drills follow the bass chosen on the Tuner page; on the high C bass, chord lessons
+  and shapes use the C string too.
 - **Small speakers mode:** plays everything an octave higher so laptop and phone speakers can reproduce
   the low notes.
 - Installable as a PWA and usable offline once loaded.
@@ -90,7 +95,8 @@ See [docs/CODE_GUIDE.md](docs/CODE_GUIDE.md) for the project structure and conve
 
 - Electric bass samples by Karoryfer Samples, edited and distributed in
   [tonejs-instruments](https://github.com/nbrosowsky/tonejs-instruments) by Nicholaus P. Brosowsky,
-  licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+  licensed [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). The chord recordings in
+  `src/audio/fixtures` and `e2e/fixtures/bass-cmaj7-chord.wav` are mixed from these samples.
 - [Tone.js](https://tonejs.github.io/) (MIT) for audio and [VexFlow](https://www.vexflow.com/) (MIT) for
   notation, with the Bravura and Academico fonts (SIL Open Font License 1.1).
   [pitchy](https://github.com/ianprime0509/pitchy) (MIT) for pitch detection.

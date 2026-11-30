@@ -4,14 +4,16 @@
 
 ```
 src/
-  music/      Pure music theory: notes and spelling, intervals, scales, fretboard, staff positions,
-              rhythm (bars, onsets, timing grades). No React, no audio. Fully unit tested.
+  music/      Pure music theory: notes and spelling, intervals, scales, chords and chord shapes
+              (chords.ts), fretboard, staff positions, rhythm (bars, onsets, timing grades). No React,
+              no audio. Fully unit tested.
   drills/     Question generators (questions.ts, pure), difficulty levels, and one React view per
               drill kind. DrillRunner runs a sequence of questions and keeps score.
-  lessons/    The curriculum as data: lessons made of "explain" and "drill" steps.
+  lessons/    The curriculum as data: lessons made of "explain" and "drill" steps. Chord lessons live in
+              chordLessons.ts and are spread into LESSONS.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
-              input: pitch.ts, onset.ts and input.ts (pure, tested) + mic.ts (Web Audio, pitchy, and the
-              onsetWorklet.ts AudioWorklet).
+              input: pitch.ts, onset.ts, chord.ts and input.ts (pure, tested) + mic.ts (Web Audio,
+              pitchy, and the onsetWorklet.ts AudioWorklet). fixtures/ holds chords mixed from the samples.
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
               sync.ts: what syncs to the cloud and how two copies merge (pure, tested).
   cloud/      Google sign-in and Firestore sync: firebase.ts (the only file importing the SDK, loaded
@@ -23,6 +25,7 @@ src/
 e2e/          Playwright tests.
 rules/        Firestore security rules tests (`pnpm test:rules`, runs in the emulator).
 public/samples/  Bass samples (CC BY 3.0, see README credits).
+src/test/   Test setup and synthetic signals (signals.ts) shared by detection tests.
 ```
 
 ## Conventions
@@ -34,7 +37,13 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
   lowest string is E. Lessons and generated questions use only the E, A, D and G strings
   (`STANDARD_STRINGS`), and reading levels use the 4-string range, so content and progress are the
   same on every bass; answers accept any correct place on the chosen one. Fingerings pass
-  `lowestOpen: 28` so a 5-string's low B never changes the shapes.
+  `lowestOpen: 28` so a 5-string's low B never changes the shapes. Every neck has 22 frets
+  (`FRET_COUNT`); the `Fretboard` scrolls sideways and brings its markers into view.
+- **Chord shapes adapt to the bass.** The one exception to "E A D G only": chord shapes come from
+  `chordShapes` in `music/chords.ts`, placed on the chosen bass's strings, never starting on the low B.
+  On the high C bass they also use the C string; elsewhere they stay on E A D G. `createQuestion` takes
+  the bass for this (other drills ignore it). Answers are checked by pitch, so any correct place counts.
+  Lesson explain steps that use the C string set `needsString: 48` and only show on that bass.
 - **Pitch model.** Pitches are MIDI numbers. Fretboard and audio use SOUNDING pitch (open E = 28).
   The staff shows WRITTEN pitch, one octave higher. Convert with `writtenMidi` / `soundingMidi` in
   `music/fretboard.ts`, never with a bare `+ 12`.
@@ -65,6 +74,12 @@ public/samples/  Bass samples (CC BY 3.0, see README credits).
   `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
   `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
   recording through Chromium's fake microphone.
+- **Chords from the mic.** The drill knows the chord asked for, so `checkChord` in `audio/chord.ts`
+  verifies it instead of recognising it: one ~0.7 s spectrum (`CHORD_WINDOW`), each expected note
+  needs its own harmonic evidence, and strong notes outside the chord count as wrong. `useMicChord`
+  checks after each strum (`chordCheckDelays`) and reports once. Tested on synthetic tones and on chords
+  mixed from the real samples (`audio/fixtures`); `e2e/chord.spec.ts` strums one through the fake mic.
+  The pitch tracker still handles "one note at a time" mode.
 - **Input choice.** The input device and interface input (`inputDeviceId`, `inputChannel`) are
   device settings; `ProgressProvider` passes them to `microphone.configure`, which restarts listening
   when they change. Build getUserMedia constraints with `micConstraints` in `audio/input.ts` so

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { ensureAudio, playSequence } from '../audio/bass';
+import { ensureAudio, playChord, playSequence } from '../audio/bass';
 import { Fretboard } from '../components/Fretboard';
 import { PlayButton } from '../components/PlayButton';
 import { RhythmStaff } from '../components/RhythmStaff';
@@ -20,6 +20,8 @@ import { parseNote } from '../music/notes';
 import { BEATS_PER_BAR, describeEvent, parseRhythm, timedNotes, totalBeats } from '../music/rhythm';
 import { soundingOf } from '../drills/questions';
 import { recordLesson } from '../progress/progress';
+import { useBass } from '../progress/useBass';
+import { hasString } from '../music/fretboard';
 import { useProgress } from '../progress/useProgress';
 
 type Phase = { kind: 'intro' } | { kind: 'step'; index: number } | { kind: 'done' };
@@ -38,6 +40,13 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   const [score, setScore] = useState<DrillScore>({ correct: 0, total: 0 });
   const [audioError, setAudioError] = useState(false);
   const skill = skillInfo(lesson.skill);
+  const bass = useBass();
+  // Steps about a string this bass doesn't have (the high C) are left out.
+  const steps = useMemo(
+    () =>
+      lesson.steps.filter((s) => s.kind !== 'explain' || !s.needsString || hasString(bass, s.needsString)),
+    [lesson.steps, bass],
+  );
 
   const start = async () => {
     setPhase({ kind: 'step', index: 0 });
@@ -51,7 +60,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
   };
 
   const advance = (index: number, nextScore: DrillScore) => {
-    if (index + 1 < lesson.steps.length) {
+    if (index + 1 < steps.length) {
       setPhase({ kind: 'step', index: index + 1 });
       return;
     }
@@ -77,7 +86,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           <h1>{lesson.title}</h1>
           <p className="lead">{lesson.summary}</p>
           <p className="muted">
-            {lesson.steps.length} steps · {lessonQuestionCount(lesson)} questions · pass with{' '}
+            {steps.length} steps · {lessonQuestionCount(lesson)} questions · pass with{' '}
             {Math.round(PASS_SCORE * 100)}%
           </p>
           <button type="button" className="button button--primary button--large" onClick={start}>
@@ -88,7 +97,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
       {phase.kind === 'step' && (
         <>
-          <StepDots total={lesson.steps.length} current={phase.index} />
+          <StepDots total={steps.length} current={phase.index} />
           {audioError && (
             <p className="notice" role="alert">
               Sounds didn’t load. Reading and scale drills still work; check your connection for ear training.
@@ -96,7 +105,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
           )}
           <StepView
             key={phase.index}
-            step={lesson.steps[phase.index]}
+            step={steps[phase.index]}
             onDone={(drillScore) => {
               const next = drillScore
                 ? { correct: score.correct + drillScore.correct, total: score.total + drillScore.total }
@@ -185,7 +194,14 @@ function StepView({ step, onDone }: { step: LessonStep; onDone: (score?: DrillSc
       )}
       <div className="explain__actions">
         {step.play && (
-          <PlayButton onPlay={() => playSequence(step.play ?? [], { gap: 0.55 })} label="Listen" />
+          <PlayButton
+            onPlay={() =>
+              step.chord
+                ? playChord(step.play ?? [], { arpeggio: true })
+                : playSequence(step.play ?? [], { gap: 0.55 })
+            }
+            label="Listen"
+          />
         )}
         {step.rhythm && (
           <PlayButton

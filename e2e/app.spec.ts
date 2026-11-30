@@ -1,9 +1,9 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows the three skills', async ({ page }) => {
+test('home shows the four skills', async ({ page }) => {
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn bass');
-  for (const name of ['Reading', 'Scales', 'Ear training']) {
+  for (const name of ['Reading', 'Scales', 'Ear training', 'Chords']) {
     await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
   }
 });
@@ -103,4 +103,28 @@ test('a 5-string bass chosen on the Tuner page adds its string to neck drills', 
   await page.goto('/#/tuner');
   await page.reload();
   await expect(page.getByLabel('Bass you’re playing')).toHaveValue('five-low-b');
+});
+
+test('the 22-fret neck shows up to the last fret', async ({ page }) => {
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('read-fret');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByRole('button', { name: 'G string, fret 22' })).toBeAttached();
+});
+
+test('chord lessons add the high C string steps only on that bass', async ({ page }) => {
+  await page.goto('/#/lesson/chords-2');
+  await expect(page.getByText(/^5 steps/)).toBeVisible();
+
+  await page.goto('/#/tuner');
+  await page.getByLabel('Bass you’re playing').selectOption('five-high-c');
+  await page.goto('/#/lesson/chords-2');
+  await expect(page.getByText(/^6 steps/)).toBeVisible();
+
+  // Chord shape drills on that bass can use the C string.
+  await page.goto('/#/practice');
+  await page.getByLabel('Drill').selectOption('chord-shape');
+  await page.getByRole('button', { name: 'Start' }).click();
+  await expect(page.getByText('Playing on: 5-string, high C (E A D G C).')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'C string, fret 22' })).toBeAttached();
 });

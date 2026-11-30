@@ -62,8 +62,8 @@ export function hasString(bass: Bass, openMidi: number): boolean {
   return bass.strings.some((s) => s.openMidi === openMidi);
 }
 
-/** Frets shown on the fretboard. */
-export const FRET_COUNT = 12;
+/** Frets on the neck: the 22 of most basses, including all three here. */
+export const FRET_COUNT = 22;
 
 export interface FretPosition {
   /** Open pitch of the string (see `BassString.openMidi`). */

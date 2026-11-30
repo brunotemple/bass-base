@@ -45,7 +45,7 @@ export interface TrackerOptions {
   stableMs: number;
   /** How long silence must last before the same note can be counted again. */
   releaseMs: number;
-  /** Ignore pitches outside this MIDI range: low B (B0) of a 5-string to past the 12th fret of a high C string, with margin. */
+  /** Ignore pitches outside this MIDI range: low B (B0) of a 5-string to past the 22nd fret of a high C string (A♯3), with margin. */
   lowestMidi: number;
   highestMidi: number;
 }
@@ -56,7 +56,7 @@ export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
   stableMs: 80,
   releaseMs: 150,
   lowestMidi: 21,
-  highestMidi: 70,
+  highestMidi: 74,
 };
 
 /**
