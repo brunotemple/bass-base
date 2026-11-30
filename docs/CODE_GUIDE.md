@@ -8,8 +8,8 @@ src/
               (chords.ts), fretboard, staff positions, rhythm (bars, onsets, timing grades). No React,
               no audio. Fully unit tested.
   drills/     Question generators (questions.ts, pure), judging answers (judge.ts, pure), difficulty
-              levels, and one React view per drill kind. DrillRunner runs a sequence of questions and
-              keeps score.
+              levels, the catalogue of drill kinds (catalogue.ts), and one React view per drill kind.
+              DrillRunner runs a sequence of questions and keeps score.
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps. Chord lessons live in
               chordLessons.ts and are spread into LESSONS.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
@@ -66,8 +66,10 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
 - **Randomness is injected.** Generators take an `Rng`; tests use `seededRng`.
 - **New drill kind:** add it to `DrillConfig` and `Question` in `drills/questions.ts`, a case in
   `createQuestion`, its answer in `judge.ts`, a view taking `DrillViewProps`, a case in `DrillRunner`,
-  and an entry on the practice page. Add generator invariants to `questions.test.ts` and judging cases
-  to `judge.test.ts`.
+  and an entry in `DRILL_CATALOGUE` (`drills/catalogue.ts`: name, group, levels, and whether it is
+  tapped, played or either). tsc flags each of these that's missing. Add generator invariants to
+  `questions.test.ts` and judging cases to `judge.test.ts`; `catalogue.test.ts` checks every level and
+  input the practice page can pick. Ask `usesMic(config)` rather than listing kinds that use the mic.
 - **New lesson:** add it to `LESSONS` in `lessons/curriculum.ts`; `curriculum.test.ts` validates it.
   Check every fret position and pitch in the text against the fretboard.
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and

@@ -7,6 +7,7 @@ import { BEATS_PER_BAR, beatMs, onsetsOf, timedNotes, totalBeats } from '../musi
 import { useProgress } from '../progress/useProgress';
 import { useMicStatus } from '../audio/useMicrophone';
 import { soundingOf, type ReadPlayQuestion, type RhythmQuestion } from './questions';
+import { usesMic } from './catalogue';
 import { gradeRhythm } from './judge';
 import { toAttempt } from './rhythmTake';
 import { useRhythmTake } from './useRhythmTake';
@@ -25,7 +26,7 @@ export function RhythmView({
 }: DrillViewProps<RhythmQuestion | ReadPlayQuestion>) {
   const { progress } = useProgress();
   const { timing } = useMicStatus();
-  const mic = question.kind === 'read-play' || question.input === 'mic';
+  const mic = usesMic(question);
   const [phase, setPhase] = useState<Phase>('ready');
   const [count, setCount] = useState<number | null>(null);
   const [highlight, setHighlight] = useState<number | null>(null);
