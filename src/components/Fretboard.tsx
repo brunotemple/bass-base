@@ -1,4 +1,4 @@
-import type { KeyboardEvent } from 'react';
+import { useEffect, useRef, type KeyboardEvent } from 'react';
 import { FRET_COUNT, stringName, type Bass, type FretPosition } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
 
@@ -27,7 +27,8 @@ const FRET_W = 58;
 const STRING_GAP = 30;
 const TOP = 22;
 const WIDTH = NUT_X + FRET_COUNT * FRET_W + 10;
-const INLAYS = [3, 5, 7, 9];
+const INLAYS = [3, 5, 7, 9, 15, 17, 19, 21];
+const FRET_NUMBERS = [3, 5, 7, 9, 12, 15, 17, 19, 21];
 
 /** Centre X of a fret cell; fret 0 sits left of the nut. */
 function fretX(fret: number): number {
@@ -39,7 +40,11 @@ function positionName(pos: FretPosition): string {
   return pos.fret === 0 ? `${string} string, open` : `${string} string, fret ${pos.fret}`;
 }
 
-/** Interactive bass neck, frets 0–12, with the strings of the chosen bass (4 or 5). */
+/**
+ * Interactive bass neck, frets 0–22, with the strings of the chosen bass (4 or 5).
+ * The neck is wider than most screens, so it scrolls sideways and brings the
+ * markers into view when they change.
+ */
 export function Fretboard({
   markers = [],
   onSelect,
@@ -57,6 +62,18 @@ export function Fretboard({
   const stringY = (open: number) => rowY(strings.findIndex((s) => s.openMidi === open));
   const bottom = rowY(0);
   const shown = markers.filter((m) => strings.some((s) => s.openMidi === m.open));
+  const scroller = useRef<HTMLDivElement>(null);
+  const shownFrets = shown.map((m) => m.fret);
+  const firstFret = shownFrets.length ? Math.min(...shownFrets) : 0;
+  const lastFret = shownFrets.length ? Math.max(...shownFrets) : 0;
+
+  useEffect(() => {
+    const el = scroller.current;
+    if (!el || el.scrollWidth <= el.clientWidth) return;
+    const scale = el.scrollWidth / WIDTH;
+    const centre = ((fretX(firstFret) + fretX(lastFret)) / 2) * scale;
+    el.scrollLeft = Math.max(0, centre - el.clientWidth / 2);
+  }, [firstFret, lastFret]);
 
   const handleKey = (event: KeyboardEvent, pos: FretPosition) => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -66,7 +83,7 @@ export function Fretboard({
   };
 
   return (
-    <div className="fretboard" data-interactive={interactive}>
+    <div className="fretboard" data-interactive={interactive} ref={scroller}>
       <svg
         viewBox={`0 0 ${WIDTH} ${height}`}
         role={interactive ? 'group' : 'img'}
@@ -112,7 +129,7 @@ export function Fretboard({
             </text>
           </g>
         ))}
-        {[3, 5, 7, 9, 12].map((f) => (
+        {FRET_NUMBERS.map((f) => (
           <text key={f} x={fretX(f)} y={height - 4} className="fb-fret-number" textAnchor="middle">
             {f}
           </text>

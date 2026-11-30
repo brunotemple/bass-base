@@ -6,9 +6,10 @@ import { ReadFretView, ReadNameView } from './ReadingViews';
 import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
 import { ScaleBuildView, ScaleDegreeView } from './ScaleViews';
 import { RhythmView } from './RhythmViews';
+import { ChordDegreeView, ChordQualityView, ChordShapeView, ChordSpellView } from './ChordViews';
 
 /** Drills answered on the neck, where the bass's strings matter. */
-const NECK_KINDS = new Set<Question['kind']>(['read-fret', 'ear-fret', 'scale-build']);
+const NECK_KINDS = new Set<Question['kind']>(['read-fret', 'ear-fret', 'scale-build', 'chord-shape']);
 
 function BassNote() {
   const bass = useBass();
@@ -66,13 +67,22 @@ function QuestionView({
     case 'rhythm':
     case 'read-play':
       return <RhythmView question={question} {...props} />;
+    case 'chord-degree':
+      return <ChordDegreeView question={question} {...props} />;
+    case 'chord-spell':
+      return <ChordSpellView question={question} {...props} />;
+    case 'chord-quality':
+      return <ChordQualityView question={question} {...props} />;
+    case 'chord-shape':
+      return <ChordShapeView question={question} {...props} />;
   }
 }
 
 /** Runs a sequence of questions for one drill config and keeps score. */
 export function DrillRunner({ config, length, onResult, onFinish, rng = defaultRng }: DrillRunnerProps) {
+  const bass = useBass();
   const [index, setIndex] = useState(0);
-  const [question, setQuestion] = useState<Question>(() => createQuestion(config, rng));
+  const [question, setQuestion] = useState<Question>(() => createQuestion(config, rng, undefined, bass));
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [score, setScore] = useState<DrillScore>({ correct: 0, total: 0 });
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -95,7 +105,7 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
       onFinish?.(score);
       return;
     }
-    setQuestion((q) => createQuestion(config, rng, q));
+    setQuestion((q) => createQuestion(config, rng, q, bass));
     setIndex((i) => i + 1);
     setFeedback(null);
   };

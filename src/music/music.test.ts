@@ -143,8 +143,8 @@ describe('fretboard', () => {
     expect(BASSES.four.strings.map((s) => s.name).join('')).toBe('EADG');
     expect(BASSES['five-low-b'].strings.map((s) => s.name).join('')).toBe('BEADG');
     expect(BASSES['five-high-c'].strings.map((s) => s.name).join('')).toBe('EADGC');
-    expect([lowestMidi(BASSES['five-low-b']), highestMidi(BASSES['five-low-b'])]).toEqual([23, 55]);
-    expect([lowestMidi(BASSES['five-high-c']), highestMidi(BASSES['five-high-c'])]).toEqual([28, 60]);
+    expect([lowestMidi(BASSES['five-low-b']), highestMidi(BASSES['five-low-b'])]).toEqual([23, 65]);
+    expect([lowestMidi(BASSES['five-high-c']), highestMidi(BASSES['five-high-c'])]).toEqual([28, 70]);
     expect(stringName(23)).toBe('B');
     expect(stringName(48)).toBe('C');
   });
@@ -154,7 +154,13 @@ describe('fretboard', () => {
     expect(positionsOf(23, BASSES['five-low-b'])).toEqual([{ open: 23, fret: 0 }]);
     expect(positionsOf(23, BASSES.four)).toEqual([]);
     expect(positionsOf(48, BASSES['five-high-c'])).toContainEqual({ open: 48, fret: 0 });
-    expect(positionsOf(60, BASSES['five-high-c'])).toEqual([{ open: 48, fret: 12 }]);
+    // A♯3 is only on the high C string, at the 22nd fret.
+    expect(positionsOf(70, BASSES['five-high-c'])).toEqual([{ open: 48, fret: 22 }]);
+    expect(positionsOf(60, BASSES['five-high-c'])).toEqual([
+      { open: 38, fret: 22 },
+      { open: 43, fret: 17 },
+      { open: 48, fret: 12 },
+    ]);
   });
 
   it('fingers every scale with ascending strings and the right pitches', () => {

@@ -1,11 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { seededRng } from '../music/random';
 import { midiOf, pitchLabel, samePitchName } from '../music/notes';
-import { DEFAULT_BASS, fingeringFor, highestMidi, lowestMidi, midiAt, positionsOf } from '../music/fretboard';
+import {
+  BASSES,
+  BASS_IDS,
+  DEFAULT_BASS,
+  fingeringFor,
+  hasString,
+  highestMidi,
+  lowestMidi,
+  midiAt,
+  positionsOf,
+  type Bass,
+} from '../music/fretboard';
+import { chordType, diatonicChord, spellChord } from '../music/chords';
 
 const LOWEST_MIDI = lowestMidi(DEFAULT_BASS);
 const HIGHEST_MIDI = highestMidi(DEFAULT_BASS);
-import { scaleType } from '../music/scales';
+import { lowRootMidi, scaleType } from '../music/scales';
 import {
   MAX_LEAP,
   RHYTHM_BARS,
@@ -20,6 +32,10 @@ import {
   type RhythmQuestion,
 } from './questions';
 import {
+  CHORD_DEGREE_LEVELS,
+  CHORD_QUALITY_LEVELS,
+  CHORD_SHAPE_LEVELS,
+  CHORD_SPELL_LEVELS,
   EAR_FRET_LEVELS,
   INTERVAL_LEVELS,
   READING_LEVELS,
@@ -258,5 +274,84 @@ describe('drillKey', () => {
       drillKey({ kind: 'scale-build', scales: ['blues', 'major'] }),
     );
     expect(drillKey({ kind: 'interval', level: 2 })).toBe('interval:2');
+  });
+});
+
+describe('chord questions', () => {
+  const sampleOn = (config: DrillConfig, bass: Bass, count = 200): Question[] => {
+    const rng = seededRng(11);
+    const out: Question[] = [];
+    let prev: Question | undefined;
+    for (let i = 0; i < count; i++) {
+      prev = createQuestion(config, rng, prev, bass);
+      out.push(prev);
+    }
+    return out;
+  };
+
+  it.each(CHORD_DEGREE_LEVELS.map((l) => l.level))('degree level %i asks for the right chord', (level) => {
+    for (const q of sample({ kind: 'chord-degree', level })) {
+      if (q.kind !== 'chord-degree') throw new Error('wrong kind');
+      expect(q.degree).toBeGreaterThan(0);
+      expect(q.answer).toEqual(diatonicChord(q.key, q.degree, q.sevenths));
+      expect(q.sevenths).toBe(CHORD_DEGREE_LEVELS[level - 1].sevenths);
+      expect(
+        q.options.filter((o) => o.chord === q.answer.chord && samePitchName(o.root, q.answer.root)),
+      ).toHaveLength(1);
+    }
+  });
+
+  it.each(CHORD_SPELL_LEVELS.map((l) => l.level))('spell level %i asks for a real chord tone', (level) => {
+    for (const q of sample({ kind: 'chord-spell', level })) {
+      if (q.kind !== 'chord-spell') throw new Error('wrong kind');
+      expect(CHORD_SPELL_LEVELS[level - 1].chords).toContain(q.chord);
+      expect(q.toneIndex).toBeGreaterThan(0);
+      const tones = spellChord(q.root, lowRootMidi(q.root), q.chord);
+      expect(samePitchName(tones[q.toneIndex], q.answer)).toBe(true);
+      expect(tones.every((n) => Math.abs(n.accidental) <= 1)).toBe(true);
+      expect(q.options.filter((o) => samePitchName(o, q.answer))).toHaveLength(1);
+      expect(new Set(q.options.map(pitchLabel)).size).toBe(q.options.length);
+    }
+  });
+
+  it.each(CHORD_QUALITY_LEVELS.map((l) => l.level))('ear level %i plays the chord it names', (level) => {
+    for (const q of sample({ kind: 'chord-quality', level })) {
+      if (q.kind !== 'chord-quality') throw new Error('wrong kind');
+      expect(q.options).toEqual(CHORD_QUALITY_LEVELS[level - 1].chords);
+      expect(q.midis.map((m) => m - q.midis[0])).toEqual(chordType(q.chord).steps);
+      expect(q.midis[0]).toBeGreaterThanOrEqual(36);
+    }
+  });
+
+  it.each(CHORD_SHAPE_LEVELS.flatMap((l) => BASS_IDS.map((b) => [l.level, b] as const)))(
+    'shape level %i on the %s bass asks for playable shapes',
+    (level, bassId) => {
+      const bass = BASSES[bassId];
+      const def = CHORD_SHAPE_LEVELS[level - 1];
+      for (const q of sampleOn({ kind: 'chord-shape', level }, bass)) {
+        if (q.kind !== 'chord-shape') throw new Error('wrong kind');
+        expect(def.voicings).toContain(q.voicing);
+        expect(def.chords).toContain(q.chord);
+        expect(q.shape.positions.map(midiAt)).toEqual(q.shape.midis);
+        for (const p of q.shape.positions) {
+          expect(hasString(bass, p.open)).toBe(true);
+          expect(p.open).toBeGreaterThanOrEqual(28);
+        }
+      }
+    },
+  );
+
+  it('uses the high C string only on the bass that has it', () => {
+    const usesC = (bass: Bass) =>
+      sampleOn({ kind: 'chord-shape', level: 3 }, bass).some(
+        (q) => q.kind === 'chord-shape' && q.shape.positions.some((p) => p.open === 48),
+      );
+    expect(usesC(BASSES['five-high-c'])).toBe(true);
+    expect(usesC(BASSES.four)).toBe(false);
+  });
+
+  it('keeps separate stats for playing chord shapes into the mic', () => {
+    expect(drillKey({ kind: 'chord-shape', level: 3 })).toBe('chord-shape:3');
+    expect(drillKey({ kind: 'chord-shape', level: 3, input: 'mic' })).toBe('chord-shape:3:mic');
   });
 });

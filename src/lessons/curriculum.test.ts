@@ -33,13 +33,23 @@ describe('curriculum', () => {
           for (const bar of step.rhythm.text.split('|'))
             expect(totalBeats(parseRhythm(bar))).toBe(BEATS_PER_BAR);
         }
+        if (step.chord && step.fretboard) {
+          // A chord example sounds exactly the notes it shows.
+          const shown = step.fretboard.map((m) => m.open + m.fret).sort((x, y) => x - y);
+          expect(step.play).toEqual(shown);
+        }
         step.play?.forEach((m) => {
           expect(m).toBeGreaterThanOrEqual(lowestMidi(DEFAULT_BASS));
           expect(m).toBeLessThanOrEqual(highestMidi(DEFAULT_BASS));
         });
         step.fretboard?.forEach((m) => {
-          // Lessons only use strings that every bass has.
-          for (const id of BASS_IDS) expect(hasString(BASSES[id], m.open)).toBe(true);
+          // Lessons only use strings that every bass has, except steps shown only on a bass
+          // with an extra string (needsString), which may use that string too.
+          const basses = BASS_IDS.map((id) => BASSES[id]).filter(
+            (b) => !step.needsString || hasString(b, step.needsString),
+          );
+          expect(basses.length).toBeGreaterThan(0);
+          for (const b of basses) expect(hasString(b, m.open)).toBe(true);
           expect(m.fret).toBeGreaterThanOrEqual(0);
           expect(m.fret).toBeLessThanOrEqual(FRET_COUNT);
         });

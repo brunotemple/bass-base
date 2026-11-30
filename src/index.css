@@ -499,6 +499,10 @@ input[type='range'] {
   border-top-color: var(--hint);
 }
 
+.skill-card--chords {
+  border-top-color: var(--good);
+}
+
 .skill-card .card__actions {
   margin-top: auto;
 }
@@ -845,7 +849,8 @@ input[type='range'] {
 .fretboard__svg {
   display: block;
   width: 100%;
-  min-width: 620px;
+  /* Keeps each of the 22 frets about 46px wide, the size the 12-fret neck had. */
+  min-width: 1080px;
   height: auto;
   user-select: none;
 }

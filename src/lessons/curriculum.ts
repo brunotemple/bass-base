@@ -1,6 +1,7 @@
 import type { DrillConfig } from '../drills/questions';
+import { CHORD_LESSONS } from './chordLessons';
 
-export type Skill = 'reading' | 'scales' | 'ear';
+export type Skill = 'reading' | 'scales' | 'ear' | 'chords';
 
 export interface SkillInfo {
   id: Skill;
@@ -12,11 +13,19 @@ export const SKILLS: readonly SkillInfo[] = [
   { id: 'reading', name: 'Reading', tagline: 'Read bass clef and find every note on the neck.' },
   { id: 'scales', name: 'Scales', tagline: 'Build, spell and play the scales behind bass lines.' },
   { id: 'ear', name: 'Ear training', tagline: 'Hear intervals and scales, then find them on the bass.' },
+  {
+    id: 'chords',
+    name: 'Chords',
+    tagline: 'Build, hear and play chords on the bass, from triads to tenths.',
+  },
 ];
 
 /** A fret marker shown in an explanation step. */
 export interface ExampleMarker {
-  /** Open pitch of the string (28 E, 33 A, 38 D, 43 G): lessons use only strings every bass has. */
+  /**
+   * Open pitch of the string (28 E, 33 A, 38 D, 43 G): lessons use only strings every bass has,
+   * except in steps marked `needsString` (48, the high C).
+   */
   open: number;
   fret: number;
   label?: string;
@@ -33,6 +42,10 @@ export type LessonStep =
       fretboard?: ExampleMarker[];
       /** Sounding MIDI notes for a "Listen" button. */
       play?: number[];
+      /** Play `play` as a chord: one note at a time, then together. */
+      chord?: boolean;
+      /** Show this step only on basses with this string (48: the high C string). */
+      needsString?: number;
       /** A rhythm to show on the middle line and play with a click, in `parseRhythm` form. */
       rhythm?: { text: string; bpm: number };
     }
@@ -568,6 +581,8 @@ export const LESSONS: readonly Lesson[] = [
       },
     ],
   },
+  // ── Chords ─────────────────────────────────────────────────────────────
+  ...CHORD_LESSONS,
 ];
 
 export function lessonById(id: string): Lesson | undefined {
