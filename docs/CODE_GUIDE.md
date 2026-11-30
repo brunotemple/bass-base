@@ -7,8 +7,9 @@ src/
   music/      Pure music theory: notes and spelling, intervals, scales, chords and chord shapes
               (chords.ts), fretboard, staff positions, rhythm (bars, onsets, timing grades). No React,
               no audio. Fully unit tested.
-  drills/     Question generators (questions.ts, pure), difficulty levels, and one React view per
-              drill kind. DrillRunner runs a sequence of questions and keeps score.
+  drills/     Question generators (questions.ts, pure), judging answers (judge.ts, pure), difficulty
+              levels, and one React view per drill kind. DrillRunner runs a sequence of questions and
+              keeps score.
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps. Chord lessons live in
               chordLessons.ts and are spread into LESSONS.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
@@ -54,12 +55,17 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `music/fretboard.ts`, never with a bare `+ 12`.
 - **Spelling matters.** Use `SpelledNote` / `PitchName` wherever a note is shown, so B♭ and A♯ stay
   distinct. Build scales with `buildScale`, which spells by letter.
-- **Keep logic pure.** Anything that can be a pure function lives in `music/`, `drills/questions.ts`
-  or `progress/progress.ts` and gets a unit test. Components stay thin.
+- **Keep logic pure.** Anything that can be a pure function lives in `music/`, `drills/questions.ts`,
+  `drills/judge.ts` or `progress/progress.ts` and gets a unit test. Components stay thin.
+- **Judging answers.** Whether an answer is right, and the feedback text, come from `drills/judge.ts`:
+  `judge(question, answer)` for drills answered once, the run reducers (`playScaleNote`,
+  `playShapeNote`, `strumShape`) for drills answered note by note, and `gradeRhythm` for rhythm lines.
+  Views collect the answer and render the verdict; they don't decide correctness or write feedback.
 - **Randomness is injected.** Generators take an `Rng`; tests use `seededRng`.
 - **New drill kind:** add it to `DrillConfig` and `Question` in `drills/questions.ts`, a case in
-  `createQuestion`, a view taking `DrillViewProps`, a case in `DrillRunner`, and an entry on the
-  practice page. Add generator invariants to `questions.test.ts`.
+  `createQuestion`, its answer in `judge.ts`, a view taking `DrillViewProps`, a case in `DrillRunner`,
+  and an entry on the practice page. Add generator invariants to `questions.test.ts` and judging cases
+  to `judge.test.ts`.
 - **New lesson:** add it to `LESSONS` in `lessons/curriculum.ts`; `curriculum.test.ts` validates it.
   Check every fret position and pitch in the text against the fretboard.
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and
@@ -77,7 +83,7 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   rule in `firestore.rules`, a test in `rules/`, and publishing (see README, "Cloud save").
 - **Audio** starts only from a click (`ensureAudio`). Views treat playback errors as non-fatal.
 - **Microphone.** Drills that support it take `input: 'mic'`; views listen with `useMicNotes` and
-  grade with `judgePlayed` (octave mistakes are wrong but named). The mic ignores input while
+  pass the heard note to `judge` as `{ played }` (octave mistakes are wrong but named). The mic ignores input while
   `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
   `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
   recording through Chromium's fake microphone.

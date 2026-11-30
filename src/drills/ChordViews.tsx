@@ -6,16 +6,9 @@ import { Staff } from '../components/Staff';
 import { playChord, playNote, stopAll } from '../audio/bass';
 import type { ChordCheck } from '../audio/chord';
 import { useMicChord, useMicNotes } from '../audio/useMicrophone';
-import { chordSymbol, chordType, voicing } from '../music/chords';
+import { chordSymbol, chordType, voicing, type ChordId, type DiatonicChord } from '../music/chords';
 import { midiAt, stringName, type FretPosition } from '../music/fretboard';
-import {
-  noteLabel,
-  pitchLabel,
-  pitchSpokenLabel,
-  samePitchName,
-  spellMidi,
-  type PitchName,
-} from '../music/notes';
+import { pitchLabel, pitchSpokenLabel, samePitchName, type PitchName } from '../music/notes';
 import {
   writtenSpelling,
   type ChordDegreeQuestion,
@@ -23,6 +16,7 @@ import {
   type ChordShapeQuestion,
   type ChordSpellQuestion,
 } from './questions';
+import { clearMistake, judge, playShapeNote, startShapeRun, strumShape, type ShapeRun } from './judge';
 import type { DrillViewProps } from './types';
 
 /** "6th", "2nd". */
@@ -35,10 +29,10 @@ export function ChordDegreeView({ question, answered, onAnswer }: DrillViewProps
   const keyName = `${pitchLabel(key)} major`;
   const right = chordSymbol(answer.root, answer.chord);
 
-  const handlePick = (picked: string) => {
+  const handlePick = (picked: DiatonicChord) => {
     if (answered) return;
-    const why = `In ${keyName}, the chord on degree ${degree + 1} is ${right} (${chordType(answer.chord).name.toLowerCase()}).`;
-    onAnswer(picked === right, picked === right ? `Yes! ${why}` : `${why} You picked ${picked}.`);
+    const verdict = judge(question, picked);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -59,7 +53,7 @@ export function ChordDegreeView({ question, answered, onAnswer }: DrillViewProps
               key={symbol}
               type="button"
               className={`answer-button${answered && symbol === right ? ' answer-button--reveal' : ''}`}
-              onClick={() => handlePick(symbol)}
+              onClick={() => handlePick(o)}
               disabled={answered}
             >
               <span className="answer-button__main">{symbol}</span>
@@ -79,9 +73,8 @@ export function ChordSpellView({ question, answered, onAnswer }: DrillViewProps<
 
   const handlePick = (name: PitchName) => {
     if (answered) return;
-    const right = pitchLabel(question.answer);
-    if (samePitchName(name, question.answer)) onAnswer(true, `Yes, the ${tone} of ${symbol} is ${right}.`);
-    else onAnswer(false, `The ${tone} of ${symbol} is ${right}, not ${pitchLabel(name)}.`);
+    const verdict = judge(question, name);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -117,13 +110,11 @@ export function ChordQualityView({ question, answered, onAnswer }: DrillViewProp
     play().catch(() => undefined);
     return () => stopAll();
   }, [play]);
-  const type = chordType(chord);
 
-  const handlePick = (id: typeof chord) => {
+  const handlePick = (id: ChordId) => {
     if (answered) return;
-    const what = `${type.name}: ${type.degrees.join(' ')}.`;
-    if (id === chord) onAnswer(true, `Yes. ${what}`);
-    else onAnswer(false, `You picked ${chordType(id).name.toLowerCase()}. It was ${what.toLowerCase()}`);
+    const verdict = judge(question, id);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -149,9 +140,6 @@ export function ChordQualityView({ question, answered, onAnswer }: DrillViewProp
   );
 }
 
-/** Strums allowed before a mic question counts as wrong. */
-const MAX_STRUMS = 3;
-
 type MicMode = 'chord' | 'notes';
 
 function positionText(pos: FretPosition): string {
@@ -166,47 +154,23 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
   const v = voicing(question.voicing);
   const mic = question.input === 'mic';
   const [micMode, setMicMode] = useState<MicMode>('chord');
-  const [found, setFound] = useState<number[]>([]);
-  const [wrong, setWrong] = useState<FretPosition | null>(null);
-  const [status, setStatus] = useState<string | null>(null);
-  const [tries, setTries] = useState(0);
-  const mistakes = useRef(0);
+  const [run, setRun] = useState(startShapeRun);
   const wrongTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(wrongTimer.current), []);
 
-  const names = shape.notes.map(pitchLabel).join(' ');
-  const finish = (clean: boolean, extra = '') => {
-    playChord(shape.midis).catch(() => undefined);
-    onAnswer(
-      clean,
-      `${clean ? 'Clean!' : extra} ${symbol}, ${v.name.toLowerCase()}: ${names} (${shape.degrees.join(' ')}).`.trim(),
-    );
+  const apply = (next: ShapeRun) => {
+    if (answered || next === run) return;
+    setRun(next);
+    if (next.verdict) {
+      playChord(shape.midis).catch(() => undefined);
+      onAnswer(next.verdict.correct, next.verdict.text);
+    } else if (next.mistakes > run.mistakes) {
+      window.clearTimeout(wrongTimer.current);
+      wrongTimer.current = window.setTimeout(() => setRun(clearMistake), 1500);
+    }
   };
 
-  /** One note, tapped or heard: right if it belongs to the shape and hasn't been played yet. */
-  const handleNote = (midi: number, pos: FretPosition | null) => {
-    if (answered) return;
-    if (shape.midis.includes(midi)) {
-      if (found.includes(midi)) return;
-      const next = [...found, midi];
-      setFound(next);
-      setWrong(null);
-      setStatus(null);
-      if (next.length === shape.midis.length) {
-        const n = mistakes.current;
-        finish(n === 0, `Done, with ${n} wrong note${n === 1 ? '' : 's'}.`);
-      }
-      return;
-    }
-    mistakes.current += 1;
-    if (pos) setWrong(pos);
-    else setStatus(`Heard ${noteLabel(spellMidi(midi))}, which isn’t in this shape.`);
-    window.clearTimeout(wrongTimer.current);
-    wrongTimer.current = window.setTimeout(() => {
-      setWrong(null);
-      setStatus(null);
-    }, 1500);
-  };
+  const handleNote = (midi: number, at: FretPosition | null) => apply(playShapeNote(question, run, midi, at));
 
   const handleSelect = (pos: FretPosition) => {
     const midi = midiAt(pos);
@@ -214,27 +178,7 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
     handleNote(midi, pos);
   };
 
-  const handleChord = (check: ChordCheck) => {
-    if (answered) return;
-    if (check.heard) {
-      finish(tries === 0, `Got it on strum ${tries + 1}.`);
-      return;
-    }
-    const used = tries + 1;
-    setTries(used);
-    const missing = check.missing.map((m) => pitchLabel(shape.notes[shape.midis.indexOf(m)]));
-    const extra = check.extra.map((m) => noteLabel(spellMidi(m)));
-    const problem = !check.loud
-      ? 'That was too quiet to hear clearly.'
-      : [
-          missing.length ? `Didn’t hear ${missing.join(', ')}.` : '',
-          extra.length ? `Heard ${extra.join(', ')}, which isn’t in the chord.` : '',
-        ]
-          .filter(Boolean)
-          .join(' ');
-    if (used >= MAX_STRUMS) finish(false, `Not heard cleanly in ${MAX_STRUMS} strums. ${problem}`);
-    else setStatus(`${problem} Strum again and let it ring.`);
-  };
+  const handleChord = (check: ChordCheck) => apply(strumShape(question, run, check));
 
   useMicNotes((midi) => handleNote(midi, null), mic && micMode === 'notes' && !answered);
   useMicChord(mic && micMode === 'chord' && !answered ? shape.midis : null, handleChord);
@@ -242,13 +186,13 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
   const lowest = shape.positions[0];
   // Before answering: the starting note as a hint, plus every note found so far.
   const markers: FretMarker[] = shape.positions.flatMap((p, i): FretMarker[] => {
-    const done = found.includes(shape.midis[i]);
+    const done = run.found.includes(shape.midis[i]);
     if (answered)
       return [{ ...p, tone: shape.degrees[i] === '1' ? 'root' : 'correct', label: shape.degrees[i] }];
     if (done) return [{ ...p, tone: 'correct', label: shape.degrees[i] }];
     return i === 0 ? [{ ...p, tone: 'hint', label: shape.degrees[0] }] : [];
   });
-  if (wrong) markers.push({ ...wrong, tone: 'wrong' });
+  if (run.wrong) markers.push({ ...run.wrong, tone: 'wrong' });
 
   return (
     <div className="drill">
@@ -258,7 +202,7 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
       </p>
       <p className="drill__hint">
         {v.description}. Notes low to high: {shape.degrees.join(' · ')}
-        {!mic && ` · Found ${found.length} of ${shape.midis.length}`}
+        {!mic && ` · Found ${run.found.length} of ${shape.midis.length}`}
       </p>
       {mic && !answered && (
         <>
@@ -289,9 +233,9 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
           <MicPanel />
         </>
       )}
-      {status && (
+      {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">
-          {status}
+          {run.message}
         </p>
       )}
       <Fretboard

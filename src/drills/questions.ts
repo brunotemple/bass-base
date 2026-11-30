@@ -39,18 +39,8 @@ import {
   soundingMidi,
   type FretPosition,
 } from '../music/fretboard';
-import { noteLabel, pitchLabel, spellMidi } from '../music/notes';
 import { pick, pickDifferent, randomInt, shuffle, type Rng } from '../music/random';
-import {
-  beatMs,
-  gradeTiming,
-  onsetsOf,
-  rhythmLevel,
-  rhythmLine,
-  toleranceFor,
-  totalBeats,
-  type RhythmEvent,
-} from '../music/rhythm';
+import { rhythmLevel, rhythmLine, type RhythmEvent } from '../music/rhythm';
 import {
   CHORD_DEGREE_LEVELS,
   CHORD_QUALITY_LEVELS,
@@ -483,111 +473,7 @@ export function soundingOf(note: SpelledNote): number {
   return soundingMidi(midiOf(note));
 }
 
-/** True if tapping `pos` answers a fretboard question. */
-export function isFretAnswerCorrect(
-  question: ReadFretQuestion | EarFretQuestion,
-  pos: FretPosition,
-): boolean {
-  const target = question.kind === 'read-fret' ? soundingOf(question.note) : question.targetMidi;
-  return midiAt(pos) === target;
-}
-
-export function isNameAnswerCorrect(question: ReadNameQuestion, answer: PitchName): boolean {
-  return samePitchName(question.note, answer);
-}
-
 /** Written spelling helper for showing a sounding pitch on the staff. */
 export function writtenSpelling(soundingNote: SpelledNote): SpelledNote {
   return { ...soundingNote, octave: soundingNote.octave + 1 };
-}
-
-/** What the learner did during a rhythm line, on the performance.now() clock. */
-export interface RhythmAttempt {
-  /** Time of the first beat after the count-in. */
-  startMs: number;
-  /** Attack times (taps or played notes), already corrected for latency. */
-  attacks: number[];
-  /** For read-and-play: the SOUNDING note heard at each attack, or null when unclear. */
-  pitches?: (number | null)[];
-}
-
-export interface RhythmGrade {
-  correct: boolean;
-  /** Indexes of events that were missed, off the beat, or played on the wrong note. */
-  marked: number[];
-  text: string;
-}
-
-const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
-
-/** Grade a rhythm or read-and-play attempt: timing first, then pitch for each note on time. */
-export function gradeRhythm(
-  question: RhythmQuestion | ReadPlayQuestion,
-  attempt: RhythmAttempt,
-): RhythmGrade {
-  const beat = beatMs(question.bpm);
-  const tolerance = toleranceFor(question.bpm);
-  const onsets = onsetsOf(question.events);
-  const expected = onsets.map((o) => attempt.startMs + o.beat * beat);
-  const endMs = attempt.startMs + totalBeats(question.events) * beat;
-  // Ignore anything played along with the count-in, or after the line has ended.
-  const inLine = attempt.attacks
-    .map((time, i) => ({ time, pitch: attempt.pitches?.[i] ?? null }))
-    .filter((a) => a.time >= attempt.startMs - tolerance && a.time <= endMs + tolerance);
-  const timing = gradeTiming(
-    expected,
-    inLine.map((a) => a.time),
-    tolerance,
-  );
-
-  const marked: number[] = [];
-  let wrongNotes = 0;
-  let firstWrong = '';
-  timing.matches.forEach((m, k) => {
-    const index = onsets[k].index;
-    if (m === null) {
-      marked.push(index);
-      return;
-    }
-    if (question.kind !== 'read-play') return;
-    const want = soundingMidi(midiOf(question.notes[index]));
-    const heard = inLine[m].pitch;
-    if (heard !== want) {
-      marked.push(index);
-      wrongNotes++;
-      if (!firstWrong) {
-        const name = pitchLabel(question.notes[index]);
-        firstWrong =
-          heard === null
-            ? ` The first one should be ${name}; the mic couldn’t make out the note.`
-            : ` The first was ${noteLabel(spellMidi(heard))} instead of ${name} (${noteLabel(spellMidi(want))}).`;
-      }
-    }
-  });
-
-  const total = onsets.length;
-  const missed = timing.offsets.filter((o) => o === null).length;
-  const onTime = total - missed;
-  const hits = timing.offsets.filter((o): o is number => o !== null);
-  const mean = hits.length ? hits.reduce((a, b) => a + b, 0) / hits.length : 0;
-  const lean =
-    hits.length === 0
-      ? ''
-      : Math.abs(mean) < 20
-        ? ' Nicely centred on the beat.'
-        : ` On average you were ${Math.round(Math.abs(mean))} ms ${mean < 0 ? 'early' : 'late'}.`;
-  const attackWord = question.kind === 'rhythm' && question.input === 'tap' ? 'tap' : 'note';
-
-  const correct = timing.correct && wrongNotes === 0;
-  let text: string;
-  if (correct) {
-    text = `All ${plural(total, 'note')} on time${question.kind === 'read-play' ? ' and on the right pitch' : ''}.${lean}`;
-  } else {
-    text = `${onTime} of ${plural(total, 'note')} on time.`;
-    if (missed) text += ` ${missed} missed or off the beat, marked in red.`;
-    if (timing.extras) text += ` ${plural(timing.extras, `extra ${attackWord}`)} between the notes.`;
-    if (wrongNotes) text += ` ${plural(wrongNotes, 'wrong note')}, also in red.${firstWrong}`;
-    text += lean;
-  }
-  return { correct, marked, text };
 }

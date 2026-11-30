@@ -22,14 +22,9 @@ import {
   MAX_LEAP,
   RHYTHM_BARS,
   createQuestion,
-  gradeRhythm,
-  isFretAnswerCorrect,
-  isNameAnswerCorrect,
   soundingOf,
   type DrillConfig,
   type Question,
-  type ReadPlayQuestion,
-  type RhythmQuestion,
 } from './questions';
 import {
   CHORD_DEGREE_LEVELS,
@@ -42,15 +37,7 @@ import {
   READ_PLAY_LEVELS,
   SCALE_QUALITY_LEVELS,
 } from './levels';
-import {
-  BEATS_PER_BAR,
-  RHYTHM_LEVELS,
-  beatMs,
-  onsetsOf,
-  parseRhythm,
-  toleranceFor,
-  totalBeats,
-} from '../music/rhythm';
+import { BEATS_PER_BAR, RHYTHM_LEVELS, onsetsOf, totalBeats } from '../music/rhythm';
 import { drillKey } from './drillKey';
 
 function sample(config: DrillConfig, count = 200): Question[] {
@@ -92,24 +79,6 @@ describe('reading questions', () => {
     expect([...labels].some((l) => l.includes('♯'))).toBe(true);
     expect([...labels].some((l) => l.includes('♭'))).toBe(true);
     for (const bad of ['E♯', 'B♯', 'F♭', 'C♭']) expect(labels.has(bad)).toBe(false);
-  });
-
-  it('checks name and fret answers', () => {
-    const q = createQuestion({ kind: 'read-name', level: 1 }, seededRng(1));
-    if (q.kind !== 'read-name') throw new Error('wrong kind');
-    expect(isNameAnswerCorrect(q, q.note)).toBe(true);
-    expect(isNameAnswerCorrect(q, { letter: q.note.letter === 'C' ? 'D' : 'C', accidental: 0 })).toBe(false);
-
-    // Written E2 is the open E string.
-    const fret = {
-      kind: 'read-fret' as const,
-      input: 'tap' as const,
-      note: { letter: 'E' as const, accidental: 0 as const, octave: 2 },
-    };
-    expect(isFretAnswerCorrect(fret, { open: 28, fret: 0 })).toBe(true);
-    expect(isFretAnswerCorrect(fret, { open: 28, fret: 12 })).toBe(false);
-    // On a 5-string, the B string at fret 5 is the same note.
-    expect(isFretAnswerCorrect(fret, { open: 23, fret: 5 })).toBe(true);
   });
 });
 
@@ -206,66 +175,6 @@ describe('rhythm questions', () => {
       }
     },
   );
-});
-
-describe('gradeRhythm', () => {
-  const rhythm: RhythmQuestion = {
-    kind: 'rhythm',
-    input: 'tap',
-    events: parseRhythm('q q h | 8 8 qr h'),
-    bpm: 60,
-    note: { letter: 'D', accidental: 0, octave: 3 },
-  };
-  const start = 10_000;
-  const beat = beatMs(60);
-  const exact = [0, 1, 2, 4, 4.5, 6].map((b) => start + b * beat);
-
-  it('passes a line played on time, ignoring taps along with the count-in', () => {
-    const taps = [start - 4 * beat, start - 3 * beat, ...exact.map((t, i) => t + (i % 2 ? 15 : -10))];
-    const grade = gradeRhythm(rhythm, { startMs: start, attacks: taps });
-    expect(grade.correct).toBe(true);
-    expect(grade.marked).toEqual([]);
-    expect(grade.text).toContain('All 6 notes on time');
-  });
-
-  it('marks missed notes and counts extra taps', () => {
-    const taps = [
-      exact[0],
-      exact[1] + toleranceFor(60) + 50,
-      exact[2],
-      exact[3],
-      exact[4],
-      exact[5],
-      start + 3 * beat,
-    ];
-    const grade = gradeRhythm(rhythm, { startMs: start, attacks: taps });
-    expect(grade.correct).toBe(false);
-    expect(grade.marked).toEqual([1]);
-    expect(grade.text).toContain('5 of 6 notes on time');
-    expect(grade.text).toContain('2 extra taps');
-  });
-
-  it('says when the learner leans early or late', () => {
-    const grade = gradeRhythm(rhythm, { startMs: start, attacks: exact.map((t) => t + 60) });
-    expect(grade.correct).toBe(true);
-    expect(grade.text).toContain('60 ms late');
-  });
-
-  it('checks pitches for read-and-play', () => {
-    const q: ReadPlayQuestion = {
-      kind: 'read-play',
-      events: parseRhythm('h h | w'),
-      bpm: 60,
-      notes: ['D3', 'E3', 'F3'].map((n) => ({ letter: n[0] as 'D', accidental: 0 as const, octave: 3 })),
-    };
-    const times = [0, 2, 4].map((b) => start + b * beat);
-    const right = q.notes.map(soundingOf);
-    expect(gradeRhythm(q, { startMs: start, attacks: times, pitches: right }).correct).toBe(true);
-    const wrong = gradeRhythm(q, { startMs: start, attacks: times, pitches: [right[0], right[1] + 2, null] });
-    expect(wrong.correct).toBe(false);
-    expect(wrong.marked).toEqual([1, 2]);
-    expect(wrong.text).toContain('2 wrong notes');
-  });
 });
 
 describe('drillKey', () => {

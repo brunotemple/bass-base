@@ -8,7 +8,8 @@ import { RhythmStaff } from '../components/RhythmStaff';
 import { BEATS_PER_BAR, beatMs, onsetsOf, timedNotes, totalBeats } from '../music/rhythm';
 import { useProgress } from '../progress/useProgress';
 import { useMicStatus } from '../audio/useMicrophone';
-import { gradeRhythm, soundingOf, type ReadPlayQuestion, type RhythmQuestion } from './questions';
+import { soundingOf, type ReadPlayQuestion, type RhythmQuestion } from './questions';
+import { gradeRhythm } from './judge';
 import type { DrillViewProps } from './types';
 
 type Phase = 'ready' | 'listening' | 'count-in' | 'playing';

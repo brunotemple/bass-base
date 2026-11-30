@@ -2,13 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { Staff } from '../components/Staff';
 import { playNote } from '../audio/bass';
-import { pitchLabel, pitchSpokenLabel, samePitchName, spellMidi, type PitchName } from '../music/notes';
+import { pitchLabel, pitchSpokenLabel, samePitchName, type PitchName } from '../music/notes';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
 import { STANDARD_STRINGS, fingeringFor, midiAt, positionsOf, type FretPosition } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
 import { scaleType } from '../music/scales';
 import { writtenSpelling, type ScaleBuildQuestion, type ScaleDegreeQuestion } from './questions';
+import { clearMistake, judge, playScaleNote, scaleRunHint, startScaleRun } from './judge';
 import type { DrillViewProps } from './types';
 
 export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps<ScaleDegreeQuestion>) {
@@ -18,14 +19,8 @@ export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps
 
   const handlePick = (name: PitchName) => {
     if (answered) return;
-    if (samePitchName(name, question.answer)) {
-      onAnswer(true, `Yes, the ${degree} of ${scaleName} is ${pitchLabel(question.answer)}.`);
-    } else {
-      onAnswer(
-        false,
-        `The ${degree} of ${scaleName} is ${pitchLabel(question.answer)}, not ${pitchLabel(name)}.`,
-      );
-    }
+    const verdict = judge(question, name);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -65,54 +60,25 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
     () => fingeringFor(question.midis, bass, { lowestOpen: STANDARD_STRINGS[0].openMidi }),
     [question.midis, bass],
   );
-  // Tapping starts after the given root; playing starts on the root itself.
-  const [step, setStep] = useState(mic ? 0 : 1);
-  const [played, setPlayed] = useState<FretPosition[]>(mic ? [] : [question.rootPosition]);
-  const [wrong, setWrong] = useState<FretPosition | null>(null);
-  const [heardWrong, setHeardWrong] = useState<string | null>(null);
-  const [stepMistakes, setStepMistakes] = useState(0);
-  const mistakes = useRef(0);
+  const [run, setRun] = useState(() => startScaleRun(question));
   const wrongTimer = useRef<number | undefined>(undefined);
 
   useEffect(() => () => window.clearTimeout(wrongTimer.current), []);
 
   const degreeLabel = (i: number) => (i === question.midis.length - 1 ? '8' : type.degrees[i]);
 
-  const handleNote = (midi: number, pos: FretPosition | null) => {
-    if (answered || step >= question.midis.length) return;
-    if (midi === question.midis[step]) {
-      const next = step + 1;
-      setPlayed((p) => [...p, pos ?? fingering[step]]);
-      setStep(next);
-      setWrong(null);
-      setHeardWrong(null);
-      setStepMistakes(0);
-      if (next === question.midis.length) {
-        const clean = mistakes.current === 0;
-        const notes = question.notes.map(pitchLabel).join(' ');
-        onAnswer(
-          clean,
-          clean
-            ? `Clean run! ${scaleName}: ${notes}.`
-            : `Done, with ${mistakes.current} wrong note${mistakes.current === 1 ? '' : 's'}. ${scaleName}: ${notes}.`,
-        );
-      }
-      return;
+  const handleNote = (midi: number, at: FretPosition | null) => {
+    if (answered) return;
+    const next = playScaleNote(question, run, midi, at);
+    if (next === run) return;
+    setRun(next);
+    if (next.verdict) {
+      onAnswer(next.verdict.correct, next.verdict.text);
+    } else if (next.mistakes > run.mistakes) {
+      // Show the mistake for a moment; a heard note gets longer to read.
+      window.clearTimeout(wrongTimer.current);
+      wrongTimer.current = window.setTimeout(() => setRun(clearMistake), mic ? 1500 : 700);
     }
-    // A ringing note picked up again by the mic isn't a mistake.
-    if (mic && step > 0 && midi === question.midis[step - 1]) return;
-    mistakes.current += 1;
-    setStepMistakes((m) => m + 1);
-    if (pos) setWrong(pos);
-    else setHeardWrong(pitchLabel(spellMidi(midi)));
-    window.clearTimeout(wrongTimer.current);
-    wrongTimer.current = window.setTimeout(
-      () => {
-        setWrong(null);
-        setHeardWrong(null);
-      },
-      mic ? 1500 : 700,
-    );
   };
 
   const handleSelect = (pos: FretPosition) => {
@@ -123,18 +89,18 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
 
   useMicNotes((midi) => handleNote(midi, null), mic && !answered);
 
-  const markers: FretMarker[] = played.map((p, i) => ({
-    ...p,
+  const markers: FretMarker[] = run.played.map((p, i) => ({
+    ...(p ?? fingering[i]),
     tone: i === 0 ? 'root' : 'correct',
     label: degreeLabel(i),
   }));
-  if (wrong) markers.push({ ...wrong, tone: 'wrong' });
+  if (run.wrong) markers.push({ ...run.wrong, tone: 'wrong' });
   // When playing, show where the root is until it has been played.
-  if (mic && step === 0 && !answered) markers.push({ ...question.rootPosition, tone: 'hint', label: '1' });
-  // After two mistakes on the same step, show where the next note can be played.
-  if (!answered && stepMistakes >= 2 && step < question.midis.length) {
-    positionsOf(question.midis[step], bass).forEach((p) => markers.push({ ...p, tone: 'hint' }));
-  }
+  if (mic && run.step === 0 && !answered)
+    markers.push({ ...question.rootPosition, tone: 'hint', label: '1' });
+  // After repeated mistakes on one note, show where it can be played.
+  const hint = answered ? null : scaleRunHint(question, run);
+  if (hint !== null) positionsOf(hint, bass).forEach((p) => markers.push({ ...p, tone: 'hint' }));
 
   return (
     <div className="drill">
@@ -143,13 +109,13 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
         {mic ? 'on your bass, starting on the root.' : 'from the root. Tap each note in order.'}
       </p>
       <p className="drill__hint">
-        Next: degree <strong>{step < question.midis.length ? degreeLabel(step) : '✓'}</strong> · Formula{' '}
-        {type.degrees.join(' ')} 8
+        Next: degree <strong>{run.step < question.midis.length ? degreeLabel(run.step) : '✓'}</strong> ·
+        Formula {type.degrees.join(' ')} 8
       </p>
       {mic && !answered && <MicPanel />}
-      {heardWrong && (
+      {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">
-          Heard {heardWrong}. Try again.
+          {run.message}
         </p>
       )}
       <Fretboard

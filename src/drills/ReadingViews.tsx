@@ -3,20 +3,13 @@ import { Staff } from '../components/Staff';
 import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { NamePad } from '../components/NamePad';
 import { playNote } from '../audio/bass';
-import { noteLabel, pitchLabel, spellMidi, type PitchName } from '../music/notes';
-import { judgePlayed } from '../audio/pitch';
+import { noteLabel, pitchLabel, type PitchName } from '../music/notes';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
-import { positionsOf, stringName, type FretPosition } from '../music/fretboard';
+import { positionsOf, type FretPosition } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
-import { describeStaffPosition } from '../music/staffPosition';
-import {
-  isFretAnswerCorrect,
-  isNameAnswerCorrect,
-  soundingOf,
-  type ReadFretQuestion,
-  type ReadNameQuestion,
-} from './questions';
+import { soundingOf, type ReadFretQuestion, type ReadNameQuestion } from './questions';
+import { judge, type NeckAnswer } from './judge';
 import type { DrillViewProps } from './types';
 
 function quietly(promise: Promise<unknown>): void {
@@ -28,13 +21,9 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
 
   const handlePick = (name: PitchName) => {
     if (answered) return;
-    const where = describeStaffPosition(note);
     quietly(playNote(soundingOf(note)));
-    if (isNameAnswerCorrect(question, name)) {
-      onAnswer(true, `Yes, ${pitchLabel(note)}. It sits on ${where}.`);
-    } else {
-      onAnswer(false, `You picked ${pitchLabel(name)}. This is ${pitchLabel(note)}, on ${where}.`);
-    }
+    const verdict = judge(question, name);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -48,44 +37,32 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
 }
 
 export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<ReadFretQuestion>) {
-  const [picked, setPicked] = useState<FretPosition | null>(null);
+  /** A tapped position that was wrong, to mark once answered. */
+  const [wrongTap, setWrongTap] = useState<FretPosition | null>(null);
   const sounding = soundingOf(question.note);
   const bass = useBass();
-  const correctPositions = positionsOf(sounding, bass);
   const mic = question.input === 'mic';
   const name = pitchLabel(question.note);
-  const where = correctPositions
-    .map((p) => (p.fret === 0 ? `open ${stringName(p.open)}` : `${stringName(p.open)} string fret ${p.fret}`))
-    .join(', ');
 
-  const handleSelect = (pos: FretPosition) => {
+  const answer = (given: NeckAnswer) => {
     if (answered) return;
-    setPicked(pos);
-    quietly(playNote(sounding));
-    if (isFretAnswerCorrect(question, pos)) {
-      const others = correctPositions.length > 1 ? ` Every place to play it: ${where}.` : '';
-      onAnswer(true, `Right, that's ${name}.${others}`);
-    } else {
-      onAnswer(false, `That's not ${name}. Look for it at: ${where}.`);
-    }
+    const verdict = judge(question, given, bass);
+    if (!verdict) return;
+    if ('tapped' in given && !verdict.correct) setWrongTap(given.tapped);
+    onAnswer(verdict.correct, verdict.text);
   };
 
-  useMicNotes((played) => {
-    if (answered) return;
-    const verdict = judgePlayed(sounding, played);
-    if (verdict === 'correct') onAnswer(true, `Right, you played ${name}. Every place to play it: ${where}.`);
-    else if (verdict === 'octave')
-      onAnswer(
-        false,
-        `Right letter, but an octave ${played > sounding ? 'too high' : 'too low'}. Play ${name} at: ${where}.`,
-      );
-    else onAnswer(false, `You played ${pitchLabel(spellMidi(played))}. ${name} is at: ${where}.`);
-  }, mic && !answered);
+  const handleSelect = (pos: FretPosition) => {
+    quietly(playNote(sounding));
+    answer({ tapped: pos });
+  };
+
+  useMicNotes((played) => answer({ played }), mic && !answered);
 
   const markers: FretMarker[] = [];
   if (answered) {
-    correctPositions.forEach((p) => markers.push({ ...p, tone: 'correct', label: name }));
-    if (picked && !isFretAnswerCorrect(question, picked)) markers.push({ ...picked, tone: 'wrong' });
+    positionsOf(sounding, bass).forEach((p) => markers.push({ ...p, tone: 'correct', label: name }));
+    if (wrongTap) markers.push({ ...wrongTap, tone: 'wrong' });
   }
 
   return (
