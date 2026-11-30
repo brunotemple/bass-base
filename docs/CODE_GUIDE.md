@@ -27,6 +27,8 @@ src/
   pages/      One component per route.
 e2e/          Playwright tests.
 rules/        Firestore security rules tests (`pnpm test:rules`, runs in the emulator).
+.agents/, .claude/, .github/skills/, .codex/  Agent skills installed with their own tools (impeccable, find-skills,
+              improve-codebase-architecture; see skills-lock.json). Kept as installed: Prettier and oxlint skip them.
 public/samples/  Bass samples (CC BY 3.0, see README credits).
 src/test/   Test setup and synthetic signals (signals.ts) shared by detection tests.
 ```

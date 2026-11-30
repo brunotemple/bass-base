@@ -6,3 +6,13 @@ playwright-report
 test-results
 public/samples
 pnpm-lock.yaml
+
+# Third-party agent skills, kept exactly as their installers wrote them
+.agents
+.claude/agents
+.claude/skills
+.codex
+.github/agents
+.github/hooks
+.github/skills
+skills-lock.json
