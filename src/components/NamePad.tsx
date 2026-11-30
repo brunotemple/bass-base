@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import {
   LETTERS,
   pitchLabel,
@@ -13,6 +14,8 @@ interface NamePadProps {
   disabled?: boolean;
   /** Show the ♭ / ♮ / ♯ selector. */
   withAccidentals?: boolean;
+  /** Once answered: the right name, and the one picked if it was wrong, marked on their keys. */
+  reveal?: { correct: PitchName; picked?: PitchName | null };
 }
 
 const ACCIDENTALS: { value: Accidental; symbol: string; label: string }[] = [
@@ -22,7 +25,7 @@ const ACCIDENTALS: { value: Accidental; symbol: string; label: string }[] = [
 ];
 
 /** Note-name answer buttons. Keys A–G answer too; with accidentals, - / = / + pick ♭ ♮ ♯. */
-export function NamePad({ onPick, disabled = false, withAccidentals = false }: NamePadProps) {
+export function NamePad({ onPick, disabled = false, withAccidentals = false, reveal }: NamePadProps) {
   const [accidental, setAccidental] = useState<Accidental>(0);
 
   useEffect(() => {
@@ -65,16 +68,32 @@ export function NamePad({ onPick, disabled = false, withAccidentals = false }: N
       <div className="name-pad__letters">
         {LETTERS.map((letter) => {
           const name = { letter, accidental: withAccidentals ? accidental : 0 } as PitchName;
+          const picked = reveal?.picked;
+          const isCorrect = reveal?.correct.letter === letter;
+          const isWrongPick =
+            !!picked &&
+            picked.letter === letter &&
+            !(picked.letter === reveal?.correct.letter && picked.accidental === reveal?.correct.accidental);
+          const shown = isCorrect && reveal ? reveal.correct : isWrongPick && picked ? picked : name;
+          const mark = isCorrect ? 'correct answer' : isWrongPick ? 'your answer' : null;
           return (
             <button
               key={letter}
               type="button"
-              className="answer-button answer-button--note"
+              className={`answer-button answer-button--note${isCorrect ? ' answer-button--reveal' : ''}${
+                isWrongPick ? ' answer-button--picked' : ''
+              }`}
               onClick={() => onPick(name)}
               disabled={disabled}
-              aria-label={pitchSpokenLabel(name)}
+              aria-label={mark ? `${pitchSpokenLabel(shown)}, ${mark}` : pitchSpokenLabel(name)}
             >
-              {pitchLabel(name)}
+              {isCorrect && (
+                <Check className="answer-button__mark" aria-hidden="true" size={18} strokeWidth={3} />
+              )}
+              {isWrongPick && (
+                <X className="answer-button__mark" aria-hidden="true" size={18} strokeWidth={3} />
+              )}
+              {pitchLabel(shown)}
             </button>
           );
         })}

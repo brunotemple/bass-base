@@ -25,9 +25,9 @@ interface RhythmStaffProps {
 }
 
 const HEIGHT = 120;
-const INK = '#1d1a16';
-const ACCENT = '#c2410c';
-const MISS = '#b91c1c';
+const INK = '#141311';
+const ACCENT = '#1f5fd6';
+const MISS = '#c2410c';
 
 /** Split a line into 4/4 bars, keeping each event's index. */
 function splitBars(events: readonly RhythmEvent[]): { event: RhythmEvent; index: number }[][] {

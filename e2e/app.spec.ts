@@ -1,10 +1,11 @@
 import { expect, test } from '@playwright/test';
 
-test('home shows the four skills', async ({ page }) => {
+test('home shows today’s setlist and the four skills', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Learn bass');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Today');
+  const skills = page.getByRole('region', { name: 'Skills' });
   for (const name of ['Reading', 'Scales', 'Ear training', 'Chords']) {
-    await expect(page.getByRole('heading', { name, level: 2 })).toBeVisible();
+    await expect(skills.getByRole('link', { name: new RegExp(`^${name} \\d+ of \\d+$`) })).toBeVisible();
   }
 });
 

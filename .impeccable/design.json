@@ -1,0 +1,579 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-30T22:47:17+00:00",
+  "title": "Design System: Bass Base",
+  "extensions": {
+    "colorMeta": {
+      "stage-floor": {
+        "role": "neutral",
+        "displayName": "Stage Floor",
+        "canonical": "#151412",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 84.6)",
+          "oklch(26.4% 0.002 84.6)",
+          "oklch(37.9% 0.003 84.6)",
+          "oklch(49.3% 0.004 84.6)",
+          "oklch(60.7% 0.004 84.6)",
+          "oklch(72.1% 0.003 84.6)",
+          "oklch(83.6% 0.002 84.6)",
+          "oklch(95.0% 0.001 84.6)"
+        ],
+        "cssVar": "--floor"
+      },
+      "setlist-paper": {
+        "role": "neutral",
+        "displayName": "Setlist Paper",
+        "canonical": "#f3f1ea",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 93.6)",
+          "oklch(26.4% 0.004 93.6)",
+          "oklch(37.9% 0.006 93.6)",
+          "oklch(49.3% 0.008 93.6)",
+          "oklch(60.7% 0.008 93.6)",
+          "oklch(72.1% 0.006 93.6)",
+          "oklch(83.6% 0.004 93.6)",
+          "oklch(95.0% 0.002 93.6)"
+        ],
+        "cssVar": "--paper"
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Ink",
+        "canonical": "#141311",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 84.6)",
+          "oklch(26.4% 0.002 84.6)",
+          "oklch(37.9% 0.003 84.6)",
+          "oklch(49.3% 0.004 84.6)",
+          "oklch(60.7% 0.004 84.6)",
+          "oklch(72.1% 0.003 84.6)",
+          "oklch(83.6% 0.002 84.6)",
+          "oklch(95.0% 0.001 84.6)"
+        ],
+        "cssVar": "--ink"
+      },
+      "ink-faded": {
+        "role": "neutral",
+        "displayName": "Ink Faded",
+        "canonical": "#4f4a42",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 79.7)",
+          "oklch(26.4% 0.006 79.7)",
+          "oklch(37.9% 0.010 79.7)",
+          "oklch(49.3% 0.013 79.7)",
+          "oklch(60.7% 0.013 79.7)",
+          "oklch(72.1% 0.010 79.7)",
+          "oklch(83.6% 0.006 79.7)",
+          "oklch(95.0% 0.003 79.7)"
+        ],
+        "cssVar": "--ink-2"
+      },
+      "chalk": {
+        "role": "primary",
+        "displayName": "Chalk",
+        "canonical": "#ece8de",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 88.7)",
+          "oklch(26.4% 0.006 88.7)",
+          "oklch(37.9% 0.009 88.7)",
+          "oklch(49.3% 0.012 88.7)",
+          "oklch(60.7% 0.012 88.7)",
+          "oklch(72.1% 0.009 88.7)",
+          "oklch(83.6% 0.006 88.7)",
+          "oklch(95.0% 0.003 88.7)"
+        ],
+        "cssVar": "--text"
+      },
+      "chalk-muted": {
+        "role": "neutral",
+        "displayName": "Chalk Muted",
+        "canonical": "#aaa498",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 84.6)",
+          "oklch(26.4% 0.008 84.6)",
+          "oklch(37.9% 0.012 84.6)",
+          "oklch(49.3% 0.016 84.6)",
+          "oklch(60.7% 0.016 84.6)",
+          "oklch(72.1% 0.012 84.6)",
+          "oklch(83.6% 0.008 84.6)",
+          "oklch(95.0% 0.004 84.6)"
+        ],
+        "cssVar": "--app-muted"
+      },
+      "floor-raised": {
+        "role": "neutral",
+        "displayName": "Floor Raised",
+        "canonical": "#1e1c19",
+        "tonalRamp": [
+          "oklch(15.0% 0.001 78.2)",
+          "oklch(26.4% 0.003 78.2)",
+          "oklch(37.9% 0.004 78.2)",
+          "oklch(49.3% 0.006 78.2)",
+          "oklch(60.7% 0.006 78.2)",
+          "oklch(72.1% 0.004 78.2)",
+          "oklch(83.6% 0.003 78.2)",
+          "oklch(95.0% 0.001 78.2)"
+        ],
+        "cssVar": "--surface"
+      },
+      "floor-raised-2": {
+        "role": "neutral",
+        "displayName": "Floor Raised 2",
+        "canonical": "#2a2723",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 75.2)",
+          "oklch(26.4% 0.004 75.2)",
+          "oklch(37.9% 0.006 75.2)",
+          "oklch(49.3% 0.008 75.2)",
+          "oklch(60.7% 0.008 75.2)",
+          "oklch(72.1% 0.006 75.2)",
+          "oklch(83.6% 0.004 75.2)",
+          "oklch(95.0% 0.002 75.2)"
+        ],
+        "cssVar": "--surface-2"
+      },
+      "floor-seam": {
+        "role": "neutral",
+        "displayName": "Floor Seam",
+        "canonical": "#37332e",
+        "tonalRamp": [
+          "oklch(15.0% 0.002 73.5)",
+          "oklch(26.4% 0.004 73.5)",
+          "oklch(37.9% 0.007 73.5)",
+          "oklch(49.3% 0.009 73.5)",
+          "oklch(60.7% 0.009 73.5)",
+          "oklch(72.1% 0.007 73.5)",
+          "oklch(83.6% 0.004 73.5)",
+          "oklch(95.0% 0.002 73.5)"
+        ],
+        "cssVar": "--app-border"
+      },
+      "floor-seam-strong": {
+        "role": "neutral",
+        "displayName": "Floor Seam Strong",
+        "canonical": "#57524a",
+        "tonalRamp": [
+          "oklch(15.0% 0.003 79.7)",
+          "oklch(26.4% 0.006 79.7)",
+          "oklch(37.9% 0.009 79.7)",
+          "oklch(49.3% 0.013 79.7)",
+          "oklch(60.7% 0.013 79.7)",
+          "oklch(72.1% 0.009 79.7)",
+          "oklch(83.6% 0.006 79.7)",
+          "oklch(95.0% 0.003 79.7)"
+        ],
+        "cssVar": "--app-border-strong"
+      },
+      "tape-reading": {
+        "role": "secondary",
+        "displayName": "Reading Pink",
+        "canonical": "#ff5c8a",
+        "tonalRamp": [
+          "oklch(15.0% 0.040 6.6)",
+          "oklch(26.4% 0.086 6.6)",
+          "oklch(37.9% 0.131 6.6)",
+          "oklch(49.3% 0.177 6.6)",
+          "oklch(60.7% 0.177 6.6)",
+          "oklch(72.1% 0.131 6.6)",
+          "oklch(83.6% 0.086 6.6)",
+          "oklch(95.0% 0.040 6.6)"
+        ],
+        "cssVar": "--tape-reading"
+      },
+      "tape-scales": {
+        "role": "secondary",
+        "displayName": "Scales Green",
+        "canonical": "#33d17a",
+        "tonalRamp": [
+          "oklch(15.0% 0.036 153.6)",
+          "oklch(26.4% 0.076 153.6)",
+          "oklch(37.9% 0.117 153.6)",
+          "oklch(49.3% 0.158 153.6)",
+          "oklch(60.7% 0.158 153.6)",
+          "oklch(72.1% 0.117 153.6)",
+          "oklch(83.6% 0.076 153.6)",
+          "oklch(95.0% 0.036 153.6)"
+        ],
+        "cssVar": "--tape-scales"
+      },
+      "tape-ear": {
+        "role": "secondary",
+        "displayName": "Ear Blue",
+        "canonical": "#4d8dff",
+        "tonalRamp": [
+          "oklch(15.0% 0.036 261.0)",
+          "oklch(26.4% 0.078 261.0)",
+          "oklch(37.9% 0.120 261.0)",
+          "oklch(49.3% 0.161 261.0)",
+          "oklch(60.7% 0.161 261.0)",
+          "oklch(72.1% 0.120 261.0)",
+          "oklch(83.6% 0.078 261.0)",
+          "oklch(95.0% 0.036 261.0)"
+        ],
+        "cssVar": "--tape-ear"
+      },
+      "tape-chords": {
+        "role": "secondary",
+        "displayName": "Chords Yellow",
+        "canonical": "#ffd23f",
+        "tonalRamp": [
+          "oklch(15.0% 0.032 90.9)",
+          "oklch(26.4% 0.069 90.9)",
+          "oklch(37.9% 0.106 90.9)",
+          "oklch(49.3% 0.143 90.9)",
+          "oklch(60.7% 0.143 90.9)",
+          "oklch(72.1% 0.106 90.9)",
+          "oklch(83.6% 0.069 90.9)",
+          "oklch(95.0% 0.032 90.9)"
+        ],
+        "cssVar": "--tape-chords"
+      },
+      "tape-plain": {
+        "role": "secondary",
+        "displayName": "Plain Tape",
+        "canonical": "#8a8478",
+        "tonalRamp": [
+          "oklch(15.0% 0.004 84.6)",
+          "oklch(26.4% 0.008 84.6)",
+          "oklch(37.9% 0.013 84.6)",
+          "oklch(49.3% 0.017 84.6)",
+          "oklch(60.7% 0.017 84.6)",
+          "oklch(72.1% 0.013 84.6)",
+          "oklch(83.6% 0.008 84.6)",
+          "oklch(95.0% 0.004 84.6)"
+        ],
+        "cssVar": "--tape"
+      },
+      "stage-light-orange": {
+        "role": "tertiary",
+        "displayName": "Stage-Light Orange",
+        "canonical": "#ff7a3d",
+        "tonalRamp": [
+          "oklch(15.0% 0.036 43.2)",
+          "oklch(26.4% 0.076 43.2)",
+          "oklch(37.9% 0.117 43.2)",
+          "oklch(49.3% 0.158 43.2)",
+          "oklch(60.7% 0.158 43.2)",
+          "oklch(72.1% 0.117 43.2)",
+          "oklch(83.6% 0.076 43.2)",
+          "oklch(95.0% 0.036 43.2)"
+        ],
+        "cssVar": "--bad"
+      },
+      "stage-light-orange-soft": {
+        "role": "tertiary",
+        "displayName": "Stage-Light Orange Soft",
+        "canonical": "#3a2218",
+        "tonalRamp": [
+          "oklch(15.0% 0.008 43.3)",
+          "oklch(26.4% 0.018 43.3)",
+          "oklch(37.9% 0.027 43.3)",
+          "oklch(49.3% 0.036 43.3)",
+          "oklch(60.7% 0.036 43.3)",
+          "oklch(72.1% 0.027 43.3)",
+          "oklch(83.6% 0.018 43.3)",
+          "oklch(95.0% 0.008 43.3)"
+        ],
+        "cssVar": "--bad-soft"
+      },
+      "hint-amber": {
+        "role": "tertiary",
+        "displayName": "Hint Amber",
+        "canonical": "#ffc46b",
+        "tonalRamp": [
+          "oklch(15.0% 0.025 76.0)",
+          "oklch(26.4% 0.054 76.0)",
+          "oklch(37.9% 0.083 76.0)",
+          "oklch(49.3% 0.112 76.0)",
+          "oklch(60.7% 0.112 76.0)",
+          "oklch(72.1% 0.083 76.0)",
+          "oklch(83.6% 0.054 76.0)",
+          "oklch(95.0% 0.025 76.0)"
+        ],
+        "cssVar": "--hint"
+      },
+      "playhead-blue": {
+        "role": "tertiary",
+        "displayName": "Playhead Blue",
+        "canonical": "#1f5fd6",
+        "tonalRamp": [
+          "oklch(15.0% 0.039 261.5)",
+          "oklch(26.4% 0.083 261.5)",
+          "oklch(37.9% 0.128 261.5)",
+          "oklch(49.3% 0.172 261.5)",
+          "oklch(60.7% 0.172 261.5)",
+          "oklch(72.1% 0.128 261.5)",
+          "oklch(83.6% 0.083 261.5)",
+          "oklch(95.0% 0.039 261.5)"
+        ],
+        "note": "Hard-coded in Staff.tsx (ACCENT) and .fb-marker--active; no custom property."
+      },
+      "neck-wood": {
+        "role": "neutral",
+        "displayName": "Neck Wood",
+        "canonical": "#5a3a22",
+        "tonalRamp": [
+          "oklch(15.0% 0.012 56.8)",
+          "oklch(26.4% 0.025 56.8)",
+          "oklch(37.9% 0.038 56.8)",
+          "oklch(49.3% 0.052 56.8)",
+          "oklch(60.7% 0.052 56.8)",
+          "oklch(72.1% 0.038 56.8)",
+          "oklch(83.6% 0.025 56.8)",
+          "oklch(95.0% 0.012 56.8)"
+        ],
+        "cssVar": "--wood"
+      }
+    },
+    "themes": {
+      "light": {
+        "trigger": "@media (prefers-color-scheme: light)",
+        "overrides": {
+          "--bg": "#dcd8cd",
+          "--surface": "#f3f0e9",
+          "--surface-2": "#d0cbbf",
+          "--text": "#141311",
+          "--app-muted": "#57524a",
+          "--app-border": "#bfb9ac",
+          "--app-border-strong": "#8d877b",
+          "--app-accent": "#141311",
+          "--accent-hover": "#000000",
+          "--accent-text": "#f3f1ea",
+          "--accent-soft": "#e0dccf",
+          "--focus": "#141311",
+          "--good": "#141311",
+          "--good-text": "#f3f1ea",
+          "--good-soft": "#dcd8cc",
+          "--bad": "#b8400e",
+          "--bad-text": "#ffffff",
+          "--bad-soft": "#f4dccd",
+          "--hint": "#8a5a00",
+          "--wood": "#6b4226"
+        },
+        "note": "Tape hues and paper are unchanged; the setlist sheet and staff card gain a 1px border."
+      },
+      "session": {
+        "trigger": ".session",
+        "overrides": {
+          "--text": "var(--ink)",
+          "--app-muted": "var(--ink-2)",
+          "--app-border": "#d2cdc1",
+          "--app-border-strong": "#8a8478",
+          "--app-accent": "var(--ink)",
+          "--accent-hover": "#000000",
+          "--accent-text": "var(--paper)",
+          "--surface": "#fbfaf6",
+          "--surface-2": "#e4e0d5",
+          "--focus": "var(--ink)"
+        },
+        "note": "Ink-on-paper token flip for the setlist sheet."
+      },
+      "skill": {
+        "trigger": "[data-skill='reading|scales|ear|chords']",
+        "overrides": {
+          "--tape": "var(--tape-<skill>)"
+        },
+        "note": "Default --tape is #8a8478 (plain tape)."
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Page titles only (\"Today\"); condensed, uppercase."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "The next setlist block and the lesson header title."
+      },
+      "numeral": {
+        "displayName": "Numeral",
+        "purpose": "Block numbers, streak, lesson facts, note-name keys, tuner note, result score."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Section titles and drill prompts."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "All reading text, sentence case."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Nav, meta, field labels, minutes and counts (tabular)."
+      }
+    },
+    "shadows": [
+      {
+        "name": "overlay-lift",
+        "value": "0 12px 32px rgb(0 0 0 / 35%)",
+        "purpose": "Account popover only; the phone Learn/Tools sheet uses 0 -10px 28px rgb(0 0 0 / 35%). Nothing at rest casts a shadow."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "The house easing (--ease-out)."
+      },
+      {
+        "name": "marker-strike",
+        "value": "transform 0.32s cubic-bezier(0.16, 1, 0.3, 1); rotate(-1.5deg) scaleX(0 -> 1), origin left",
+        "purpose": "The signature motion: striking a done setlist block."
+      },
+      {
+        "name": "state-colour",
+        "value": "background-color, border-color, color 0.15s ease",
+        "purpose": "Button and key hover/press feedback (0.12s on answer keys)."
+      },
+      {
+        "name": "meter-fill",
+        "value": "width 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Progress bars filling."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "@media (prefers-reduced-motion: reduce) { transition: none; animation: none }",
+        "purpose": "Removes every transition and animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone-narrow",
+        "value": "599px",
+        "purpose": "Setlist side column moves under the block; feedback Next wraps."
+      },
+      {
+        "name": "tabbar",
+        "value": "899px",
+        "purpose": "Rail becomes a top bar; fixed bottom tab bar with Learn/Tools sheets."
+      },
+      {
+        "name": "home-single-column",
+        "value": "1139px",
+        "purpose": "Today's side column drops under the setlist."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "The one main action in a region: a chalk slab on the floor, an ink slab on paper.",
+      "html": "<button class=\"ds-btn ds-btn-primary\">Start: Open strings</button>",
+      "css": ".ds-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0.55rem 1.15rem;border-radius:2px;border:2px solid transparent;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;font-weight:700;font-size:1.0625rem;line-height:1.2;cursor:pointer;transition:background-color .15s ease,border-color .15s ease,color .15s ease}.ds-btn:active{transform:translateY(1px)}.ds-btn:focus-visible{outline:3px solid var(--focus,#ece8de);outline-offset:2px}.ds-btn-primary{background:var(--app-accent,#ece8de);border-color:var(--app-accent,#ece8de);color:var(--accent-text,#151412)}.ds-btn-primary:hover{background:var(--accent-hover,#fff);border-color:var(--accent-hover,#fff)}"
+    },
+    {
+      "name": "Ghost Button",
+      "kind": "button",
+      "refersTo": "button-ghost",
+      "description": "Secondary actions: other setlist blocks' Start, free-play links.",
+      "html": "<button class=\"ds-btn-ghost\">Practice</button>",
+      "css": ".ds-btn-ghost{display:inline-flex;align-items:center;min-height:44px;padding:0.55rem 1.15rem;border-radius:2px;border:2px solid var(--app-border-strong,#57524a);background:transparent;color:var(--text,#ece8de);font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;font-weight:700;font-size:1.0625rem;cursor:pointer;transition:border-color .15s ease}.ds-btn-ghost:hover{border-color:var(--text,#ece8de)}.ds-btn-ghost:focus-visible{outline:3px solid var(--focus,#ece8de);outline-offset:2px}"
+    },
+    {
+      "name": "Setlist",
+      "kind": "custom",
+      "refersTo": "setlist-sheet",
+      "description": "Today's session: paper sheet, numbered blocks, tape length = minutes/15, done blocks fold to one struck line, the next block set large.",
+      "html": "<div class=\"ds-session\"><ol class=\"ds-setlist\"><li class=\"ds-row ds-done\"><span class=\"ds-num\">1</span><div><span class=\"ds-name\">Warm-up</span></div><span class=\"ds-min\">2 min</span></li><li class=\"ds-row ds-next\"><span class=\"ds-num\">2</span><div><span class=\"ds-name\">Reading</span><span class=\"ds-tape\" style=\"width:80%;background:#ff5c8a\"></span><button class=\"ds-start\">Start</button></div><span class=\"ds-min\">12 min</span></li><li class=\"ds-row\"><span class=\"ds-num\">3</span><div><span class=\"ds-name\">Ear training</span><span class=\"ds-tape\" style=\"width:53%;background:#4d8dff\"></span></div><span class=\"ds-min\">8 min</span></li></ol></div>",
+      "css": ".ds-session{position:relative;background:#f3f1ea;color:#141311;padding:1.1rem 1.5rem .5rem;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif}.ds-session::before,.ds-session::after{content:'';position:absolute;top:-9px;width:78px;height:22px;background:rgb(236 232 222/55%)}.ds-session::before{left:22px;transform:rotate(-3deg)}.ds-session::after{right:22px;transform:rotate(2deg)}.ds-setlist{list-style:none;margin:0;padding:0}.ds-row{display:grid;grid-template-columns:2.75rem minmax(0,1fr) auto;column-gap:1rem;padding:1.1rem 0 1.2rem;border-top:2px solid #141311}.ds-row:first-child{border-top-color:transparent}.ds-num,.ds-name{font-family:'Bricolage Grotesque Variable','Arial Narrow',sans-serif;font-stretch:75%;font-weight:800;text-transform:uppercase;line-height:.9;font-size:2rem}.ds-name{position:relative;display:inline-block}.ds-name::after{content:'';position:absolute;left:-.1em;right:-.15em;top:46%;height:.14em;min-height:3px;border-radius:2px;background:#141311;transform:rotate(-1.5deg) scaleX(0);transform-origin:left center;transition:transform .32s cubic-bezier(.16,1,.3,1)}.ds-done .ds-name::after{transform:rotate(-1.5deg) scaleX(1)}.ds-done{padding:.55rem 0;align-items:center}.ds-done .ds-num,.ds-done .ds-name{font-size:1.5rem;color:#4f4a42}.ds-tape{display:block;height:12px;margin-top:.6rem}.ds-next .ds-name,.ds-next .ds-num{font-size:3.5rem}.ds-next .ds-tape{height:16px}.ds-min{font-weight:700;font-size:.9375rem}.ds-start{margin-top:1rem;min-height:44px;padding:.55rem 1.15rem;border-radius:2px;border:2px solid #141311;background:#141311;color:#f3f1ea;font:inherit;font-weight:700;cursor:pointer}.ds-start:hover{background:#000}.ds-start:focus-visible{outline:3px solid #141311;outline-offset:2px}@media (prefers-reduced-motion:reduce){.ds-name::after{transition:none}}"
+    },
+    {
+      "name": "Lesson Header Band",
+      "kind": "custom",
+      "refersTo": "lesson-head",
+      "description": "The skill's tape fills the header: back link, uppercase title, segmented step bar, all ink.",
+      "html": "<header class=\"ds-lhead\"><a class=\"ds-back\" href=\"#\">&larr; Reading</a><h1 class=\"ds-ltitle\">Open strings and ledger lines</h1><div class=\"ds-prog\"><span>Step 2 of 3</span><ol class=\"ds-steps\"><li class=\"d\"></li><li class=\"c\"></li><li></li></ol></div></header>",
+      "css": ".ds-lhead{background:#ff5c8a;color:#141311;padding:1rem 2rem 1.1rem;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif}.ds-back{color:#141311;font-weight:700;text-decoration:none;display:inline-flex;min-height:44px;align-items:center}.ds-back:hover{text-decoration:underline}.ds-back:focus-visible{outline:3px solid #141311;outline-offset:2px}.ds-ltitle{margin:.4rem 0 0;font-family:'Bricolage Grotesque Variable','Arial Narrow',sans-serif;font-stretch:75%;font-weight:800;text-transform:uppercase;font-size:2.5rem;line-height:.88}.ds-prog{display:flex;align-items:center;gap:1rem;margin-top:.9rem;font-weight:700}.ds-steps{flex:1;display:flex;gap:4px;list-style:none;margin:0;padding:0;max-width:520px}.ds-steps li{flex:1;height:8px;background:rgb(20 19 17/22%)}.ds-steps li.d{background:#141311}.ds-steps li.c{background:rgb(20 19 17/55%)}"
+    },
+    {
+      "name": "Rail Navigation",
+      "kind": "nav",
+      "refersTo": "rail-link-skill-active",
+      "description": "Desktop rail: muted Atkinson items, chalk slab when active, tape slab for an active skill, tape swatches with counts.",
+      "html": "<nav class=\"ds-rail\"><a class=\"ds-rl on\" href=\"#\">Today</a><a class=\"ds-rl\" href=\"#\">Calendar</a><a class=\"ds-rl sk act\" href=\"#\"><span class=\"sw\" style=\"background:#ff5c8a\"></span>Reading<span class=\"ct\">3/11</span></a><a class=\"ds-rl\" href=\"#\"><span class=\"sw\" style=\"background:#33d17a\"></span>Scales<span class=\"ct\">1/4</span></a></nav>",
+      "css": ".ds-rail{display:flex;flex-direction:column;gap:2px;width:216px;background:#151412;padding:1rem;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif}.ds-rl{display:flex;align-items:center;gap:.75rem;min-height:44px;padding:0 .75rem;border-radius:2px;color:#aaa498;font-weight:700;text-decoration:none}.ds-rl:hover{color:#ece8de;background:#1e1c19}.ds-rl:focus-visible{outline:3px solid #ece8de;outline-offset:2px}.ds-rl.on{background:#ece8de;color:#151412}.ds-rl.sk.act{background:#ff5c8a;color:#141311}.ds-rl.act .sw{visibility:hidden}.sw{width:14px;height:14px;flex:none}.ct{margin-left:auto;font-size:.875rem;font-weight:400;font-variant-numeric:tabular-nums}"
+    },
+    {
+      "name": "Answer Keys",
+      "kind": "button",
+      "refersTo": "answer-key",
+      "description": "Note-name keys: condensed numerals in 2px boxes; revealed right key is a chalk slab with a tick, wrong pick is orange with a cross.",
+      "html": "<div class=\"ds-keys\"><button class=\"ds-key picked\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg>C</button><button class=\"ds-key\">D</button><button class=\"ds-key reveal\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg>F</button></div>",
+      "css": ".ds-keys{display:grid;grid-template-columns:repeat(3,96px);gap:.5rem;background:#151412;padding:1rem}.ds-key{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:72px;border-radius:2px;border:2px solid #57524a;background:transparent;color:#ece8de;font-family:'Bricolage Grotesque Variable','Arial Narrow',sans-serif;font-stretch:75%;font-weight:800;font-size:2.25rem;line-height:1;cursor:pointer;transition:background-color .12s ease,border-color .12s ease}.ds-key:hover{border-color:#ece8de;background:#2a2723}.ds-key:focus-visible{outline:3px solid #ece8de;outline-offset:2px}.ds-key.reveal{background:#ece8de;border-color:#ece8de;color:#151412}.ds-key.picked{border-color:#ff7a3d;background:#3a2218}"
+    },
+    {
+      "name": "Feedback",
+      "kind": "custom",
+      "refersTo": "feedback-wrong",
+      "description": "Answer feedback: mark square, word title, explanation, Next. Mark and word first, colour in support.",
+      "html": "<div class=\"ds-fb wrong\"><span class=\"mk\"><svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></span><div><p class=\"t\">Not quite</p><p class=\"x\">You picked C. This is F.</p></div><button class=\"nx\">Next</button></div>",
+      "css": ".ds-fb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.75rem 1rem;padding:1rem;border:2px solid #ff7a3d;background:#2a2723;color:#ece8de;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif}.mk{display:grid;place-items:center;width:44px;height:44px;background:#ff7a3d;color:#151412}.t{margin:0;font-size:1.25rem;font-weight:800}.x{margin:.15rem 0 0}.nx{min-height:44px;padding:.55rem 1.15rem;border-radius:2px;border:2px solid #ece8de;background:#ece8de;color:#151412;font:inherit;font-weight:700;cursor:pointer}.nx:hover{background:#fff}.nx:focus-visible{outline:3px solid #ece8de;outline-offset:2px}"
+    },
+    {
+      "name": "Select",
+      "kind": "input",
+      "description": "Native select: 2px strong seam, raised fill, square corners.",
+      "html": "<select class=\"ds-select\"><option>Natural minor</option><option>Major</option></select>",
+      "css": ".ds-select{min-height:44px;padding:.45rem .65rem;border-radius:2px;border:2px solid #57524a;background:#1e1c19;color:#ece8de;font-family:'Atkinson Hyperlegible Next Variable',system-ui,sans-serif;font-size:1.0625rem}.ds-select:hover{border-color:#ece8de}.ds-select:focus-visible{outline:3px solid #ece8de;outline-offset:2px}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Setlist & Spike Tape",
+    "overview": "Every screen is the running order taped to the stage floor before tonight's set. The ground is a dark stage floor with chalk text, the default for evening practice in a dim room; a daylight rehearsal-room theme follows the system light preference. Today's plan is a sheet of paper with ink on it: numbered blocks, each with a strip of tape as long as its minutes, struck through in marker when played, never removed.\n\nColour has one job, wayfinding. Each skill owns a strip of spike tape (Reading pink, Scales green, Ear blue, Chords yellow) and that colour shows up only where the skill is: its rail swatch, its lesson header band, its setlist block and its progress bar. Right and wrong never borrow a tape hue; they are a mark and a word first, with chalk or stage-light orange in support. Display type is a condensed, heavy, uppercase grotesque reserved for the big things (page titles, the next block, big numbers); everything you read is Atkinson Hyperlegible Next in sentence case.\n\nThe form is flat and square: 2px corners, ink and chalk rules, no decorative shadow. Each screen has one giant thing (the next setlist block on Today, the staff or fretboard in a drill, the score on a result) and everything else steps back.",
+    "keyCharacteristics": [
+      "Dark stage floor by default; paper sheets flip to ink on paper.",
+      "Four spike-tape hues for wayfinding only, applied per region through one skill attribute.",
+      "Right and wrong: mark plus word first, colour second, never a tape hue.",
+      "Condensed uppercase display for big things only; Atkinson for all reading text.",
+      "Square 2px corners, flat surfaces, nothing disappears: finished work is struck through.",
+      "One signature motion: the marker strike."
+    ],
+    "rules": [
+      {
+        "name": "The Tape Is Wayfinding Rule",
+        "body": "Tape hues appear only as regions and marks that say \"this skill\": the rail swatch, the active skill nav item, the lesson header band, the setlist block's tape and the progress bar. Never as right/wrong, never as small text on a light ground, never as a focus ring. Ink text sits on every tape.",
+        "section": "colors"
+      },
+      {
+        "name": "The Mark And Word Rule",
+        "body": "Right is a tick and \"Correct\"; wrong is a cross and \"Not quite\". Colour (chalk for right, stage-light orange for wrong) only supports the mark. A wrong question segment is hatched, not just tinted.",
+        "section": "colors"
+      },
+      {
+        "name": "The Chalk Focus Rule",
+        "body": "The focus ring is a 3px solid outline in the current text colour (chalk on the floor, ink on paper and on tape), offset 2px. It is never a tape hue.",
+        "section": "colors"
+      },
+      {
+        "name": "The Display Is For Big Things Rule",
+        "body": "The condensed uppercase grotesque is for page titles, the next block, block numbers and big numbers only. Labels, nav, buttons and prose are Atkinson in sentence case. No uppercase small text.",
+        "section": "typography"
+      },
+      {
+        "name": "The Flat Floor Rule",
+        "body": "Nothing at rest casts a shadow. A shadow means \"this is floating over the page and will close\", and nothing else.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** put `data-skill` on the region a skill owns and use `var(--tape)` inside it; never hard-code a tape hex in a component.",
+      "**Do** put ink text on every tape hue, in both themes.",
+      "**Do** show right and wrong as a mark and a word first (tick + \"Correct\", cross + \"Not quite\"), with `--good` / `--bad` in support.",
+      "**Do** keep finished work visible and struck through, never removed.",
+      "**Do** make a setlist block's tape length proportional to its minutes (15 minutes = full width).",
+      "**Do** wrap new ink-on-paper areas in the `.session` token flip so buttons and focus work without new styles.",
+      "**Do** give each screen one giant thing and step everything else down.",
+      "**Do** keep every touch target at least 44px and remove all transitions and animations under `prefers-reduced-motion: reduce`."
+    ],
+    "donts": [
+      "**Don't** use a tape hue for right/wrong, for focus, or as small text on a light ground.",
+      "**Don't** use the condensed display face for labels, buttons, nav or prose, and don't set small text in uppercase.",
+      "**Don't** round corners beyond 2px on boxes, buttons, cards or fields.",
+      "**Don't** add shadows to anything at rest; shadows are for floating overlays only.",
+      "**Don't** add new authored motion; the marker strike is the signature, and state changes are quick colour transitions.",
+      "**Don't** add a fifth tape hue for a non-skill area; use plain tape."
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 import { defaultRng, type Rng } from '../music/random';
 import { useBass } from '../progress/useBass';
 import { createQuestion, type DrillConfig, type Question } from './questions';
@@ -85,6 +86,8 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
   const [question, setQuestion] = useState<Question>(() => createQuestion(config, rng, undefined, bass));
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [score, setScore] = useState<DrillScore>({ correct: 0, total: 0 });
+  /** Right or wrong for each answered question, in order, for the question tape. */
+  const [results, setResults] = useState<boolean[]>([]);
   const nextRef = useRef<HTMLButtonElement>(null);
 
   const isLast = length !== null && index === length - 1;
@@ -93,6 +96,7 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
     if (feedback) return;
     setFeedback({ correct, text });
     setScore((s) => ({ correct: s.correct + (correct ? 1 : 0), total: s.total + 1 }));
+    setResults((r) => [...r, correct]);
     onResult?.(correct);
   };
 
@@ -115,25 +119,35 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
       <div className="drill-runner__meta">
         {length !== null ? (
           <>
-            <span>
+            <span className="drill-runner__count">
               Question {index + 1} of {length}
             </span>
             <div
-              className="meter"
+              className="question-tape"
               role="progressbar"
               aria-valuemin={0}
               aria-valuemax={length}
               aria-valuenow={index + (feedback ? 1 : 0)}
               aria-label="Lesson progress"
             >
-              <div
-                className="meter__fill"
-                style={{ width: `${((index + (feedback ? 1 : 0)) / length) * 100}%` }}
-              />
+              {Array.from({ length }, (_, i) => (
+                <span
+                  key={i}
+                  className={
+                    i < results.length
+                      ? results[i]
+                        ? 'is-right'
+                        : 'is-wrong'
+                      : i === index
+                        ? 'is-current'
+                        : undefined
+                  }
+                />
+              ))}
             </div>
           </>
         ) : (
-          <span>
+          <span className="drill-runner__count">
             Score {score.correct} / {score.total}
           </span>
         )}
@@ -145,9 +159,19 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
 
       {feedback && (
         <div className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`} role="status">
-          <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
-          <p className="feedback__text">{feedback.text}</p>
-          <button ref={nextRef} type="button" className="button button--primary" onClick={handleNext}>
+          <span className="feedback__mark" aria-hidden="true">
+            {feedback.correct ? <Check size={26} strokeWidth={3} /> : <X size={26} strokeWidth={3} />}
+          </span>
+          <div className="feedback__body">
+            <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
+            <p className="feedback__text">{feedback.text}</p>
+          </div>
+          <button
+            ref={nextRef}
+            type="button"
+            className="button button--primary feedback__next"
+            onClick={handleNext}
+          >
             {isLast ? 'See results' : 'Next'}
           </button>
         </div>

@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bass Base · Setlist & Spike Tape</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..800&family=Atkinson+Hyperlegible+Next:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --floor: #151412; --floor-2: #1f1d1a; --line: #34312c; --paper: #f3f1ea; --ink: #141311; --ink-2: #57524a;
+    --chalk: #ece8de; --chalk-2: #a39d91;
+    --reading: #ff5c8a; --scales: #33d17a; --ear: #4d8dff; --chords: #ffd23f;
+    --min: 26px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1440px; height: 900px; overflow: hidden; }
+  body { background: var(--floor); color: var(--chalk); font: 400 16px/1.45 "Atkinson Hyperlegible Next", system-ui, sans-serif; display: grid; grid-template-columns: 240px 1fr; }
+  .disp { font-family: "Bricolage Grotesque", sans-serif; font-variation-settings: "wdth" 75; font-weight: 800; letter-spacing: -0.01em; text-transform: uppercase; }
+  .tape { display: inline-block; font: 700 12px/1 "Atkinson Hyperlegible Next", sans-serif; letter-spacing: .08em; text-transform: uppercase; padding: 5px 8px 4px; color: var(--ink); background: var(--chords); }
+
+  /* rail */
+  .rail { border-right: 1px solid var(--line); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .brand { display: flex; align-items: center; gap: 10px; padding: 0 12px 24px; }
+  .brand b { font-size: 26px; color: var(--chalk); }
+  .brand i { width: 18px; height: 18px; background: var(--chords); transform: rotate(-4deg); }
+  .rail a { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; color: var(--chalk-2); text-decoration: none; font-weight: 600; border-radius: 2px; }
+  .rail a.on { color: var(--ink); background: var(--chalk); }
+  .rail a .sw { width: 14px; height: 14px; flex: none; }
+  .rail .group { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--chalk-2); padding: 20px 12px 6px; }
+  .rail a small { margin-left: auto; font-weight: 400; color: var(--chalk-2); font-size: 13px; }
+  .rail .foot { margin-top: auto; display: grid; gap: 10px; padding: 0 12px; }
+  .toggle { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--chalk-2); min-height: 44px; }
+  .toggle span { width: 40px; height: 22px; border-radius: 11px; background: var(--line); position: relative; }
+  .toggle span::after { content: ""; position: absolute; left: 3px; top: 3px; width: 16px; height: 16px; border-radius: 50%; background: var(--chalk-2); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; font: 700 15px/1 "Atkinson Hyperlegible Next", sans-serif; border: 2px solid currentColor; background: transparent; color: inherit; border-radius: 2px; }
+  .btn.solid { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* main */
+  main { padding: 28px 40px 0; display: grid; grid-template-columns: 1fr 300px; grid-template-rows: auto 1fr; column-gap: 32px; }
+  .head { grid-column: 1 / -1; display: flex; align-items: flex-end; justify-content: space-between; padding-bottom: 22px; }
+  .head h1 { font-size: 64px; line-height: .9; color: var(--chalk); margin-top: 10px; }
+  .head p { color: var(--chalk-2); margin-top: 8px; }
+  .streak { text-align: right; }
+  .streak b { font-size: 84px; line-height: .8; color: var(--chords); display: block; }
+  .streak span { font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--chalk-2); }
+
+  /* the setlist sheet */
+  .sheet { background: var(--paper); color: var(--ink); position: relative; padding: 26px 32px; align-self: start; }
+  .sheet::before, .sheet::after { content: ""; position: absolute; top: -10px; width: 74px; height: 22px; background: rgba(236,232,222,.55); }
+  .sheet::before { left: 24px; transform: rotate(-3deg); } .sheet::after { right: 24px; transform: rotate(2deg); }
+  .row { display: grid; grid-template-columns: 44px 1fr auto; column-gap: 16px; align-items: center; padding: 14px 0; border-top: 2px solid var(--ink); }
+  .row:first-of-type { border-top: 0; }
+  .num { font-size: 30px; line-height: 1; }
+  .row h2 { font-size: 30px; line-height: 1; }
+  .dur { height: 14px; margin-top: 8px; }
+  .row .meta { font-size: 14px; color: var(--ink-2); margin-top: 6px; }
+  .done h2 { color: var(--ink-2); position: relative; display: inline-block; }
+  .done h2::after { content: ""; position: absolute; left: -6px; right: -10px; top: 48%; height: 4px; background: var(--ink); transform: rotate(-1.5deg); border-radius: 2px; }
+  .done .num { color: var(--ink-2); }
+  .next { padding: 22px 0 24px; }
+  .next .num { font-size: 56px; }
+  .next h2 { font-size: 76px; line-height: .86; }
+  .next .meta { font-size: 17px; color: var(--ink); max-width: 46ch; }
+  .next .acts { display: flex; gap: 10px; margin-top: 16px; }
+  .chip { font-size: 13px; font-weight: 700; color: var(--ink-2); }
+
+  /* side */
+  aside { display: grid; gap: 28px; align-content: start; }
+  aside h3 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--chalk-2); font-weight: 700; margin-bottom: 10px; }
+  .skill { display: grid; grid-template-columns: 14px 1fr auto; gap: 12px; align-items: center; min-height: 44px; border-bottom: 1px solid var(--line); }
+  .skill b { font-weight: 600; } .skill small { color: var(--chalk-2); font-size: 14px; }
+  .skill .bar { grid-column: 2 / -1; height: 4px; background: var(--line); margin: -6px 0 10px; }
+  .skill .bar i { display: block; height: 100%; }
+  .week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; text-align: center; font-size: 13px; color: var(--chalk-2); }
+  .week span { display: grid; place-items: center; height: 36px; border: 1px solid var(--line); }
+  .week .d { background: var(--chalk); color: var(--ink); font-weight: 700; border-color: var(--chalk); }
+  .week .t { outline: 2px solid var(--reading); outline-offset: 2px; color: var(--chalk); }
+</style>
+</head>
+<body>
+  <nav class="rail" aria-label="Main">
+    <div class="brand"><i></i><b class="disp">Bass Base</b></div>
+    <a class="on" href="#">Home</a>
+    <a href="#">Calendar</a>
+    <div class="group">Skills</div>
+    <a href="#"><span class="sw" style="background:var(--reading)"></span>Reading<small>3/11</small></a>
+    <a href="#"><span class="sw" style="background:var(--scales)"></span>Scales<small>1/4</small></a>
+    <a href="#"><span class="sw" style="background:var(--ear)"></span>Ear training<small>2/6</small></a>
+    <a href="#"><span class="sw" style="background:var(--chords)"></span>Chords<small>0/10</small></a>
+    <div class="group">Tools</div>
+    <a href="#">Practice</a>
+    <a href="#">Explorer</a>
+    <a href="#">Tuner</a>
+    <div class="foot">
+      <label class="toggle"><span></span>Small speakers</label>
+      <button class="btn" style="color:var(--chalk)">Sign in</button>
+    </div>
+  </nav>
+
+  <main>
+    <header class="head">
+      <div>
+        <h1 class="disp">Today</h1>
+        <p>Monday 30 Nov · Session 1 of 5 · 30 min · 1 of 4 blocks done</p>
+      </div>
+      <div class="streak"><b class="disp">6</b><span>day streak</span></div>
+    </header>
+
+    <section class="sheet" aria-label="Today's setlist">
+      <div class="row done">
+        <span class="num disp">1</span>
+        <div><h2 class="disp">Warm-up</h2><div class="dur" style="width:calc(2*var(--min));background:var(--ink-2)"></div></div>
+        <span class="chip">2 min · done</span>
+      </div>
+      <div class="row next">
+        <span class="num disp" style="align-self:start">2</span>
+        <div>
+          <span class="tape" style="background:var(--reading)">Next up · Reading</span>
+          <h2 class="disp" style="margin-top:10px">Meet the bass clef</h2>
+          <div class="dur" style="width:calc(12*var(--min));background:var(--reading)"></div>
+          <p class="meta">Name and find notes on the staff, then read and play a short line on your bass.</p>
+          <div class="acts"><button class="btn solid">Start lesson</button><button class="btn">Mark done</button></div>
+        </div>
+        <span class="chip" style="align-self:start">12 min</span>
+      </div>
+      <div class="row">
+        <span class="num disp">3</span>
+        <div><h2 class="disp">Ear training</h2><div class="dur" style="width:calc(8*var(--min));background:var(--ear)"></div>
+          <p class="meta">Fourths, fifths and octaves</p></div>
+        <span class="chip">8 min</span>
+      </div>
+      <div class="row">
+        <span class="num disp">4</span>
+        <div><h2 class="disp">Scales</h2><div class="dur" style="width:calc(8*var(--min));background:var(--scales)"></div>
+          <p class="meta">The major scale</p></div>
+        <span class="chip">8 min</span>
+      </div>
+    </section>
+
+    <aside>
+      <div>
+        <h3>This week</h3>
+        <div class="week"><span class="t">M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span><span>S</span></div>
+      </div>
+      <div>
+        <h3>Skills</h3>
+        <div class="skill"><span class="sw" style="width:14px;height:14px;background:var(--reading)"></span><b>Reading</b><small>3 of 11</small><div class="bar"><i style="width:27%;background:var(--reading)"></i></div></div>
+        <div class="skill"><span class="sw" style="width:14px;height:14px;background:var(--scales)"></span><b>Scales</b><small>1 of 4</small><div class="bar"><i style="width:25%;background:var(--scales)"></i></div></div>
+        <div class="skill"><span class="sw" style="width:14px;height:14px;background:var(--ear)"></span><b>Ear training</b><small>2 of 6</small><div class="bar"><i style="width:33%;background:var(--ear)"></i></div></div>
+        <div class="skill"><span class="sw" style="width:14px;height:14px;background:var(--chords)"></span><b>Chords</b><small>0 of 10</small><div class="bar"><i style="width:0"></i></div></div>
+      </div>
+      <div>
+        <h3>Free play</h3>
+        <div style="display:flex;gap:10px"><button class="btn" style="color:var(--chalk)">Practice</button><button class="btn" style="color:var(--chalk)">Explorer</button></div>
+      </div>
+    </aside>
+  </main>
+</body>
+</html>

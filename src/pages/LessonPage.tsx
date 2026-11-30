@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Check } from 'lucide-react';
 import { ensureAudio, playChord, playSequence } from '../audio/bass';
 import { Fretboard } from '../components/Fretboard';
 import { PlayButton } from '../components/PlayButton';
@@ -75,18 +76,50 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
     setPhase({ kind: 'step', index: 0 });
   };
 
+  const stepLabel =
+    phase.kind === 'step'
+      ? `Step ${phase.index + 1} of ${steps.length}`
+      : phase.kind === 'done'
+        ? 'Finished'
+        : null;
+
   return (
-    <div className="page lesson">
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link to={`/learn/${lesson.skill}`}>{skill.name}</Link> <span aria-hidden="true">›</span>{' '}
-        {lesson.title}
-      </nav>
+    <div className="page lesson" data-skill={lesson.skill}>
+      <header className={`lesson-head${phase.kind === 'intro' ? '' : ' lesson-head--compact'}`}>
+        <Link to={`/learn/${lesson.skill}`} className="lesson-head__back">
+          <ArrowLeft aria-hidden="true" size={18} strokeWidth={2.25} />
+          {skill.name}
+        </Link>
+        <h1 className="lesson-head__title">{lesson.title}</h1>
+        {phase.kind === 'intro' && <p className="lesson-head__summary">{lesson.summary}</p>}
+        {stepLabel && (
+          <div className="lesson-head__progress">
+            <span className="lesson-head__step">{stepLabel}</span>
+            <StepDots
+              total={steps.length}
+              current={phase.kind === 'done' ? steps.length : phase.kind === 'step' ? phase.index : 0}
+            />
+          </div>
+        )}
+      </header>
 
       {phase.kind === 'intro' && (
-        <section className="card lesson__intro">
-          <h1>{lesson.title}</h1>
-          <p className="lead">{lesson.summary}</p>
-          <p className="muted">
+        <section className="stage lesson__intro">
+          <dl className="lesson__facts" aria-hidden="true">
+            <div>
+              <dt>Steps</dt>
+              <dd>{steps.length}</dd>
+            </div>
+            <div>
+              <dt>Questions</dt>
+              <dd>{lessonQuestionCount(lesson)}</dd>
+            </div>
+            <div>
+              <dt>To pass</dt>
+              <dd>{Math.round(PASS_SCORE * 100)}%</dd>
+            </div>
+          </dl>
+          <p className="sr-only">
             {steps.length} steps · {lessonQuestionCount(lesson)} questions · pass with{' '}
             {Math.round(PASS_SCORE * 100)}%
           </p>
@@ -98,7 +131,6 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
       {phase.kind === 'step' && (
         <>
-          <StepDots total={steps.length} current={phase.index} />
           {audioError && (
             <p className="notice" role="alert">
               Sounds didn’t load. Reading and scale drills still work; check your connection for ear training.
@@ -125,7 +157,7 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
 
 function StepDots({ total, current }: { total: number; current: number }) {
   return (
-    <ol className="step-dots" aria-label={`Step ${current + 1} of ${total}`}>
+    <ol className="step-dots" aria-hidden="true">
       {Array.from({ length: total }, (_, i) => (
         <li key={i} className={i < current ? 'is-done' : i === current ? 'is-current' : ''} />
       ))}
@@ -163,15 +195,15 @@ function RhythmExample({ text }: { text: string }) {
 function StepView({ step, onDone }: { step: LessonStep; onDone: (score?: DrillScore) => void }) {
   if (step.kind === 'drill') {
     return (
-      <section className="card">
-        <h2>{step.title}</h2>
+      <section className="stage">
+        <h2 className="stage__title">{step.title}</h2>
         <DrillRunner config={step.config} length={step.questions} onFinish={onDone} />
       </section>
     );
   }
   return (
-    <section className="card explain">
-      <h2>{step.title}</h2>
+    <section className="stage explain">
+      <h2 className="stage__title">{step.title}</h2>
       {step.body.map((p, i) => (
         <p key={i}>{p}</p>
       ))}
@@ -232,16 +264,19 @@ function LessonResult({
   const next = siblings[siblings.findIndex((l) => l.id === lesson.id) + 1];
 
   return (
-    <section className={`card result result--${passed ? 'pass' : 'retry'}`}>
+    <section className={`stage result result--${passed ? 'pass' : 'retry'}`}>
       <p className="result__score">{Math.round(ratio * 100)}%</p>
-      <h1>{passed ? 'Lesson complete' : 'Almost there'}</h1>
-      <p className="lead">
+      <h2 className="result__title">
+        {passed && <Check aria-hidden="true" size={28} strokeWidth={3} />}
+        {passed ? 'Lesson complete' : 'Almost there'}
+      </h2>
+      <p className="result__text">
         {score.correct} of {score.total} correct.{' '}
         {passed
           ? 'Nice work.'
           : `Get ${Math.round(PASS_SCORE * 100)}% to complete this lesson. Another round will help it stick.`}
       </p>
-      <div className="card__actions">
+      <div className="result__actions">
         {passed && next && (
           <Link to={`/lesson/${next.id}`} className="button button--primary">
             Next: {next.title}

@@ -128,16 +128,27 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   Monday-first week over `settings.practiceDays` (at most five weekdays, a device setting). Ticks and
   ratings are `Mark`s with the time they changed; change them only with `setBlockDone` / `setRating`,
   which keep that time moving forward, so the latest change wins when devices merge.
-- **Styling.** Today's look lives in `index.css` (plain CSS, `--app-*` and other custom properties,
-  light and dark through `prefers-color-scheme`). Tailwind v4 and shadcn/ui are set up in
-  `tailwind.css` as the base for the coming redesign. Tailwind loads WITHOUT its preflight reset,
-  so `index.css` renders as before; turn preflight on with the redesign, since shadcn/ui components
-  assume it. The app's colour, border and radius
-  variables are named `--app-*` so they don't clash with shadcn/ui's `--accent`, `--muted`, `--border`
-  and `--radius`. shadcn/ui uses Radix and the "Nova" preset as a placeholder (`components.json`),
-  and switches dark mode with a `.dark` class, not the media query. Add components with
-  `pnpm dlx shadcn@latest add <name>`; they land in `components/ui/` and import from `@/` (= `src/`).
-  The Geist font comes with the preset but nothing uses it yet, and fonts aren't precached for offline.
+- **Styling.** The look ("Setlist & Spike Tape") lives in `index.css`: plain CSS on custom
+  properties, dark stage-floor first, with a light theme through `prefers-color-scheme: light`.
+  Design rules:
+  - Each skill has one spike-tape colour (`--tape-reading`, `--tape-scales`, `--tape-ear`,
+    `--tape-chords`). Put `data-skill="<id>"` on an element and use `var(--tape)` inside it. Tape
+    colours only do wayfinding (nav swatches, a lesson's header band, setlist blocks, progress);
+    never use them for right/wrong or as small text on light grounds. Ink text sits on every tape.
+  - Right and wrong show a mark and a word first (tick + "Correct", cross + "Not quite"); colour
+    (`--good`, `--bad`) only supports it.
+  - Today's session is a setlist (`DaySession`): a block's tape is as long as its minutes, a done
+    block is struck through and stays, and the next block is set large. Inside `.session` the
+    tokens flip to ink on paper, so buttons and controls there just work.
+  - Bricolage Grotesque (condensed, 800, uppercase) is for display only: page titles, the next
+    block, big numbers. Everything else is Atkinson Hyperlegible Next, in sentence case. Both are
+    bundled with Fontsource and precached for offline use.
+  - Square 2px corners, 2px structural rules and 1px hairlines; shadows only on floating overlays.
+  - Variables are named `--app-*` where they would clash with shadcn/ui's `--accent`, `--muted`,
+    `--border` and `--radius`. Tailwind v4 and shadcn/ui are set up in `tailwind.css` but not used
+    yet; Tailwind loads without its preflight reset, so turn preflight on before adding shadcn/ui
+    components (they assume it). shadcn/ui switches dark mode with a `.dark` class, not the media
+    query, so map its variables to these tokens first.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
 - **Formatting and checks.** Prettier (`pnpm format`), oxlint, `tsc` in strict mode. CI runs all of

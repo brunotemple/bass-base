@@ -18,9 +18,11 @@ function quietly(promise: Promise<unknown>): void {
 
 export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<ReadNameQuestion>) {
   const { note } = question;
+  const [picked, setPicked] = useState<PitchName | null>(null);
 
   const handlePick = (name: PitchName) => {
     if (answered) return;
+    setPicked(name);
     quietly(playNote(soundingOf(note)));
     const verdict = judge(question, name);
     if (verdict) onAnswer(verdict.correct, verdict.text);
@@ -30,8 +32,15 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
     <div className="drill">
       <p className="drill__prompt">Name this note.</p>
       <Staff notes={[note]} label="A bass clef staff with one note to name" />
-      <NamePad onPick={handlePick} disabled={answered} withAccidentals={question.accidentals} />
-      <p className="drill__hint">Tip: you can type the letter on your keyboard.</p>
+      <NamePad
+        onPick={handlePick}
+        disabled={answered}
+        withAccidentals={question.accidentals}
+        reveal={
+          answered ? { correct: { letter: note.letter, accidental: note.accidental }, picked } : undefined
+        }
+      />
+      {!answered && <p className="drill__hint">Tip: you can type the letter on your keyboard.</p>}
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   ratingOf,
   setBlockDone,
   setRating,
+  type BlockId,
   type PracticeBlock,
   type RatedSkill,
   type SessionPlan,
@@ -37,76 +38,113 @@ interface DaySessionProps {
   plan: SessionPlan;
   /** Future days can be looked at but not ticked. */
   readOnly?: boolean;
+  /** Set the first unfinished block large, as the one to play now (Today). */
+  emphasiseNext?: boolean;
 }
 
-/** One day's session: each block with its minutes, a Start button and a Done tick. */
-export function DaySession({ date, plan, readOnly = false }: DaySessionProps) {
+/** Blocks are drawn against a 15-minute scale, so a tape's length is its duration. */
+const SCALE_MINUTES = 15;
+
+const SKILL_BLOCKS = new Set<BlockId>(['reading', 'ear', 'scales', 'chords']);
+
+/** One day's session as a setlist: numbered blocks with their minutes, a Start button and a Done tick. */
+export function DaySession({ date, plan, readOnly = false, emphasiseNext = false }: DaySessionProps) {
   const { progress, update } = useProgress();
   const log = progress.routine[dayKey(date)];
   const done = plan.blocks.filter((b) => blockDone(log, b.id)).length;
+  const nextId = emphasiseNext && !readOnly ? plan.blocks.find((b) => !blockDone(log, b.id))?.id : undefined;
 
   return (
     <div className="session">
       <p className="session__summary">
         Session {plan.session} of 5 · {plan.minutes} min · {done} of {plan.blocks.length} blocks done
       </p>
-      <ol className="session__blocks">
-        {plan.blocks.map((block) => {
+      <ol className="setlist">
+        {plan.blocks.map((block, i) => {
           const isDone = blockDone(log, block.id);
+          const isNext = block.id === nextId;
           const link = readOnly ? null : startLink(block, progress);
+          const classes = ['setlist__row', isDone && 'is-done', isNext && 'is-next']
+            .filter(Boolean)
+            .join(' ');
           return (
-            <li key={block.id} className={`session-block${isDone ? ' session-block--done' : ''}`}>
-              <label className="session-block__tick">
-                <input
-                  type="checkbox"
-                  checked={isDone}
-                  disabled={readOnly}
-                  aria-label={`Done: ${block.title}, ${block.minutes} minutes`}
-                  onChange={(e) => {
-                    const checked = e.target.checked;
-                    update((p) => setBlockDone(p, date, block.id, checked, new Date()));
-                  }}
-                />
-              </label>
-              <div className="session-block__body">
-                <h3 className="session-block__title">
-                  {block.title} <span className="session-block__minutes">{block.minutes} min</span>
+            <li
+              key={block.id}
+              className={classes}
+              data-skill={SKILL_BLOCKS.has(block.id) ? block.id : undefined}
+            >
+              <span className="setlist__num" aria-hidden="true">
+                {i + 1}
+              </span>
+              <div className="setlist__main">
+                <h3 className="setlist__title">
+                  <span className="setlist__name">{block.title}</span>
                 </h3>
-                <p className="muted">{block.description}</p>
-                {block.id === 'check' && (
-                  <div className="ratings">
-                    {RATED_SKILLS.map((skill) => {
-                      const current = ratingOf(log, skill);
-                      return (
-                        <div key={skill} className="ratings__row">
-                          <span className="ratings__skill" id={`rate-${skill}`}>
-                            {SKILL_LABEL[skill]}
-                          </span>
-                          <div className="segmented" role="radiogroup" aria-labelledby={`rate-${skill}`}>
-                            {RATINGS.map((rating) => (
-                              <button
-                                key={rating}
-                                type="button"
-                                role="radio"
-                                className="segmented__item"
-                                aria-checked={current === rating}
-                                disabled={readOnly}
-                                onClick={() => update((p) => setRating(p, date, skill, rating, new Date()))}
-                              >
-                                {RATING_LABEL[rating]}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
+                {!isDone && (
+                  <>
+                    <span
+                      className="setlist__tape"
+                      aria-hidden="true"
+                      style={{ width: `${Math.min(100, (block.minutes / SCALE_MINUTES) * 100)}%` }}
+                    />
+                    <p className="setlist__desc">{block.description}</p>
+                    {block.id === 'check' && (
+                      <div className="ratings">
+                        {RATED_SKILLS.map((skill) => {
+                          const current = ratingOf(log, skill);
+                          return (
+                            <div key={skill} className="ratings__row">
+                              <span className="ratings__skill" id={`rate-${skill}`}>
+                                {SKILL_LABEL[skill]}
+                              </span>
+                              <div className="segmented" role="radiogroup" aria-labelledby={`rate-${skill}`}>
+                                {RATINGS.map((rating) => (
+                                  <button
+                                    key={rating}
+                                    type="button"
+                                    role="radio"
+                                    className="segmented__item"
+                                    aria-checked={current === rating}
+                                    disabled={readOnly}
+                                    onClick={() =>
+                                      update((p) => setRating(p, date, skill, rating, new Date()))
+                                    }
+                                  >
+                                    {RATING_LABEL[rating]}
+                                  </button>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                    {link && (
+                      <Link
+                        to={link.to}
+                        className={`button ${isNext ? 'button--primary button--large' : 'button--ghost'} setlist__start`}
+                      >
+                        {link.label}
+                      </Link>
+                    )}
+                  </>
                 )}
-                {link && (
-                  <Link to={link.to} className="button button--secondary session-block__start">
-                    {link.label}
-                  </Link>
-                )}
+              </div>
+              <div className="setlist__side">
+                <span className="setlist__minutes">{block.minutes} min</span>
+                <label className="tick">
+                  <input
+                    type="checkbox"
+                    checked={isDone}
+                    disabled={readOnly}
+                    aria-label={`Done: ${block.title}, ${block.minutes} minutes`}
+                    onChange={(e) => {
+                      const checked = e.target.checked;
+                      update((p) => setBlockDone(p, date, block.id, checked, new Date()));
+                    }}
+                  />
+                  <span aria-hidden="true">Done</span>
+                </label>
               </div>
             </li>
           );
