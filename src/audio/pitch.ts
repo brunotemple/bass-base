@@ -1,3 +1,5 @@
+import { peakOf } from './input';
+
 /**
  * Pure helpers for turning pitch-detector frames into played notes.
  * No browser APIs here, so everything is unit tested.
@@ -58,6 +60,37 @@ export const DEFAULT_TRACKER_OPTIONS: TrackerOptions = {
   lowestMidi: 21,
   highestMidi: 74,
 };
+
+/** A pitch detector: frequency (Hz) and clarity (0 to 1) of a window of samples. */
+export type FindPitch = (samples: Float32Array, sampleRate: number) => readonly [number, number];
+
+export interface FrameReading extends Omit<PitchFrame, 'time'> {
+  /** Highest absolute sample, 0 to 1; 1 means clipping. */
+  peak: number;
+  /** Nearest note and cents when the pitch is clear, else null and 0. */
+  midi: number | null;
+  cents: number;
+}
+
+/**
+ * Level, peak and pitch of one window of microphone samples. The detector
+ * runs only when the level reaches `minLevel`, and a note is named only at
+ * `minClarity`, the same thresholds the NoteTracker applies.
+ */
+export function analyseFrame(
+  samples: Float32Array,
+  sampleRate: number,
+  findPitch: FindPitch,
+  { minLevel, minClarity }: Pick<TrackerOptions, 'minLevel' | 'minClarity'> = DEFAULT_TRACKER_OPTIONS,
+): FrameReading {
+  const level = rms(samples);
+  const peak = peakOf(samples);
+  if (level < minLevel) return { level, peak, frequency: 0, clarity: 0, midi: null, cents: 0 };
+  const [frequency, clarity] = findPitch(samples, sampleRate);
+  if (clarity < minClarity || frequency <= 0)
+    return { level, peak, frequency, clarity, midi: null, cents: 0 };
+  return { level, peak, frequency, clarity, ...nearestNote(frequency) };
+}
 
 /**
  * Turns a stream of detector frames into note onsets.

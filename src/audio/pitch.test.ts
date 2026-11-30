@@ -1,22 +1,22 @@
 import { describe, expect, it } from 'vitest';
 import { PitchDetector } from 'pitchy';
-import { NoteTracker, frequencyToMidi, judgePlayed, nearestNote, pitchDuring, rms } from './pitch';
+import { NoteTracker, analyseFrame, frequencyToMidi, judgePlayed, nearestNote, pitchDuring } from './pitch';
 
 import { SAMPLE_RATE, bassTone, concat, midiToHz, silence } from '../test/signals';
 
 const WINDOW = 4096;
 const HOP = Math.round(SAMPLE_RATE * 0.03); // the mic checks every 30 ms
 
-/** Run the same detector settings as the app over a signal and collect note onsets. */
+const detector = PitchDetector.forFloat32Array(WINDOW);
+const findPitch = (samples: Float32Array, rate: number) => detector.findPitch(samples, rate);
+
+/** Run the app's frame analysis and note tracker over a signal, as the mic does, and collect note onsets. */
 function detectOnsets(signal: Float32Array): number[] {
-  const detector = PitchDetector.forFloat32Array(WINDOW);
-  const tracker = new NoteTracker({ minClarity: 0.9, minLevel: 0.01 });
+  const tracker = new NoteTracker();
   const onsets: number[] = [];
   for (let start = 0; start + WINDOW <= signal.length; start += HOP) {
-    const frame = signal.subarray(start, start + WINDOW);
-    const level = rms(frame);
-    const [frequency, clarity] = level >= 0.01 ? detector.findPitch(frame, SAMPLE_RATE) : [0, 0];
-    const onset = tracker.push({ frequency, clarity, level, time: (start / SAMPLE_RATE) * 1000 });
+    const frame = analyseFrame(signal.subarray(start, start + WINDOW), SAMPLE_RATE, findPitch);
+    const onset = tracker.push({ ...frame, time: (start / SAMPLE_RATE) * 1000 });
     if (onset !== null) onsets.push(onset);
   }
   return onsets;
@@ -35,6 +35,30 @@ describe('pitch helpers', () => {
     expect(judgePlayed(40, 52)).toBe('octave');
     expect(judgePlayed(40, 28)).toBe('octave');
     expect(judgePlayed(40, 41)).toBe('wrong');
+  });
+});
+
+describe('analyseFrame', () => {
+  it('names a clear bass note with its level and peak', () => {
+    const frame = analyseFrame(bassTone(33, 0.2).subarray(0, WINDOW), SAMPLE_RATE, findPitch);
+    expect(frame.midi).toBe(33);
+    expect(Math.abs(frame.cents)).toBeLessThan(10);
+    expect(frame.level).toBeGreaterThan(0.01);
+    expect(frame.peak).toBeGreaterThanOrEqual(frame.level);
+  });
+
+  it('skips detection when quiet, and names no note when unclear', () => {
+    let calls = 0;
+    const counting = (s: Float32Array, r: number) => {
+      calls++;
+      return findPitch(s, r);
+    };
+    expect(analyseFrame(silence(0.1).subarray(0, WINDOW), SAMPLE_RATE, counting)).toMatchObject({
+      midi: null,
+    });
+    expect(calls).toBe(0);
+    const unclear = analyseFrame(bassTone(33, 0.2).subarray(0, WINDOW), SAMPLE_RATE, () => [55, 0.5]);
+    expect(unclear).toMatchObject({ midi: null, frequency: 55, clarity: 0.5 });
   });
 });
 

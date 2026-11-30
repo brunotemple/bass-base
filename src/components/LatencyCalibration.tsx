@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { microphone } from '../audio/mic';
 import { stopMetronome } from '../audio/metronome';
 import { useMicStatus } from '../audio/useMicrophone';
 import { useRhythmTake, type AttackSource } from '../drills/useRhythmTake';
@@ -18,7 +17,7 @@ const BEATS = 8;
  */
 export function LatencyCalibration() {
   const { progress, update } = useProgress();
-  const { status } = useMicStatus();
+  const { status, timing } = useMicStatus();
   const [running, setRunning] = useState<Mode | null>(null);
   const [count, setCount] = useState<string>(' ');
   const [message, setMessage] = useState<string | null>(null);
@@ -82,7 +81,7 @@ export function LatencyCalibration() {
         <button
           type="button"
           className="button button--secondary"
-          disabled={running !== null || status !== 'listening' || !microphone.onsetsAvailable}
+          disabled={running !== null || timing !== 'ready'}
           onClick={() => void calibrate('mic')}
         >
           Calibrate playing

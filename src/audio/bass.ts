@@ -1,4 +1,5 @@
 import type * as ToneModule from 'tone';
+import { appSound } from './appSound';
 
 type Tone = typeof ToneModule;
 
@@ -79,23 +80,7 @@ export interface PlayOptions {
 }
 
 let pendingTimers: number[] = [];
-/** performance.now() until which the app's own sound may still be ringing. */
-let busyUntil = 0;
-const RELEASE_TAIL_MS = 800;
-
-/**
- * True while the app is making sound. The microphone ignores input during
- * this time so it doesn't mistake the app's notes for the learner's.
- */
-export function isAppAudioPlaying(now: number = performance.now()): boolean {
-  return now < busyUntil;
-}
 let pendingFinishes: (() => void)[] = [];
-
-/** Mark the app as making sound until `untilMs` (performance.now() clock) plus the release tail. */
-export function markAppAudio(untilMs: number): void {
-  busyUntil = Math.max(busyUntil, untilMs + RELEASE_TAIL_MS);
-}
 
 /** The sampler note name for a SOUNDING MIDI number, with small speakers mode applied. */
 export function samplerNote(Tone: Tone, midi: number): string {
@@ -106,7 +91,7 @@ export function samplerNote(Tone: Tone, midi: number): string {
 export function stopAll(): void {
   pendingTimers.forEach((id) => window.clearTimeout(id));
   pendingTimers = [];
-  busyUntil = Math.min(busyUntil, performance.now() + RELEASE_TAIL_MS);
+  appSound.stop(performance.now());
   // Settle anything awaiting a sequence that was cut short.
   const finishes = pendingFinishes;
   pendingFinishes = [];
@@ -129,7 +114,7 @@ export async function playSequence(midis: readonly number[], options: PlayOption
   const { Tone, sampler } = await ensureAudio();
   stopAll();
   const start = Tone.now() + 0.05;
-  busyUntil = performance.now() + (0.05 + (midis.length - 1) * gap + duration) * 1000 + RELEASE_TAIL_MS;
+  appSound.mark(performance.now() + (0.05 + (midis.length - 1) * gap + duration) * 1000);
   midis.forEach((midi, i) => {
     const note = samplerNote(Tone, midi);
     sampler.triggerAttackRelease(note, duration, start + i * gap);
@@ -163,7 +148,7 @@ export async function playChord(midis: readonly number[], { arpeggio = false } =
     sampler.triggerAttackRelease(note, 1.8, start + strumAt + i * STRUM_GAP);
   });
   const endSeconds = 0.05 + strumAt + midis.length * STRUM_GAP + 1.8;
-  busyUntil = performance.now() + endSeconds * 1000 + RELEASE_TAIL_MS;
+  appSound.mark(performance.now() + endSeconds * 1000);
   await new Promise<void>((resolve) => {
     pendingFinishes.push(resolve);
     pendingTimers.push(window.setTimeout(resolve, (0.05 + strumAt) * 1000));

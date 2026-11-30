@@ -13,8 +13,10 @@ src/
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps. Chord lessons live in
               chordLessons.ts and are spread into LESSONS.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
-              input: pitch.ts, onset.ts, chord.ts and input.ts (pure, tested) + mic.ts (Web Audio,
-              pitchy, and the onsetWorklet.ts AudioWorklet). fixtures/ holds chords mixed from the samples.
+              input: pitch.ts, onset.ts, chord.ts, input.ts and appSound.ts (pure, tested) + mic.ts
+              (Web Audio, pitchy, and the onsetWorklet.ts AudioWorklet), the `Mic` port it implements
+              (micPort.ts) and the hooks that reach it (useMicrophone.ts). fixtures/ holds chords mixed
+              from the samples.
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
               sync.ts: what syncs to the cloud and how two copies merge (pure, tested).
               routine.ts: the weekly practice plan, day statuses and calendar ticks (pure, tested).
@@ -82,11 +84,17 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `parseRemote`, which drops invalid entries and refuses newer versions. A new collection needs a
   rule in `firestore.rules`, a test in `rules/`, and publishing (see README, "Cloud save").
 - **Audio** starts only from a click (`ensureAudio`). Views treat playback errors as non-fatal.
-- **Microphone.** Drills that support it take `input: 'mic'`; views listen with `useMicNotes` and
-  pass the heard note to `judge` as `{ played }` (octave mistakes are wrong but named). The mic ignores input while
-  `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
-  `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
-  recording through Chromium's fake microphone.
+- **Microphone.** Components reach the mic with `useMic()` and the hooks in `useMicrophone.ts`, never
+  by importing `microphone` from `mic.ts`: the `Mic` port (`micPort.ts`) has two adapters, the Web
+  Audio one (the default) and `ScriptedMic` in `src/test/`, which tests provide with `MicContext` to
+  play notes, onsets and readings into views in jsdom (`drills/micViews.test.tsx`). Drills that
+  support the mic take `input: 'mic'`; views listen with `useMicNotes` and pass the heard note to
+  `judge` as `{ played }` (octave mistakes are wrong but named). Rhythm drills check
+  `useMicStatus().timing` before starting. Playback marks `appSound` (`audio/appSound.ts`), and the
+  mic ignores input while it says the app is playing, so the app's own notes never count as answers.
+  Detection logic (`analyseFrame`, `NoteTracker`) lives in `audio/pitch.ts` and is tested on
+  synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass recording through Chromium's fake
+  microphone.
 - **Chords from the mic.** The drill knows the chord asked for, so `checkChord` in `audio/chord.ts`
   verifies it instead of recognising it: one ~0.7 s spectrum (`CHORD_WINDOW`), each expected note
   needs its own harmonic evidence, and strong notes outside the chord count as wrong. `useMicChord`
@@ -94,7 +102,7 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   mixed from the real samples (`audio/fixtures`); `e2e/chord.spec.ts` strums one through the fake mic.
   The pitch tracker still handles "one note at a time" mode.
 - **Input choice.** The input device and interface input (`inputDeviceId`, `inputChannel`) are
-  device settings; `ProgressProvider` passes them to `microphone.configure`, which restarts listening
+  device settings; `ProgressProvider` passes them to `useMic().configure`, which restarts listening
   when they change. Build getUserMedia constraints with `micConstraints` in `audio/input.ts` so
   speech processing stays off. `e2e/interface.spec.ts` feeds a stereo file with the bass on input 2
   only, to prove the channel choice is honoured.

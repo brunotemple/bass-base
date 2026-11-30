@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { stopAll } from '../audio/bass';
-import { microphone } from '../audio/mic';
 import { playAlong, stopMetronome, type PlayAlong, type PlayAlongOptions } from '../audio/metronome';
 import { MicPanel } from '../components/MicPanel';
 import { RhythmStaff } from '../components/RhythmStaff';
@@ -25,7 +24,7 @@ export function RhythmView({
   onAnswer,
 }: DrillViewProps<RhythmQuestion | ReadPlayQuestion>) {
   const { progress } = useProgress();
-  const { status } = useMicStatus();
+  const { timing } = useMicStatus();
   const mic = question.kind === 'read-play' || question.input === 'mic';
   const [phase, setPhase] = useState<Phase>('ready');
   const [count, setCount] = useState<number | null>(null);
@@ -111,7 +110,7 @@ export function RhythmView({
     }
   };
 
-  const micReady = !mic || (status === 'listening' && microphone.onsetsAvailable);
+  const micReady = !mic || timing === 'ready';
   const busy = phase !== 'ready';
   const prompt =
     question.kind === 'read-play'
@@ -135,7 +134,7 @@ export function RhythmView({
         label={question.kind === 'read-play' ? 'A two-bar line to read and play' : 'A two-bar rhythm to read'}
       />
       {mic && !answered && <MicPanel />}
-      {mic && status === 'listening' && !microphone.onsetsAvailable && (
+      {mic && timing === 'unavailable' && (
         <p className="drill__hint" role="alert">
           This browser can’t time notes from the microphone. Try a recent Chrome, Edge or Firefox, or tap the
           rhythm instead.

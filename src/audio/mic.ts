@@ -1,11 +1,11 @@
 import { PitchDetector } from 'pitchy';
-import { isAppAudioPlaying } from './bass';
+import { appSound, type AppSound } from './appSound';
 import { CHORD_WINDOW } from './chord';
-import { channelIndex, micConstraints, peakOf } from './input';
+import { channelIndex, micConstraints } from './input';
 import { contextToPerformanceMs } from './metronome';
+import type { ChordFrame, InputInfo, InputSettings, Mic, MicReading, MicStatus } from './micPort';
 import { ONSET_PROCESSOR } from './onset';
-import { NoteTracker, nearestNote, rms } from './pitch';
-import type { InputChannel } from '../progress/progress';
+import { NoteTracker, analyseFrame } from './pitch';
 
 /**
  * Microphone pitch detection for checking notes played on a real bass.
@@ -19,46 +19,16 @@ import type { InputChannel } from '../progress/progress';
  * precisely than the 30 ms pitch ticks can.
  */
 
-export type MicStatus = 'idle' | 'requesting' | 'listening' | 'denied' | 'unsupported' | 'error';
-
-export interface MicReading {
-  /** performance.now() when the reading was taken; it covers the last 85 ms or so. */
-  time: number;
-  /** Signal level (RMS), 0 to 1. */
-  level: number;
-  /** Highest absolute sample in the window, 0 to 1; 1 means clipping. */
-  peak: number;
-  /** Nearest note and cents, or null when no clear pitch. */
-  midi: number | null;
-  cents: number;
-  /** True while input is muted because the app is playing. */
-  muted: boolean;
-}
-
 type ReadingListener = (reading: MicReading) => void;
 type NoteListener = (midi: number) => void;
-/** Called with the performance.now() time of a note attack, before latency calibration. */
 type OnsetListener = (timeMs: number) => void;
 type StatusListener = (status: MicStatus) => void;
 
-export interface InputSettings {
-  deviceId: string;
-  channel: InputChannel;
-}
-
-export interface InputInfo {
-  /** Channels the open input delivers: 2 for a two-input interface, usually 1 for a mic. */
-  channelCount: number;
-  /** The saved input isn't connected, so the browser's default input is in use. */
-  deviceMissing: boolean;
-}
-
 const WINDOW = 4096;
 const TICK_MS = 30;
-const MIN_CLARITY = 0.9;
-const MIN_LEVEL = 0.01;
 
-class Microphone {
+/** The Web Audio adapter for `Mic`. Input is ignored while `appSound` says the app is playing. */
+export class Microphone implements Mic {
   status: MicStatus = 'idle';
   private context: AudioContext | null = null;
   private stream: MediaStream | null = null;
@@ -70,7 +40,7 @@ class Microphone {
   private timer: number | undefined;
   private detector = PitchDetector.forFloat32Array(WINDOW);
   private buffer = new Float32Array(WINDOW);
-  private tracker = new NoteTracker({ minClarity: MIN_CLARITY, minLevel: MIN_LEVEL });
+  private tracker = new NoteTracker();
   private readingListeners = new Set<ReadingListener>();
   private noteListeners = new Set<NoteListener>();
   private statusListeners = new Set<StatusListener>();
@@ -79,6 +49,11 @@ class Microphone {
   onsetsAvailable = false;
   private input: InputSettings = { deviceId: '', channel: 'both' };
   info: InputInfo = { channelCount: 1, deviceMissing: false };
+  private readonly appSound: AppSound;
+
+  constructor(sound: AppSound) {
+    this.appSound = sound;
+  }
 
   /** Choose the input; restarts listening if it changed while on. */
   configure(input: InputSettings): void {
@@ -176,7 +151,7 @@ class Microphone {
       node.port.onmessage = (event: MessageEvent<{ time: number }>) => {
         if (!this.context) return;
         const timeMs = contextToPerformanceMs(this.context, event.data.time);
-        if (isAppAudioPlaying(timeMs)) return;
+        if (this.appSound.isPlaying(timeMs)) return;
         this.onsetListeners.forEach((l) => l(timeMs));
       };
       this.onsetNode = node;
@@ -203,7 +178,7 @@ class Microphone {
   private tick() {
     if (!this.analyser || !this.context) return;
     const now = performance.now();
-    if (isAppAudioPlaying(now)) {
+    if (this.appSound.isPlaying(now)) {
       this.tracker.reset();
       this.readingListeners.forEach((l) =>
         l({ time: now, level: 0, peak: 0, midi: null, cents: 0, muted: true }),
@@ -211,18 +186,12 @@ class Microphone {
       return;
     }
     this.analyser.getFloatTimeDomainData(this.buffer);
-    const level = rms(this.buffer);
-    const peak = peakOf(this.buffer);
-    let midi: number | null = null;
-    let cents = 0;
-    let frequency = 0;
-    let clarity = 0;
-    if (level >= MIN_LEVEL) {
-      [frequency, clarity] = this.detector.findPitch(this.buffer, this.context.sampleRate);
-      if (clarity >= MIN_CLARITY && frequency > 0) ({ midi, cents } = nearestNote(frequency));
-    }
+    const frame = analyseFrame(this.buffer, this.context.sampleRate, (samples, rate) =>
+      this.detector.findPitch(samples, rate),
+    );
+    const { level, peak, midi, cents } = frame;
     this.readingListeners.forEach((l) => l({ time: now, level, peak, midi, cents, muted: false }));
-    const onset = this.tracker.push({ frequency, clarity, level, time: now });
+    const onset = this.tracker.push({ ...frame, time: now });
     if (onset !== null) this.noteListeners.forEach((l) => l(onset));
   }
 
@@ -235,8 +204,8 @@ class Microphone {
    * The latest `CHORD_WINDOW` samples (about 0.7 s) for checking a chord, or
    * null when not listening or while the app itself is playing.
    */
-  chordWindow(): { samples: Float32Array; sampleRate: number } | null {
-    if (!this.chordAnalyser || !this.context || isAppAudioPlaying()) return null;
+  chordWindow(): ChordFrame | null {
+    if (!this.chordAnalyser || !this.context || this.appSound.isPlaying(performance.now())) return null;
     this.chordAnalyser.getFloatTimeDomainData(this.chordBuffer);
     return { samples: this.chordBuffer, sampleRate: this.context.sampleRate };
   }
@@ -262,5 +231,8 @@ class Microphone {
   }
 }
 
-/** One shared microphone for the whole app; it stays on until turned off or the page closes. */
-export const microphone = new Microphone();
+/**
+ * One shared microphone for the whole app; it stays on until turned off or the
+ * page closes. Components reach it through `useMic()`.
+ */
+export const microphone = new Microphone(appSound);

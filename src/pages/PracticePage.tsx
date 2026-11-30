@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ensureAudio } from '../audio/bass';
-import { microphone } from '../audio/mic';
+import { useMic } from '../audio/useMicrophone';
 import { DrillRunner } from '../drills/DrillRunner';
 import { drillKey } from '../drills/drillKey';
 import {
@@ -73,6 +73,7 @@ function buildConfig(kind: DrillKind, level: number, scales: ScaleId[], input: A
 
 export function PracticePage() {
   const { progress, update } = useProgress();
+  const mic = useMic();
   const [kind, setKind] = useState<DrillKind>('read-name');
   const [level, setLevel] = useState(1);
   const [scales, setScales] = useState<ScaleId[]>(['major', 'natural-minor']);
@@ -101,8 +102,7 @@ export function PracticePage() {
   const start = () => {
     setRunning(true);
     ensureAudio().catch(() => undefined);
-    if ((input === 'mic' && MIC_DRILLS.includes(kind)) || MIC_ONLY_DRILLS.includes(kind))
-      void microphone.start();
+    if ((input === 'mic' && MIC_DRILLS.includes(kind)) || MIC_ONLY_DRILLS.includes(kind)) void mic.start();
   };
 
   const groups = [...new Set(DRILLS.map((d) => d.group))];

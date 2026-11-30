@@ -1,32 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { checkChord, chordCheckDelays, closerCheck, type ChordCheck } from './chord';
 import { audioInputs, type AudioInput } from './input';
-import { microphone, type InputInfo, type MicReading, type MicStatus } from './mic';
+import { microphone } from './mic';
+import type { InputInfo, Mic, MicReading, MicStatus } from './micPort';
+
+/** The microphone components use: the Web Audio one, unless a test provides another. */
+export const MicContext = createContext<Mic>(microphone);
+
+export function useMic(): Mic {
+  return useContext(MicContext);
+}
+
+/**
+ * Whether the mic can time note attacks, for rhythm drills: 'off' until it is
+ * listening, 'unavailable' when this browser can't run the onset detector.
+ */
+export type MicTiming = 'off' | 'ready' | 'unavailable';
 
 /** Microphone status plus start/stop controls. */
-export function useMicStatus(): { status: MicStatus; start: () => Promise<void>; stop: () => void } {
-  const [status, setStatus] = useState<MicStatus>(microphone.status);
-  useEffect(() => microphone.onStatus(setStatus), []);
-  return { status, start: () => microphone.start(), stop: () => microphone.stop() };
+export function useMicStatus(): {
+  status: MicStatus;
+  timing: MicTiming;
+  start: () => Promise<void>;
+  stop: () => void;
+} {
+  const mic = useMic();
+  const [status, setStatus] = useState<MicStatus>(mic.status);
+  useEffect(() => mic.onStatus(setStatus), [mic]);
+  const timing: MicTiming = status !== 'listening' ? 'off' : mic.onsetsAvailable ? 'ready' : 'unavailable';
+  return { status, timing, start: () => mic.start(), stop: () => mic.stop() };
 }
 
 /** The latest level and pitch reading, updated about 30 times a second. */
 export function useMicReading(): MicReading | null {
+  const mic = useMic();
   const [reading, setReading] = useState<MicReading | null>(null);
-  useEffect(() => microphone.onReading(setReading), []);
+  useEffect(() => mic.onReading(setReading), [mic]);
   return reading;
 }
 
 /** Call `onNote` with the MIDI number of each note played, while `enabled`. */
 export function useMicNotes(onNote: (midi: number) => void, enabled: boolean): void {
+  const mic = useMic();
   const callback = useRef(onNote);
   useEffect(() => {
     callback.current = onNote;
   });
   useEffect(() => {
     if (!enabled) return;
-    return microphone.onNote((midi) => callback.current(midi));
-  }, [enabled]);
+    return mic.onNote((midi) => callback.current(midi));
+  }, [mic, enabled]);
 }
 
 /** Level jump that counts as a strum when the onset worklet isn't available. */
@@ -40,6 +63,7 @@ const QUIET_LEVEL = 0.01;
  * the closest one. A new strum starts over.
  */
 export function useMicChord(expected: readonly number[] | null, onResult: (check: ChordCheck) => void): void {
+  const mic = useMic();
   const callback = useRef(onResult);
   useEffect(() => {
     callback.current = onResult;
@@ -55,12 +79,12 @@ export function useMicChord(expected: readonly number[] | null, onResult: (check
     };
     const strummed = () => {
       cancel();
-      const delays = chordCheckDelays(microphone.sampleRate);
+      const delays = chordCheckDelays(mic.sampleRate);
       let closest: ChordCheck | null = null;
       delays.forEach((delay, i) => {
         timers.push(
           window.setTimeout(() => {
-            const frame = microphone.chordWindow();
+            const frame = mic.chordWindow();
             if (!frame) return;
             const check = checkChord(frame.samples, frame.sampleRate, notes);
             closest = closest ? closerCheck(closest, check) : check;
@@ -73,10 +97,10 @@ export function useMicChord(expected: readonly number[] | null, onResult: (check
       });
     };
     let quiet = true;
-    const offOnset = microphone.onsetsAvailable ? microphone.onOnset(strummed) : () => undefined;
-    const offReading = microphone.onsetsAvailable
+    const offOnset = mic.onsetsAvailable ? mic.onOnset(strummed) : () => undefined;
+    const offReading = mic.onsetsAvailable
       ? () => undefined
-      : microphone.onReading((r) => {
+      : mic.onReading((r) => {
           if (quiet && r.level >= STRUM_LEVEL) strummed();
           quiet = r.level < QUIET_LEVEL;
         });
@@ -85,13 +109,14 @@ export function useMicChord(expected: readonly number[] | null, onResult: (check
       offOnset();
       offReading();
     };
-  }, [key]);
+  }, [mic, key]);
 }
 
 /** Channel count and fallback state of the open input; refreshed whenever the mic starts. */
 export function useMicInputInfo(): InputInfo {
-  const [info, setInfo] = useState<InputInfo>(microphone.info);
-  useEffect(() => microphone.onStatus(() => setInfo(microphone.info)), []);
+  const mic = useMic();
+  const [info, setInfo] = useState<InputInfo>(mic.info);
+  useEffect(() => mic.onStatus(() => setInfo(mic.info)), [mic]);
   return info;
 }
 
@@ -100,6 +125,7 @@ export function useMicInputInfo(): InputInfo {
  * allowed, so the list refreshes when listening starts and when devices change.
  */
 export function useAudioInputs(): AudioInput[] {
+  const mic = useMic();
   const [inputs, setInputs] = useState<AudioInput[]>([]);
   useEffect(() => {
     const devices = typeof navigator === 'undefined' ? undefined : navigator.mediaDevices;
@@ -115,12 +141,12 @@ export function useAudioInputs(): AudioInput[] {
     };
     refresh();
     devices.addEventListener?.('devicechange', refresh);
-    const offStatus = microphone.onStatus((status) => status === 'listening' && refresh());
+    const offStatus = mic.onStatus((status) => status === 'listening' && refresh());
     return () => {
       cancelled = true;
       devices.removeEventListener?.('devicechange', refresh);
       offStatus();
     };
-  }, []);
+  }, [mic]);
   return inputs;
 }
