@@ -22,9 +22,13 @@ src/
               CloudProvider and useCloud.
   components/ Shared UI: Staff and RhythmStaff (VexFlow), Fretboard (SVG), BassPicker, NamePad, PlayButton,
               MicPanel, InputSettings, LatencyCalibration, AccountMenu, Layout.
+  components/ui/  shadcn/ui components, added with the shadcn CLI (see "Styling").
+  lib/        utils.ts for shadcn/ui (re-exports `cn`).
   pages/      One component per route.
 e2e/          Playwright tests.
 rules/        Firestore security rules tests (`pnpm test:rules`, runs in the emulator).
+.agents/, .claude/, .github/skills/, .codex/  Agent skills installed with their own tools (impeccable, find-skills,
+              improve-codebase-architecture; see skills-lock.json). Kept as installed: Prettier and oxlint skip them.
 public/samples/  Bass samples (CC BY 3.0, see README credits).
 src/test/   Test setup and synthetic signals (signals.ts) shared by detection tests.
 ```
@@ -104,6 +108,16 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   Monday-first week over `settings.practiceDays` (at most five weekdays, a device setting). Ticks and
   ratings are `Mark`s with the time they changed; change them only with `setBlockDone` / `setRating`,
   which keep that time moving forward, so the latest change wins when devices merge.
+- **Styling.** Today's look lives in `index.css` (plain CSS, `--app-*` and other custom properties,
+  light and dark through `prefers-color-scheme`). Tailwind v4 and shadcn/ui are set up in
+  `tailwind.css` as the base for the coming redesign. Tailwind loads WITHOUT its preflight reset,
+  so `index.css` renders as before; turn preflight on with the redesign, since shadcn/ui components
+  assume it. The app's colour, border and radius
+  variables are named `--app-*` so they don't clash with shadcn/ui's `--accent`, `--muted`, `--border`
+  and `--radius`. shadcn/ui uses Radix and the "Nova" preset as a placeholder (`components.json`),
+  and switches dark mode with a `.dark` class, not the media query. Add components with
+  `pnpm dlx shadcn@latest add <name>`; they land in `components/ui/` and import from `@/` (= `src/`).
+  The Geist font comes with the preset but nothing uses it yet, and fonts aren't precached for offline.
 - **Accessibility.** Every interactive element is reachable by keyboard and has a name. Staff labels
   must not reveal quiz answers. Touch targets are at least 44px.
 - **Formatting and checks.** Prettier (`pnpm format`), oxlint, `tsc` in strict mode. CI runs all of
