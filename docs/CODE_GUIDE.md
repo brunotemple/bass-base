@@ -7,13 +7,16 @@ src/
   music/      Pure music theory: notes and spelling, intervals, scales, chords and chord shapes
               (chords.ts), fretboard, staff positions, rhythm (bars, onsets, timing grades). No React,
               no audio. Fully unit tested.
-  drills/     Question generators (questions.ts, pure), difficulty levels, and one React view per
-              drill kind. DrillRunner runs a sequence of questions and keeps score.
+  drills/     Question generators (questions.ts, pure), judging answers (judge.ts, pure), difficulty
+              levels, the catalogue of drill kinds (catalogue.ts), and one React view per drill kind.
+              DrillRunner runs a sequence of questions and keeps score.
   lessons/    The curriculum as data: lessons made of "explain" and "drill" steps. Chord lessons live in
               chordLessons.ts and are spread into LESSONS.
   audio/      Tone.js sampler playback (lazy, after a user gesture), the metronome, and microphone
-              input: pitch.ts, onset.ts, chord.ts and input.ts (pure, tested) + mic.ts (Web Audio,
-              pitchy, and the onsetWorklet.ts AudioWorklet). fixtures/ holds chords mixed from the samples.
+              input: pitch.ts, onset.ts, chord.ts, input.ts and appSound.ts (pure, tested) + mic.ts
+              (Web Audio, pitchy, and the onsetWorklet.ts AudioWorklet), the `Mic` port it implements
+              (micPort.ts) and the hooks that reach it (useMicrophone.ts). fixtures/ holds chords mixed
+              from the samples.
   progress/   Progress model (pure functions) and the React context that saves it to localStorage.
               sync.ts: what syncs to the cloud and how two copies merge (pure, tested).
               routine.ts: the weekly practice plan, day statuses and calendar ticks (pure, tested).
@@ -54,13 +57,21 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `music/fretboard.ts`, never with a bare `+ 12`.
 - **Spelling matters.** Use `SpelledNote` / `PitchName` wherever a note is shown, so B♭ and A♯ stay
   distinct. Build scales with `buildScale`, which spells by letter.
-- **Keep logic pure.** Anything that can be a pure function lives in `music/`, `drills/questions.ts`
-  or `progress/progress.ts` and gets a unit test. Components stay thin.
+- **Keep logic pure.** Anything that can be a pure function lives in `music/`, `drills/questions.ts`,
+  `drills/judge.ts` or `progress/progress.ts` and gets a unit test. Components stay thin.
+- **Judging answers.** Whether an answer is right, and the feedback text, come from `drills/judge.ts`:
+  `judge(question, answer)` for drills answered once, the run reducers (`playScaleNote`,
+  `playShapeNote`, `strumShape`) for drills answered note by note, and `gradeRhythm` for rhythm lines.
+  Views collect the answer and render the verdict; they don't decide correctness or write feedback.
 - **Randomness is injected.** Generators take an `Rng`; tests use `seededRng`.
 - **New drill kind:** add it to `DrillConfig` and `Question` in `drills/questions.ts`, a case in
-  `createQuestion`, a view taking `DrillViewProps`, a case in `DrillRunner`, and an entry on the
-  practice page. Add generator invariants to `questions.test.ts`.
+  `createQuestion`, its answer in `judge.ts`, a view taking `DrillViewProps`, a case in `DrillRunner`,
+  and an entry in `DRILL_CATALOGUE` (`drills/catalogue.ts`: name, group, levels, and whether it is
+  tapped, played or either). tsc flags each of these that's missing. Add generator invariants to
+  `questions.test.ts` and judging cases to `judge.test.ts`; `catalogue.test.ts` checks every level and
+  input the practice page can pick. Ask `usesMic(config)` rather than listing kinds that use the mic.
 - **New lesson:** add it to `LESSONS` in `lessons/curriculum.ts`; `curriculum.test.ts` validates it.
+  Whether a lesson is passed comes from `lessonOutcome` there, never from a page.
   Check every fret position and pitch in the text against the fretboard.
 - **Storage** goes through `progress/progress.ts` only, wrapped in try/catch. Bump `version` and
   migrate in `loadProgress` when the shape changes incompatibly. Bump `SYNC_VERSION` in
@@ -76,11 +87,17 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `parseRemote`, which drops invalid entries and refuses newer versions. A new collection needs a
   rule in `firestore.rules`, a test in `rules/`, and publishing (see README, "Cloud save").
 - **Audio** starts only from a click (`ensureAudio`). Views treat playback errors as non-fatal.
-- **Microphone.** Drills that support it take `input: 'mic'`; views listen with `useMicNotes` and
-  grade with `judgePlayed` (octave mistakes are wrong but named). The mic ignores input while
-  `isAppAudioPlaying()`, so the app's own notes never count as answers. Detection logic lives in
-  `audio/pitch.ts` and is tested on synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass
-  recording through Chromium's fake microphone.
+- **Microphone.** Components reach the mic with `useMic()` and the hooks in `useMicrophone.ts`, never
+  by importing `microphone` from `mic.ts`: the `Mic` port (`micPort.ts`) has two adapters, the Web
+  Audio one (the default) and `ScriptedMic` in `src/test/`, which tests provide with `MicContext` to
+  play notes, onsets and readings into views in jsdom (`drills/micViews.test.tsx`). Drills that
+  support the mic take `input: 'mic'`; views listen with `useMicNotes` and pass the heard note to
+  `judge` as `{ played }` (octave mistakes are wrong but named). Rhythm drills check
+  `useMicStatus().timing` before starting. Playback marks `appSound` (`audio/appSound.ts`), and the
+  mic ignores input while it says the app is playing, so the app's own notes never count as answers.
+  Detection logic (`analyseFrame`, `NoteTracker`) lives in `audio/pitch.ts` and is tested on
+  synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass recording through Chromium's fake
+  microphone.
 - **Chords from the mic.** The drill knows the chord asked for, so `checkChord` in `audio/chord.ts`
   verifies it instead of recognising it: one ~0.7 s spectrum (`CHORD_WINDOW`), each expected note
   needs its own harmonic evidence, and strong notes outside the chord count as wrong. `useMicChord`
@@ -88,7 +105,7 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   mixed from the real samples (`audio/fixtures`); `e2e/chord.spec.ts` strums one through the fake mic.
   The pitch tracker still handles "one note at a time" mode.
 - **Input choice.** The input device and interface input (`inputDeviceId`, `inputChannel`) are
-  device settings; `ProgressProvider` passes them to `microphone.configure`, which restarts listening
+  device settings; `ProgressProvider` passes them to `useMic().configure`, which restarts listening
   when they change. Build getUserMedia constraints with `micConstraints` in `audio/input.ts` so
   speech processing stays off. `e2e/interface.spec.ts` feeds a stereo file with the bass on input 2
   only, to prove the channel choice is honoured.
@@ -96,8 +113,11 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `music/rhythm.ts`, so every bar fills 4/4 and beams stay inside a beat. Write examples with
   `parseRhythm` (`"q. 8 | 8 8~ 8 8 h"`). All times compared in grading are on the `performance.now()`
   clock: `playAlong` in `audio/metronome.ts` converts audio-context times, taps use the event's
-  `timeStamp`, and mic onsets come from the worklet. Subtract the saved `tapLatencyMs` / `micLatencyMs`
-  before grading with `gradeRhythm`.
+  `timeStamp`, and mic onsets come from the worklet. Record a rhythm with `useRhythmTake` (taps and
+  Space, or mic onsets and readings, feed a `TakeRecorder` in `drills/rhythmTake.ts`), then grade
+  `toAttempt(take, latency)` with `gradeRhythm`: `toAttempt` subtracts the saved `tapLatencyMs` /
+  `micLatencyMs` and names each played note from the readings after its raw attack time. Calibration
+  passes the take to `estimateLatency`. Tests drive `TakeRecorder` with a fake play-along.
 - **Metronome click vs. the mic.** Clicks are smooth 5–6 kHz tones and don't mute the mic.
   `OnsetDetector` listens below 400 Hz and at 1–2 kHz, so the click stays out; keep it that way
   (a 2.5 kHz click was measured leaking into the 1–2 kHz band and firing). Onset detection is

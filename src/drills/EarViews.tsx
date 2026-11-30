@@ -11,19 +11,12 @@ import {
   type FretPosition,
 } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
-import { scaleSemitones, scaleType } from '../music/scales';
-import { intervalBySemitones } from '../music/intervals';
-import {
-  isFretAnswerCorrect,
-  type EarFretQuestion,
-  type IntervalQuestion,
-  type ScaleQualityQuestion,
-} from './questions';
+import { scaleSemitones, scaleType, type ScaleId } from '../music/scales';
+import type { EarFretQuestion, IntervalQuestion, ScaleQualityQuestion } from './questions';
+import { judge, type NeckAnswer } from './judge';
 import type { DrillViewProps } from './types';
-import { judgePlayed } from '../audio/pitch';
 import { useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
-import { pitchLabel, spellMidi } from '../music/notes';
 
 /** Play once when the question appears; the learner can replay with the button. */
 function useAutoPlay(play: () => Promise<void>) {
@@ -31,12 +24,6 @@ function useAutoPlay(play: () => Promise<void>) {
     play().catch(() => undefined);
     return () => stopAll();
   }, [play]);
-}
-
-/** "a minor 3rd", "an octave". */
-function withArticle(name: string): string {
-  const lower = name.toLowerCase();
-  return `${/^[aeiou]/.test(lower) ? 'an' : 'a'} ${lower}`;
 }
 
 export function IntervalView({ question, answered, onAnswer }: DrillViewProps<IntervalQuestion>) {
@@ -48,16 +35,8 @@ export function IntervalView({ question, answered, onAnswer }: DrillViewProps<In
 
   const handlePick = (semitones: number) => {
     if (answered) return;
-    const picked = intervalBySemitones(semitones);
-    const frets = `${interval.semitones} fret${interval.semitones === 1 ? '' : 's'}`;
-    if (semitones === interval.semitones) {
-      onAnswer(true, `Yes, ${withArticle(interval.name)} ${direction}. That's ${frets} apart on one string.`);
-    } else {
-      onAnswer(
-        false,
-        `You picked ${picked.name.toLowerCase()}. It was ${withArticle(interval.name)} ${direction} (${frets}).`,
-      );
-    }
+    const verdict = judge(question, semitones);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   // After answering, show both notes on the neck so the sound links to a shape.
@@ -109,15 +88,10 @@ export function ScaleQualityView({ question, answered, onAnswer }: DrillViewProp
   }, [rootMidi, scale]);
   useAutoPlay(play);
 
-  const type = scaleType(scale);
-  const handlePick = (id: typeof scale) => {
+  const handlePick = (id: ScaleId) => {
     if (answered) return;
-    if (id === scale) onAnswer(true, `Yes, ${type.name.toLowerCase()}: ${type.degrees.join(' ')}.`);
-    else
-      onAnswer(
-        false,
-        `You picked ${scaleType(id).name.toLowerCase()}. It was ${type.name.toLowerCase()}: ${type.degrees.join(' ')}.`,
-      );
+    const verdict = judge(question, id);
+    if (verdict) onAnswer(verdict.correct, verdict.text);
   };
 
   return (
@@ -145,41 +119,29 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
   const bass = useBass();
   const { root, targetMidi } = question;
   const rootMidi = midiAt(root);
-  const [picked, setPicked] = useState<FretPosition | null>(null);
+  /** A tapped position that was wrong, to mark once answered. */
+  const [wrongTap, setWrongTap] = useState<FretPosition | null>(null);
   const play = useCallback(() => playSequence([rootMidi, targetMidi], { gap: 0.9 }), [rootMidi, targetMidi]);
   useAutoPlay(play);
 
   const mic = question.input === 'mic';
-  const interval = intervalBySemitones(targetMidi - rootMidi).name.toLowerCase();
 
-  const handleSelect = (pos: FretPosition) => {
+  const answer = (given: NeckAnswer) => {
     if (answered) return;
-    setPicked(pos);
-    if (isFretAnswerCorrect(question, pos)) onAnswer(true, `Nice, that's the ${interval} above the root.`);
-    else onAnswer(false, `Not quite. The note was the ${interval} above the root (shown in green).`);
+    const verdict = judge(question, given, bass);
+    if (!verdict) return;
+    if ('tapped' in given && !verdict.correct) setWrongTap(given.tapped);
+    onAnswer(verdict.correct, verdict.text);
   };
 
-  useMicNotes((played) => {
-    if (answered) return;
-    // Playing the root to get your bearings doesn't count as an answer.
-    if (played === rootMidi && targetMidi !== rootMidi) return;
-    const verdict = judgePlayed(targetMidi, played);
-    if (verdict === 'correct') onAnswer(true, `Nice, you played the ${interval} above the root.`);
-    else if (verdict === 'octave')
-      onAnswer(false, `Right note, wrong octave. It was the ${interval} above the root (shown in green).`);
-    else
-      onAnswer(
-        false,
-        `You played ${pitchLabel(spellMidi(played))}. It was the ${interval} above the root (shown in green).`,
-      );
-  }, mic && !answered);
+  useMicNotes((played) => answer({ played }), mic && !answered);
 
   const markers: FretMarker[] = [{ ...root, tone: 'root', label: 'R' }];
   if (answered) {
     positionsOf(targetMidi, bass)
       .filter((p) => !samePosition(p, root))
       .forEach((p) => markers.push({ ...p, tone: 'correct' }));
-    if (picked && !isFretAnswerCorrect(question, picked)) markers.push({ ...picked, tone: 'wrong' });
+    if (wrongTap) markers.push({ ...wrongTap, tone: 'wrong' });
   }
 
   return (
@@ -192,7 +154,7 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
       {mic && !answered && <MicPanel />}
       <Fretboard
         markers={markers}
-        onSelect={mic ? undefined : handleSelect}
+        onSelect={mic ? undefined : (pos) => answer({ tapped: pos })}
         disabled={answered}
         label={
           mic

@@ -1,4 +1,5 @@
-import { ensureAudio, markAppAudio, samplerNote } from './bass';
+import { appSound } from './appSound';
+import { ensureAudio, samplerNote } from './bass';
 
 /**
  * Metronome and timed playback for rhythm drills.
@@ -120,7 +121,7 @@ export async function playAlong(options: PlayAlongOptions): Promise<PlayAlong> {
   });
   if (notes.length > 0) {
     const last = Math.max(...notes.map((n) => n.beat + n.beats));
-    markAppAudio(contextToPerformanceMs(context, lineStart + last * beat));
+    appSound.mark(contextToPerformanceMs(context, lineStart + last * beat));
   }
 
   const startMs = contextToPerformanceMs(context, lineStart);
