@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, PASS_SCORE, SKILLS, lessonOutcome, lessonsFor } from './curriculum';
 import { createQuestion } from '../drills/questions';
+import { usesMic } from '../drills/catalogue';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
 import { BEATS_PER_BAR, parseRhythm, totalBeats } from '../music/rhythm';
@@ -55,6 +56,16 @@ describe('curriculum', () => {
         });
       }
     }
+  });
+});
+
+describe('reading lessons', () => {
+  it('have the notes found on the neck played on the bass, not tapped', () => {
+    const neckSteps = lessonsFor('reading').flatMap((l) =>
+      l.steps.filter((s) => s.kind === 'drill' && s.config.kind === 'read-fret'),
+    );
+    expect(neckSteps.length).toBeGreaterThan(0);
+    for (const step of neckSteps) expect(step.kind === 'drill' && usesMic(step.config)).toBe(true);
   });
 });
 

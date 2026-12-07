@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DrillRunner } from './DrillRunner';
 import { createQuestion, soundingOf, type DrillConfig, type Question } from './questions';
@@ -72,6 +72,25 @@ describe('drills answered by playing into the mic', () => {
     });
     for (const midi of question.midis.slice(1)) act(() => mic.play(midi));
     expect(feedback()).toHaveTextContent(/Correct.*Clean run!/);
+  });
+
+  it('reading: the neck is hidden while the mic listens', () => {
+    renderDrill({ kind: 'read-fret', level: 1, input: 'mic' });
+    expect(screen.queryByRole('button', { name: 'D string, open' })).toBeNull();
+  });
+
+  it('reading: tapping stands in while the mic is blocked, and stops when it listens', () => {
+    const { mic } = renderDrill(
+      { kind: 'read-fret', level: 1, input: 'mic' },
+      new ScriptedMic({ status: 'denied' }),
+    );
+    expect(screen.getByText(/tap the note on the neck instead/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'D string, open' })).toBeEnabled();
+    act(() => mic.setStatus('listening'));
+    expect(screen.queryByRole('button', { name: 'D string, open' })).toBeNull();
+    act(() => mic.setStatus('error'));
+    fireEvent.click(screen.getByRole('button', { name: 'D string, open' }));
+    expect(feedback()).toBeInTheDocument();
   });
 
   it('stops listening once answered', () => {

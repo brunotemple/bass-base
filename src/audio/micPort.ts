@@ -8,6 +8,11 @@ import type { InputChannel } from '../progress/progress';
 
 export type MicStatus = 'idle' | 'requesting' | 'listening' | 'denied' | 'unsupported' | 'error';
 
+/** True when the mic can't be used (blocked, missing or failed), so a drill should offer tapping instead. */
+export function micUnavailable(status: MicStatus): boolean {
+  return status === 'denied' || status === 'unsupported' || status === 'error';
+}
+
 export interface MicReading {
   /** performance.now() when the reading was taken; it covers the last 85 ms or so. */
   time: number;

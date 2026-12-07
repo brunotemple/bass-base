@@ -34,3 +34,18 @@ test('a rhythm drill times attacks from the microphone', async ({ page }) => {
     timeout: 20_000,
   });
 });
+
+test('a reading lesson hears the note on the neck instead of asking for a tap', async ({ page }) => {
+  await page.goto('/#/lesson/reading-4');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  for (let i = 0; i < 8; i++) {
+    await page.getByRole('button', { name: 'E', exact: true }).click();
+    await page.getByRole('button', { name: i === 7 ? 'See results' : 'Next' }).click();
+  }
+  await expect(page.getByRole('heading', { name: 'Play them on your bass' })).toBeVisible();
+  await expect(page.getByText('Play this note on your bass.')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'D string, open' })).toHaveCount(0);
+  // The mic was turned on by Start lesson: hearing A♯1 must produce a verdict.
+  await expect(page.getByRole('status')).toBeVisible({ timeout: 10_000 });
+});

@@ -8,6 +8,8 @@ import { RhythmStaff } from '../components/RhythmStaff';
 import { Staff } from '../components/Staff';
 import { playAlong } from '../audio/metronome';
 import { DrillRunner, type DrillScore } from '../drills/DrillRunner';
+import { usesMic } from '../drills/catalogue';
+import { useMic } from '../audio/useMicrophone';
 import {
   PASS_SCORE,
   lessonById,
@@ -49,9 +51,13 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
       lesson.steps.filter((s) => s.kind !== 'explain' || !s.needsString || hasString(bass, s.needsString)),
     [lesson.steps, bass],
   );
+  const mic = useMic();
+  const listens = steps.some((s) => s.kind === 'drill' && usesMic(s.config));
 
   const start = async () => {
     setPhase({ kind: 'step', index: 0 });
+    // Ask for the microphone inside the click, so it is listening by the time a step needs it.
+    if (listens) void mic.start();
     try {
       // Unlock audio inside the click and preload samples for the drills.
       await ensureAudio();
@@ -123,6 +129,11 @@ function LessonPlayer({ lesson }: { lesson: Lesson }) {
             {steps.length} steps · {lessonQuestionCount(lesson)} questions · pass with{' '}
             {Math.round(PASS_SCORE * 100)}%
           </p>
+          {listens && (
+            <p className="muted lesson__bass">
+              Have your bass ready: you answer some questions by playing them.
+            </p>
+          )}
           <button type="button" className="button button--primary button--large" onClick={start}>
             Start lesson
           </button>
