@@ -5,7 +5,7 @@ import { PlayButton } from '../components/PlayButton';
 import { Staff } from '../components/Staff';
 import { playChord, playNote, stopAll } from '../audio/bass';
 import type { ChordCheck } from '../audio/chord';
-import { useMicChord, useMicNotes } from '../audio/useMicrophone';
+import { useListening, useMicChord, useMicNotes } from '../audio/useMicrophone';
 import { chordSymbol, chordType, voicing, type ChordId, type DiatonicChord } from '../music/chords';
 import { midiAt, stringName, type FretPosition } from '../music/fretboard';
 import { pitchLabel, pitchSpokenLabel, samePitchName, type PitchName } from '../music/notes';
@@ -152,7 +152,7 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
   const { shape, root, chord } = question;
   const symbol = chordSymbol(root, chord);
   const v = voicing(question.voicing);
-  const mic = question.input === 'mic';
+  const mic = useListening(question.input === 'mic');
   const [micMode, setMicMode] = useState<MicMode>('chord');
   const [run, setRun] = useState(startShapeRun);
   const wrongTimer = useRef<number | undefined>(undefined);
@@ -232,6 +232,9 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
           </p>
           <MicPanel />
         </>
+      )}
+      {question.input === 'mic' && !mic && !answered && (
+        <MicPanel tapInstead="Until the microphone works, tap each note of the shape on the neck instead." />
       )}
       {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">

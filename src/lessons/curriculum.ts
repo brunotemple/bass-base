@@ -374,7 +374,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the major scale',
-        config: { kind: 'scale-build', scales: ['major'] },
+        config: { kind: 'scale-build', scales: ['major'], input: 'mic' },
         questions: 3,
       },
       {
@@ -403,7 +403,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play natural minor',
-        config: { kind: 'scale-build', scales: ['natural-minor'] },
+        config: { kind: 'scale-build', scales: ['natural-minor'], input: 'mic' },
         questions: 3,
       },
       {
@@ -440,7 +440,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the pentatonics',
-        config: { kind: 'scale-build', scales: ['major-pentatonic', 'minor-pentatonic'] },
+        config: { kind: 'scale-build', scales: ['major-pentatonic', 'minor-pentatonic'], input: 'mic' },
         questions: 4,
       },
       {
@@ -469,7 +469,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play them',
-        config: { kind: 'scale-build', scales: ['blues', 'dorian', 'mixolydian'] },
+        config: { kind: 'scale-build', scales: ['blues', 'dorian', 'mixolydian'], input: 'mic' },
         questions: 4,
       },
       {

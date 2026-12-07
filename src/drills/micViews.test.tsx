@@ -93,6 +93,21 @@ describe('drills answered by playing into the mic', () => {
     expect(feedback()).toBeInTheDocument();
   });
 
+  it('scale: tapping stands in while the mic is blocked', () => {
+    renderDrill(
+      { kind: 'scale-build', scales: ['major'], input: 'mic' },
+      new ScriptedMic({ status: 'unsupported' }),
+    );
+    expect(screen.getByText(/tap each note on the neck instead/)).toBeInTheDocument();
+    expect(screen.getByText(/Tap each note in order/)).toBeInTheDocument();
+  });
+
+  it('chord: tapping stands in while the mic is blocked', () => {
+    renderDrill({ kind: 'chord-shape', level: 1, input: 'mic' }, new ScriptedMic({ status: 'denied' }));
+    expect(screen.getByText(/tap each note of the shape on the neck instead/)).toBeInTheDocument();
+    expect(screen.queryByRole('radiogroup', { name: 'The mic listens for' })).toBeNull();
+  });
+
   it('stops listening once answered', () => {
     const { mic, question, view } = renderDrill({ kind: 'read-fret', level: 1, input: 'mic' });
     act(() => mic.play(soundingOf(question.note)));

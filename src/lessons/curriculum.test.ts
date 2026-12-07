@@ -59,13 +59,17 @@ describe('curriculum', () => {
   });
 });
 
-describe('reading lessons', () => {
-  it('have the notes found on the neck played on the bass, not tapped', () => {
-    const neckSteps = lessonsFor('reading').flatMap((l) =>
-      l.steps.filter((s) => s.kind === 'drill' && s.config.kind === 'read-fret'),
+describe('lessons played on the bass', () => {
+  it.each([
+    ['reading', 'read-fret'],
+    ['scales', 'scale-build'],
+    ['chords', 'chord-shape'],
+  ] as const)('%s lessons have %s steps played, not tapped', (skill, kind) => {
+    const steps = lessonsFor(skill).flatMap((l) =>
+      l.steps.filter((s) => s.kind === 'drill' && s.config.kind === kind),
     );
-    expect(neckSteps.length).toBeGreaterThan(0);
-    for (const step of neckSteps) expect(step.kind === 'drill' && usesMic(step.config)).toBe(true);
+    expect(steps.length).toBeGreaterThan(0);
+    for (const step of steps) expect(step.kind === 'drill' && usesMic(step.config)).toBe(true);
   });
 });
 

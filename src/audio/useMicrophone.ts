@@ -2,7 +2,7 @@ import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { checkChord, chordCheckDelays, closerCheck, type ChordCheck } from './chord';
 import { audioInputs, type AudioInput } from './input';
 import { microphone } from './mic';
-import type { InputInfo, Mic, MicReading, MicStatus } from './micPort';
+import { micUnavailable, type InputInfo, type Mic, type MicReading, type MicStatus } from './micPort';
 
 /** The microphone components use: the Web Audio one, unless a test provides another. */
 export const MicContext = createContext<Mic>(microphone);
@@ -29,6 +29,16 @@ export function useMicStatus(): {
   useEffect(() => mic.onStatus(setStatus), [mic]);
   const timing: MicTiming = status !== 'listening' ? 'off' : mic.onsetsAvailable ? 'ready' : 'unavailable';
   return { status, timing, start: () => mic.start(), stop: () => mic.stop() };
+}
+
+/**
+ * Whether a drill asked to be played (`wanted`) listens to the mic now: not
+ * while the mic is blocked, missing or failed, when tapping stands in so the
+ * drill never gets stuck.
+ */
+export function useListening(wanted: boolean): boolean {
+  const { status } = useMicStatus();
+  return wanted && !micUnavailable(status);
 }
 
 /** The latest level and pitch reading, updated about 30 times a second. */

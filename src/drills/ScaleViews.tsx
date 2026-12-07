@@ -3,7 +3,7 @@ import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { Staff } from '../components/Staff';
 import { playNote } from '../audio/bass';
 import { pitchLabel, pitchSpokenLabel, samePitchName, type PitchName } from '../music/notes';
-import { useMicNotes } from '../audio/useMicrophone';
+import { useListening, useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
 import { STANDARD_STRINGS, fingeringFor, midiAt, positionsOf, type FretPosition } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
@@ -53,7 +53,7 @@ export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps
 export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<ScaleBuildQuestion>) {
   const type = scaleType(question.scale);
   const scaleName = `${pitchLabel(question.root)} ${type.name.toLowerCase()}`;
-  const mic = question.input === 'mic';
+  const mic = useListening(question.input === 'mic');
   const bass = useBass();
   // Same shapes as on a 4-string: a 5-string's low B is left out.
   const fingering = useMemo(
@@ -112,7 +112,9 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
         Next: degree <strong>{run.step < question.midis.length ? degreeLabel(run.step) : '✓'}</strong> ·
         Formula {type.degrees.join(' ')} 8
       </p>
-      {mic && !answered && <MicPanel />}
+      {question.input === 'mic' && !answered && (
+        <MicPanel tapInstead="Until the microphone works, tap each note on the neck instead." />
+      )}
       {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">
           {run.message}

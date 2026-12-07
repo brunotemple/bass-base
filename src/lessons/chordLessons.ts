@@ -131,7 +131,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the triad',
-        config: { kind: 'chord-shape', level: 1 },
+        config: { kind: 'chord-shape', level: 1, input: 'mic' },
         questions: 8,
       },
     ],
@@ -190,7 +190,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play triads and inversions',
-        config: { kind: 'chord-shape', level: 2 },
+        config: { kind: 'chord-shape', level: 2, input: 'mic' },
         questions: 10,
       },
     ],
@@ -303,7 +303,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play closed 7th chords',
-        config: { kind: 'chord-shape', level: 3 },
+        config: { kind: 'chord-shape', level: 3, input: 'mic' },
         questions: 10,
       },
     ],
@@ -350,13 +350,13 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play open 7th chords',
-        config: { kind: 'chord-shape', level: 4 },
+        config: { kind: 'chord-shape', level: 4, input: 'mic' },
         questions: 6,
       },
       {
         kind: 'drill',
         title: 'Mix closed and open',
-        config: { kind: 'chord-shape', level: 5 },
+        config: { kind: 'chord-shape', level: 5, input: 'mic' },
         questions: 8,
       },
     ],
@@ -414,7 +414,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Just the guide tones',
-        config: { kind: 'chord-shape', level: 8 },
+        config: { kind: 'chord-shape', level: 8, input: 'mic' },
         questions: 6,
       },
       {
@@ -426,7 +426,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Closed and open shapes',
-        config: { kind: 'chord-shape', level: 5 },
+        config: { kind: 'chord-shape', level: 5, input: 'mic' },
         questions: 8,
       },
     ],
@@ -489,8 +489,18 @@ export const CHORD_LESSONS: readonly Lesson[] = [
         ],
         play: [43, 47, 45, 48, 47, 50, 48, 52],
       },
-      { kind: 'drill', title: 'Play tenths', config: { kind: 'chord-shape', level: 6 }, questions: 6 },
-      { kind: 'drill', title: 'Play double stops', config: { kind: 'chord-shape', level: 7 }, questions: 8 },
+      {
+        kind: 'drill',
+        title: 'Play tenths',
+        config: { kind: 'chord-shape', level: 6, input: 'mic' },
+        questions: 6,
+      },
+      {
+        kind: 'drill',
+        title: 'Play double stops',
+        config: { kind: 'chord-shape', level: 7, input: 'mic' },
+        questions: 8,
+      },
     ],
   },
   {
@@ -521,10 +531,15 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Double stops on the neck',
-        config: { kind: 'chord-shape', level: 7 },
+        config: { kind: 'chord-shape', level: 7, input: 'mic' },
         questions: 8,
       },
-      { kind: 'drill', title: 'And tenths', config: { kind: 'chord-shape', level: 6 }, questions: 6 },
+      {
+        kind: 'drill',
+        title: 'And tenths',
+        config: { kind: 'chord-shape', level: 6, input: 'mic' },
+        questions: 6,
+      },
     ],
   },
   {
@@ -573,7 +588,7 @@ export const CHORD_LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the guide tones',
-        config: { kind: 'chord-shape', level: 8 },
+        config: { kind: 'chord-shape', level: 8, input: 'mic' },
         questions: 8,
       },
       {

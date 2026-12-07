@@ -4,8 +4,7 @@ import { Fretboard, type FretMarker } from '../components/Fretboard';
 import { NamePad } from '../components/NamePad';
 import { playNote } from '../audio/bass';
 import { noteLabel, pitchLabel, type PitchName } from '../music/notes';
-import { useMicNotes, useMicStatus } from '../audio/useMicrophone';
-import { micUnavailable } from '../audio/micPort';
+import { useListening, useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
 import { positionsOf, type FretPosition } from '../music/fretboard';
 import { useBass } from '../progress/useBass';
@@ -51,9 +50,7 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
   const [wrongTap, setWrongTap] = useState<FretPosition | null>(null);
   const sounding = soundingOf(question.note);
   const bass = useBass();
-  const { status } = useMicStatus();
-  // When the mic can't be used, tapping the neck stands in so the drill never gets stuck.
-  const mic = question.input === 'mic' && !micUnavailable(status);
+  const mic = useListening(question.input === 'mic');
   const name = pitchLabel(question.note);
 
   const answer = (given: NeckAnswer) => {
@@ -81,9 +78,8 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
     <div className="drill">
       <p className="drill__prompt">{mic ? 'Play this note on your bass.' : 'Find this note on the neck.'}</p>
       <Staff notes={[question.note]} label="A bass clef staff with one note to find on the fretboard" />
-      {question.input === 'mic' && !answered && <MicPanel />}
-      {question.input === 'mic' && !mic && !answered && (
-        <p className="drill__hint">Until the microphone works, tap the note on the neck instead.</p>
+      {question.input === 'mic' && !answered && (
+        <MicPanel tapInstead="Until the microphone works, tap the note on the neck instead." />
       )}
       {(!mic || answered) && (
         <Fretboard

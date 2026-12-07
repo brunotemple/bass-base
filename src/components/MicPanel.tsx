@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Mic } from 'lucide-react';
 import { useMicReading, useMicStatus } from '../audio/useMicrophone';
 import { noteLabel, spellMidi } from '../music/notes';
+import { micUnavailable } from '../audio/micPort';
 
 const STATUS_TEXT: Record<string, string> = {
   requesting: 'Waiting for microphone permission…',
@@ -10,8 +11,11 @@ const STATUS_TEXT: Record<string, string> = {
   error: 'The microphone couldn’t start. Check that no other app is using it, then try again.',
 };
 
-/** Microphone on/off, level meter and the note currently heard. */
-export function MicPanel({ compact = false }: { compact?: boolean }) {
+/**
+ * Microphone on/off, level meter and the note currently heard. `tapInstead`
+ * is shown while the mic can't be used, for drills that then accept taps.
+ */
+export function MicPanel({ compact = false, tapInstead }: { compact?: boolean; tapInstead?: string }) {
   const { status, start, stop } = useMicStatus();
   const reading = useMicReading();
   const listening = status === 'listening';
@@ -33,6 +37,7 @@ export function MicPanel({ compact = false }: { compact?: boolean }) {
             'Play your bass near the device. Headphones help, but the app also ignores the mic while it plays.'}{' '}
           {!compact && <Link to="/tuner">Check your mic and tune up</Link>}
         </p>
+        {tapInstead && micUnavailable(status) && <p className="drill__hint">{tapInstead}</p>}
       </div>
     );
   }
