@@ -5,7 +5,7 @@ import { channelIndex, micConstraints } from './input';
 import { contextToPerformanceMs } from './metronome';
 import type { ChordFrame, InputInfo, InputSettings, Mic, MicReading, MicStatus } from './micPort';
 import { ONSET_PROCESSOR } from './onset';
-import { NoteTracker, analyseFrame } from './pitch';
+import { NoteTracker, analyseFrame, followsPluck } from './pitch';
 
 /**
  * Microphone pitch detection for checking notes played on a real bass.
@@ -37,6 +37,11 @@ export class Microphone implements Mic {
   private chordAnalyser: AnalyserNode | null = null;
   private chordBuffer = new Float32Array(CHORD_WINDOW);
   private onsetNode: AudioWorkletNode | null = null;
+  /** Plays the input to the output when monitoring is on; silent otherwise. */
+  private monitorGain: GainNode | null = null;
+  private monitor = false;
+  /** performance.now() time of the latest note attack, to tell played notes from ringing ones. */
+  private lastPluck: number | null = null;
   private timer: number | undefined;
   private detector = PitchDetector.forFloat32Array(WINDOW);
   private buffer = new Float32Array(WINDOW);
@@ -63,6 +68,14 @@ export class Microphone implements Mic {
       this.stop();
       void this.start();
     }
+  }
+
+  /** Play the input through the speakers or headphones while listening, or stop. */
+  setMonitor(on: boolean): void {
+    this.monitor = on;
+    if (this.monitorGain && this.context)
+      // A short ramp, so switching doesn't click.
+      this.monitorGain.gain.setTargetAtTime(on ? 1 : 0, this.context.currentTime, 0.01);
   }
 
   private setStatus(status: MicStatus) {
@@ -116,8 +129,10 @@ export class Microphone implements Mic {
       this.chordAnalyser = this.context.createAnalyser();
       this.chordAnalyser.fftSize = CHORD_WINDOW;
       source.connect(this.chordAnalyser);
+      this.startMonitor(this.context, source);
       await this.startOnsets(this.context, source);
       this.tracker.reset();
+      this.lastPluck = null;
       this.timer = window.setInterval(() => this.tick(), TICK_MS);
       this.setStatus('listening');
     } catch {
@@ -139,6 +154,20 @@ export class Microphone implements Mic {
     return mono;
   }
 
+  /**
+   * The input, mixed to mono so a bass on one interface input reaches both
+   * ears, through a gain that is 1 while monitoring and 0 otherwise.
+   */
+  private startMonitor(context: AudioContext, source: AudioNode): void {
+    const gain = context.createGain();
+    gain.channelCount = 1;
+    gain.channelCountMode = 'explicit';
+    gain.channelInterpretation = 'speakers';
+    gain.gain.value = this.monitor ? 1 : 0;
+    source.connect(gain).connect(context.destination);
+    this.monitorGain = gain;
+  }
+
   private async startOnsets(context: AudioContext, source: AudioNode): Promise<void> {
     try {
       const { default: url } = await import('./onsetWorklet.ts?worker&url');
@@ -152,6 +181,7 @@ export class Microphone implements Mic {
         if (!this.context) return;
         const timeMs = contextToPerformanceMs(this.context, event.data.time);
         if (this.appSound.isPlaying(timeMs)) return;
+        this.lastPluck = timeMs;
         this.onsetListeners.forEach((l) => l(timeMs));
       };
       this.onsetNode = node;
@@ -168,6 +198,7 @@ export class Microphone implements Mic {
     this.stream = null;
     this.context?.close().catch(() => undefined);
     this.context = null;
+    this.monitorGain = null;
     this.analyser = null;
     this.chordAnalyser = null;
     this.onsetNode?.port.close();
@@ -191,8 +222,11 @@ export class Microphone implements Mic {
     );
     const { level, peak, midi, cents } = frame;
     this.readingListeners.forEach((l) => l({ time: now, level, peak, midi, cents, muted: false }));
-    const onset = this.tracker.push({ ...frame, time: now });
-    if (onset !== null) this.noteListeners.forEach((l) => l(onset));
+    const note = this.tracker.push({ ...frame, time: now });
+    // Only a plucked note answers: not a string still ringing, resonating, or hum. Without
+    // the onset worklet there is no way to tell, so every note counts.
+    const plucked = !this.onsetsAvailable || followsPluck(now, this.lastPluck);
+    if (note !== null && plucked) this.noteListeners.forEach((l) => l(note));
   }
 
   /** Sample rate of the open input; 48 kHz until listening starts. */

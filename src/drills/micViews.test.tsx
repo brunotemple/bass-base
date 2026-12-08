@@ -172,3 +172,18 @@ describe('input settings', () => {
     expect(mic.configured).toEqual([{ deviceId: 'iface', channel: 'input2' }]);
   });
 });
+
+describe('hearing the bass', () => {
+  it('plays the input back while "Hear my bass" is on', () => {
+    const { mic } = renderDrill({ kind: 'read-fret', level: 1, input: 'mic' });
+    expect(mic.monitor).toBe(false);
+    const hear = screen.getByRole('button', { name: 'Hear my bass' });
+    expect(hear).toHaveAttribute('aria-pressed', 'false');
+    fireEvent.click(hear);
+    expect(mic.monitor).toBe(true);
+    expect(hear).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByText(/Use headphones/)).toBeInTheDocument();
+    fireEvent.click(hear);
+    expect(mic.monitor).toBe(false);
+  });
+});

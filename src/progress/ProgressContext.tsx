@@ -24,6 +24,10 @@ export function ProgressProvider({ children, initial }: { children: ReactNode; i
   useEffect(() => {
     mic.configure({ deviceId: inputDeviceId, channel: inputChannel });
   }, [mic, inputDeviceId, inputChannel]);
+  const { hearInput } = progress.settings;
+  useEffect(() => {
+    mic.setMonitor(hearInput);
+  }, [mic, hearInput]);
 
   const value = useMemo(() => ({ progress, update }), [progress, update]);
   return <ProgressContext.Provider value={value}>{children}</ProgressContext.Provider>;

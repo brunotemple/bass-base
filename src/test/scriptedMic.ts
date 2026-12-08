@@ -13,6 +13,8 @@ export class ScriptedMic implements Mic {
   chordFrame: ChordFrame | null = null;
   /** Inputs passed to `configure`, in order. */
   configured: InputSettings[] = [];
+  /** Whether the input is played back (`setMonitor`). */
+  monitor = false;
   private readonly readings = new Set<(reading: MicReading) => void>();
   private readonly notes = new Set<(midi: number) => void>();
   private readonly onsets = new Set<(timeMs: number) => void>();
@@ -37,6 +39,10 @@ export class ScriptedMic implements Mic {
 
   configure(input: InputSettings): void {
     this.configured.push(input);
+  }
+
+  setMonitor(on: boolean): void {
+    this.monitor = on;
   }
 
   chordWindow(): ChordFrame | null {

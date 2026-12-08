@@ -2196,6 +2196,16 @@ input[type='range'] {
   transition: width 0.05s linear;
 }
 
+.mic-panel__hear[aria-pressed='true'] {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.mic-panel__note {
+  flex-basis: 100%;
+  margin: 0;
+}
+
 .mic-panel__heard {
   font-family: var(--display);
   font-stretch: 75%;

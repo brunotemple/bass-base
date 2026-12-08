@@ -155,6 +155,22 @@ export class NoteTracker {
   }
 }
 
+/**
+ * How long after a pluck the note it starts can be reported: the pitch window
+ * must fill with the new note and hold for `stableMs`, which takes longest on
+ * the low strings.
+ */
+export const PLUCK_WINDOW_MS = 600;
+
+/**
+ * Whether a note the tracker reports at `noteMs` was plucked: an attack was
+ * heard at most `windowMs` before it. A pitch with no attack is a string
+ * still ringing or resonating, or hum, and must not count as an answer.
+ */
+export function followsPluck(noteMs: number, pluckMs: number | null, windowMs = PLUCK_WINDOW_MS): boolean {
+  return pluckMs !== null && pluckMs <= noteMs && noteMs - pluckMs <= windowMs;
+}
+
 export type PlayedVerdict = 'correct' | 'octave' | 'wrong';
 
 /** Compare a played pitch with the target. Octave mistakes are wrong but named separately. */

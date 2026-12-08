@@ -98,6 +98,9 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   instead while the mic is blocked, missing or failed (`MicPanel`'s `tapInstead` says so). Rhythm drills check
   `useMicStatus().timing` before starting. Playback marks `appSound` (`audio/appSound.ts`), and the
   mic ignores input while it says the app is playing, so the app's own notes never count as answers.
+  A note answers only if the onset worklet heard an attack just before it (`followsPluck`), so a
+  string still ringing or resonating, or mains hum, never answers. "Hear my bass" (`hearInput`, a
+  device setting, toggled in `MicPanel`) plays the input back through `Mic.setMonitor`, mixed to mono.
   Detection logic (`analyseFrame`, `NoteTracker`) lives in `audio/pitch.ts` and is tested on
   synthetic bass tones; `e2e/mic.spec.ts` feeds a real bass recording through Chromium's fake
   microphone.

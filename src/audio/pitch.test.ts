@@ -1,6 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { PitchDetector } from 'pitchy';
-import { NoteTracker, analyseFrame, frequencyToMidi, judgePlayed, nearestNote, pitchDuring } from './pitch';
+import {
+  NoteTracker,
+  PLUCK_WINDOW_MS,
+  analyseFrame,
+  followsPluck,
+  frequencyToMidi,
+  judgePlayed,
+  nearestNote,
+  pitchDuring,
+} from './pitch';
 
 import { SAMPLE_RATE, bassTone, concat, midiToHz, silence } from '../test/signals';
 
@@ -129,6 +138,20 @@ describe('detection on synthetic bass notes', () => {
     for (let i = 0; i < noise.length; i++)
       noise[i] = (((seed = (seed * 16807) % 2147483647) / 2147483647) * 2 - 1) * 0.05;
     expect(detectOnsets(noise)).toEqual([]);
+  });
+});
+
+describe('followsPluck', () => {
+  it('counts a note reported soon after an attack', () => {
+    expect(followsPluck(1200, 1000)).toBe(true);
+    expect(followsPluck(1000 + PLUCK_WINDOW_MS, 1000)).toBe(true);
+  });
+
+  it('ignores a pitch with no attack before it: ringing strings, resonance or hum', () => {
+    expect(followsPluck(1200, null)).toBe(false);
+    expect(followsPluck(1001 + PLUCK_WINDOW_MS, 1000)).toBe(false);
+    // An attack after the note started can't have started it.
+    expect(followsPluck(1000, 1100)).toBe(false);
   });
 });
 
