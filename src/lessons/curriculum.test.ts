@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { LESSONS, PASS_SCORE, SKILLS, lessonOutcome, lessonsFor } from './curriculum';
 import { createQuestion } from '../drills/questions';
+import { usesMic } from '../drills/catalogue';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
 import { BEATS_PER_BAR, parseRhythm, totalBeats } from '../music/rhythm';
@@ -55,6 +56,20 @@ describe('curriculum', () => {
         });
       }
     }
+  });
+});
+
+describe('lessons played on the bass', () => {
+  it.each([
+    ['reading', 'read-fret'],
+    ['scales', 'scale-build'],
+    ['chords', 'chord-shape'],
+  ] as const)('%s lessons have %s steps played, not tapped', (skill, kind) => {
+    const steps = lessonsFor(skill).flatMap((l) =>
+      l.steps.filter((s) => s.kind === 'drill' && s.config.kind === kind),
+    );
+    expect(steps.length).toBeGreaterThan(0);
+    for (const step of steps) expect(step.kind === 'drill' && usesMic(step.config)).toBe(true);
   });
 });
 

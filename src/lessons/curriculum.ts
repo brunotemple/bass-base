@@ -146,13 +146,13 @@ export const LESSONS: readonly Lesson[] = [
         kind: 'explain',
         title: 'From the page to the neck',
         body: [
-          'Reading only helps if your hands follow. Next, find each written note on the fretboard. Most notes can be played in more than one place, and any of them counts.',
+          'Reading only helps if your hands follow. Next, play each written note on your bass: the app listens through the microphone. Most notes can be played in more than one place, and any of them counts, but the octave must match what is written.',
         ],
       },
       {
         kind: 'drill',
-        title: 'Find it on the fretboard',
-        config: { kind: 'read-fret', level: 3 },
+        title: 'Play it on your bass',
+        config: { kind: 'read-fret', level: 3, input: 'mic' },
         questions: 6,
       },
     ],
@@ -182,8 +182,8 @@ export const LESSONS: readonly Lesson[] = [
       { kind: 'drill', title: 'Name the notes', config: { kind: 'read-name', level: 4 }, questions: 8 },
       {
         kind: 'drill',
-        title: 'Find them on the neck',
-        config: { kind: 'read-fret', level: 4 },
+        title: 'Play them on your bass',
+        config: { kind: 'read-fret', level: 4, input: 'mic' },
         questions: 6,
       },
     ],
@@ -212,8 +212,8 @@ export const LESSONS: readonly Lesson[] = [
       { kind: 'drill', title: 'The full range', config: { kind: 'read-name', level: 6 }, questions: 8 },
       {
         kind: 'drill',
-        title: 'Find them on the neck',
-        config: { kind: 'read-fret', level: 6 },
+        title: 'Play them on your bass',
+        config: { kind: 'read-fret', level: 6, input: 'mic' },
         questions: 6,
       },
     ],
@@ -236,8 +236,8 @@ export const LESSONS: readonly Lesson[] = [
       { kind: 'drill', title: 'Name the notes', config: { kind: 'read-name', level: 7 }, questions: 10 },
       {
         kind: 'drill',
-        title: 'Find them on the neck',
-        config: { kind: 'read-fret', level: 7 },
+        title: 'Play them on your bass',
+        config: { kind: 'read-fret', level: 7, input: 'mic' },
         questions: 6,
       },
     ],
@@ -374,7 +374,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the major scale',
-        config: { kind: 'scale-build', scales: ['major'] },
+        config: { kind: 'scale-build', scales: ['major'], input: 'mic' },
         questions: 3,
       },
       {
@@ -403,7 +403,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play natural minor',
-        config: { kind: 'scale-build', scales: ['natural-minor'] },
+        config: { kind: 'scale-build', scales: ['natural-minor'], input: 'mic' },
         questions: 3,
       },
       {
@@ -440,7 +440,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play the pentatonics',
-        config: { kind: 'scale-build', scales: ['major-pentatonic', 'minor-pentatonic'] },
+        config: { kind: 'scale-build', scales: ['major-pentatonic', 'minor-pentatonic'], input: 'mic' },
         questions: 4,
       },
       {
@@ -469,7 +469,7 @@ export const LESSONS: readonly Lesson[] = [
       {
         kind: 'drill',
         title: 'Play them',
-        config: { kind: 'scale-build', scales: ['blues', 'dorian', 'mixolydian'] },
+        config: { kind: 'scale-build', scales: ['blues', 'dorian', 'mixolydian'], input: 'mic' },
         questions: 4,
       },
       {

@@ -1432,6 +1432,13 @@ input[type='range'] {
   gap: 1.5rem 2rem;
 }
 
+/* A line of its own under the facts and the Start button. */
+.lesson__bass {
+  flex-basis: 100%;
+  order: 1;
+  margin: 0;
+}
+
 .lesson__facts {
   display: flex;
   gap: 2.5rem;
