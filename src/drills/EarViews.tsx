@@ -15,7 +15,7 @@ import { scaleSemitones, scaleType, type ScaleId } from '../music/scales';
 import type { EarFretQuestion, IntervalQuestion, ScaleQualityQuestion } from './questions';
 import { judge, type NeckAnswer } from './judge';
 import type { DrillViewProps } from './types';
-import { useMicNotes } from '../audio/useMicrophone';
+import { useListening, useMicNotes } from '../audio/useMicrophone';
 import { MicPanel } from '../components/MicPanel';
 
 /** Play once when the question appears; the learner can replay with the button. */
@@ -124,7 +124,7 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
   const play = useCallback(() => playSequence([rootMidi, targetMidi], { gap: 0.9 }), [rootMidi, targetMidi]);
   useAutoPlay(play);
 
-  const mic = question.input === 'mic';
+  const mic = useListening(question.input === 'mic');
 
   const answer = (given: NeckAnswer) => {
     if (answered) return;
@@ -151,7 +151,9 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
         {mic ? 'Play the second note on your bass.' : 'Find the second note.'}
       </p>
       <PlayButton onPlay={play} label="Play again" />
-      {mic && !answered && <MicPanel />}
+      {question.input === 'mic' && !answered && (
+        <MicPanel tapInstead="Until the microphone works, tap the second note on the neck instead." />
+      )}
       <Fretboard
         markers={markers}
         onSelect={mic ? undefined : (pos) => answer({ tapped: pos })}

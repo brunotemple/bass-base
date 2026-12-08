@@ -534,16 +534,21 @@ export const LESSONS: readonly Lesson[] = [
         kind: 'explain',
         title: 'Ears to hands',
         body: [
-          'Naming an interval is half the job. In a band you need to play what you hear. You will hear the root (marked R), then a second note. Find it on the fretboard.',
+          'Naming an interval is half the job. In a band you need to play what you hear. You will hear the root (marked R), then a second note. Play it on your bass: the app listens through the microphone. Playing the root first to get your bearings is fine; it doesn’t count as an answer.',
         ],
       },
       {
         kind: 'drill',
         title: 'Root, 3rd, 5th or octave',
-        config: { kind: 'ear-fret', level: 1 },
+        config: { kind: 'ear-fret', level: 1, input: 'mic' },
         questions: 8,
       },
-      { kind: 'drill', title: 'Any major scale note', config: { kind: 'ear-fret', level: 2 }, questions: 6 },
+      {
+        kind: 'drill',
+        title: 'Any major scale note',
+        config: { kind: 'ear-fret', level: 2, input: 'mic' },
+        questions: 6,
+      },
     ],
   },
   {

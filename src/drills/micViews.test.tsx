@@ -102,6 +102,12 @@ describe('drills answered by playing into the mic', () => {
     expect(screen.getByText(/Tap each note in order/)).toBeInTheDocument();
   });
 
+  it('ear: tapping stands in while the mic is blocked', () => {
+    renderDrill({ kind: 'ear-fret', level: 1, input: 'mic' }, new ScriptedMic({ status: 'error' }));
+    expect(screen.getByText(/tap the second note on the neck instead/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'D string, open' })).toBeEnabled();
+  });
+
   it('chord: tapping stands in while the mic is blocked', () => {
     renderDrill({ kind: 'chord-shape', level: 1, input: 'mic' }, new ScriptedMic({ status: 'denied' }));
     expect(screen.getByText(/tap each note of the shape on the neck instead/)).toBeInTheDocument();

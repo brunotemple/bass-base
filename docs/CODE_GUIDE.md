@@ -93,7 +93,7 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   play notes, onsets and readings into views in jsdom (`drills/micViews.test.tsx`). Drills that
   support the mic take `input: 'mic'`; views listen with `useMicNotes` and pass the heard note to
   `judge` as `{ played }` (octave mistakes are wrong but named). Lesson drill steps can set `input: 'mic'`
-  (reading, scale and chord lessons' neck steps do); `LessonPage` then asks for the mic when Start
+  (reading, scale, chord and ear lessons' neck steps do); `LessonPage` then asks for the mic when Start
   lesson is pressed. Views decide whether to listen with `useListening`, which lets the learner tap
   instead while the mic is blocked, missing or failed (`MicPanel`'s `tapInstead` says so). Rhythm drills check
   `useMicStatus().timing` before starting. Playback marks `appSound` (`audio/appSound.ts`), and the

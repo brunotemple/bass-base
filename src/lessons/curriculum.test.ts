@@ -64,6 +64,7 @@ describe('lessons played on the bass', () => {
     ['reading', 'read-fret'],
     ['scales', 'scale-build'],
     ['chords', 'chord-shape'],
+    ['ear', 'ear-fret'],
   ] as const)('%s lessons have %s steps played, not tapped', (skill, kind) => {
     const steps = lessonsFor(skill).flatMap((l) =>
       l.steps.filter((s) => s.kind === 'drill' && s.config.kind === kind),
