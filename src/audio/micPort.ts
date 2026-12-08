@@ -58,6 +58,8 @@ export interface Mic {
   stop(): void;
   /** Choose the input; restarts listening if it changed while on. */
   configure(input: InputSettings): void;
+  /** Play the input through the speakers or headphones while listening, so the learner hears their bass. */
+  setMonitor(on: boolean): void;
   /** The latest ~0.7 s of samples for checking a chord, or null when not listening or the app is playing. */
   chordWindow(): ChordFrame | null;
   /** About 30 readings a second while listening. */

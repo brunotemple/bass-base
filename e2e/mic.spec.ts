@@ -9,6 +9,20 @@ test('tuner hears the bass note from the microphone', async ({ page }) => {
   await expect(page.getByLabel('Hearing A♯1')).toBeVisible();
 });
 
+test('the bass can be heard back while the app listens', async ({ page }) => {
+  await page.goto('/#/tuner');
+  await page.getByRole('button', { name: 'Turn on microphone' }).click();
+  const hear = page.getByRole('button', { name: 'Hear my bass' });
+  await hear.click();
+  await expect(hear).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByText(/Use headphones/)).toBeVisible();
+  // Playing it back must not get in the way of hearing the note.
+  await expect(page.getByTestId('tuner-note')).toHaveText('A♯', { timeout: 10_000 });
+  await page.screenshot({ path: '/tmp/sim/tuner-hear.png' });
+  const saved = await page.evaluate(() => localStorage.getItem('bass-base:progress:v1'));
+  expect(JSON.parse(saved ?? '{}').settings.hearInput).toBe(true);
+});
+
 test('a played note answers a reading drill', async ({ page }) => {
   await page.goto('/#/practice');
   await page.getByLabel('Drill').selectOption('read-fret');

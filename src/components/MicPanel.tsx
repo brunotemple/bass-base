@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom';
-import { Mic } from 'lucide-react';
+import { Headphones, Mic } from 'lucide-react';
 import { useMicReading, useMicStatus } from '../audio/useMicrophone';
 import { noteLabel, spellMidi } from '../music/notes';
 import { micUnavailable } from '../audio/micPort';
+import { useProgress } from '../progress/useProgress';
 
 const STATUS_TEXT: Record<string, string> = {
   requesting: 'Waiting for microphone permission…',
@@ -18,6 +19,10 @@ const STATUS_TEXT: Record<string, string> = {
 export function MicPanel({ compact = false, tapInstead }: { compact?: boolean; tapInstead?: string }) {
   const { status, start, stop } = useMicStatus();
   const reading = useMicReading();
+  const { progress, update } = useProgress();
+  const { hearInput } = progress.settings;
+  const toggleHearing = () =>
+    update((p) => ({ ...p, settings: { ...p.settings, hearInput: !p.settings.hearInput } }));
   const listening = status === 'listening';
   const heard = listening && reading?.midi != null ? noteLabel(spellMidi(reading.midi)) : '–';
 
@@ -55,9 +60,23 @@ export function MicPanel({ compact = false, tapInstead }: { compact?: boolean; t
       <span className="mic-panel__heard" aria-label={`Hearing ${heard}`}>
         {heard}
       </span>
+      <button
+        type="button"
+        className="button button--ghost mic-panel__hear"
+        aria-pressed={hearInput}
+        onClick={toggleHearing}
+      >
+        <Headphones aria-hidden="true" size={18} strokeWidth={2.25} /> Hear my bass
+      </button>
       <button type="button" className="button button--ghost mic-panel__stop" onClick={stop}>
         Turn off
       </button>
+      {hearInput && (
+        <p className="mic-panel__note muted">
+          Playing your bass back with a slight delay. Use headphones if the app listens through a microphone,
+          or it can howl.
+        </p>
+      )}
     </div>
   );
 }

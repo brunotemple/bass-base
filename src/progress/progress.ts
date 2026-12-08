@@ -33,6 +33,8 @@ export interface Settings {
   inputDeviceId: string;
   /** Which input of a two-input interface carries the bass. */
   inputChannel: InputChannel;
+  /** Play the input back while the app listens, so the bass can be heard through headphones. */
+  hearInput: boolean;
   /** The bass being played: sets the strings on the neck, the tuner and the notes drills accept. */
   bass: BassId;
   /**
@@ -90,6 +92,7 @@ export function emptyProgress(): Progress {
       micLatencyMs: 0,
       inputDeviceId: '',
       inputChannel: 'both',
+      hearInput: false,
       bass: 'four',
       practiceDays: [...DEFAULT_PRACTICE_DAYS],
     },
@@ -124,6 +127,7 @@ function settingsFrom(saved: Partial<Settings> | undefined): Settings {
   const settings = { ...emptyProgress().settings, ...saved };
   if (!isBassId(settings.bass)) settings.bass = 'four';
   settings.practiceDays = validPracticeDays(settings.practiceDays);
+  settings.hearInput = settings.hearInput === true;
   return settings;
 }
 
