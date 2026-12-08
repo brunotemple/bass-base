@@ -21,6 +21,11 @@ function BassNote() {
   );
 }
 
+/** Smooth scrolling, unless the person asked for reduced motion. */
+function scrollBehavior(): ScrollBehavior {
+  return window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+}
+
 export interface DrillScore {
   correct: number;
   total: number;
@@ -89,6 +94,7 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
   /** Right or wrong for each answered question, in order, for the question tape. */
   const [results, setResults] = useState<boolean[]>([]);
   const nextRef = useRef<HTMLButtonElement>(null);
+  const feedbackRef = useRef<HTMLDivElement>(null);
 
   const isLast = length !== null && index === length - 1;
 
@@ -100,8 +106,12 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
     onResult?.(correct);
   };
 
+  // Next takes focus so Enter moves on. Focusing would let the browser scroll the button to the
+  // middle of the screen, so scroll only as far as the feedback needs to be fully in view.
   useEffect(() => {
-    if (feedback) nextRef.current?.focus();
+    if (!feedback) return;
+    nextRef.current?.focus({ preventScroll: true });
+    feedbackRef.current?.scrollIntoView?.({ block: 'nearest', behavior: scrollBehavior() });
   }, [feedback]);
 
   const handleNext = () => {
@@ -158,7 +168,11 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
       <QuestionView key={index} question={question} answered={feedback !== null} onAnswer={handleAnswer} />
 
       {feedback && (
-        <div className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`} role="status">
+        <div
+          ref={feedbackRef}
+          className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`}
+          role="status"
+        >
           <span className="feedback__mark" aria-hidden="true">
             {feedback.correct ? <Check size={26} strokeWidth={3} /> : <X size={26} strokeWidth={3} />}
           </span>

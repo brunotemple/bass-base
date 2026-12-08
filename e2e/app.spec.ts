@@ -39,6 +39,27 @@ test('fretboard answers work in the find-it drill', async ({ page }) => {
   await expect(page.getByText(/Score \d+ \/ 1/)).toBeVisible();
 });
 
+test('answering scrolls the feedback just into view, not to the middle', async ({ page }) => {
+  await page.goto('/#/lesson/reading-4');
+  await page.getByRole('button', { name: 'Start lesson' }).click();
+  await page.getByRole('button', { name: 'Continue' }).click();
+  await expect(page.getByText('Question 1 of 8')).toBeVisible();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await page.getByRole('button', { name: 'G', exact: true }).click();
+
+  // The feedback opens below the fold; the page moves only until it is in view (Next keeps focus),
+  // so it ends near the bottom of the screen instead of being centred.
+  await expect(page.getByRole('button', { name: 'Next' })).toBeFocused();
+  await expect(async () => {
+    const { bottom, viewport } = await page
+      .getByRole('status')
+      .evaluate((el) => ({ bottom: el.getBoundingClientRect().bottom, viewport: window.innerHeight }));
+    expect(bottom).toBeLessThanOrEqual(viewport);
+    // Room for the scroll margin (the tab bar on phones), not half a screen.
+    expect(viewport - bottom).toBeLessThan(110);
+  }).toPass();
+});
+
 test('scale explorer shows the scale notes', async ({ page }) => {
   await page.goto('/#/explore');
   await page.getByLabel('Root').selectOption({ label: 'F' });

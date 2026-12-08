@@ -1685,14 +1685,14 @@ input[type='range'] {
   background: var(--surface-2);
 }
 
-/* Next takes focus after an answer, which scrolls the feedback into view; keep it clear of the
-   screen edge and, on phones, of the tab bar. */
-.feedback__next {
+/* After an answer the feedback scrolls just into view; keep it clear of the screen edge and, on
+   phones, of the tab bar. */
+.feedback {
   scroll-margin-bottom: 1.25rem;
 }
 
 @media (max-width: 899px) {
-  .feedback__next {
+  .feedback {
     scroll-margin-bottom: calc(62px + env(safe-area-inset-bottom) + 1rem);
   }
 }
