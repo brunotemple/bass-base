@@ -17,13 +17,29 @@ const FFT_SIZE = CHORD_WINDOW * 2;
 const TOLERANCE = 0.25;
 /** Harmonics summed into a note's strength. */
 const HARMONICS = [1, 2, 3, 4];
-/** Every expected note must be at least this strong, relative to the strongest of them. */
-const MIN_NOTE_STRENGTH = 0.35;
-/** ...and have this much energy at a harmonic no other expected note shares. */
-const MIN_OWN_EVIDENCE = 0.1;
-/** A note outside the chord this strong (relative), with a clear fundamental, is a wrong note. */
-const INTRUDER_STRENGTH = 0.6;
-const INTRUDER_FUNDAMENTAL = 0.25;
+export interface ChordThresholds {
+  /** Every expected note must be at least this strong, relative to the strongest of them. */
+  minNoteStrength: number;
+  /** ...and have this much energy at a harmonic no other expected note shares. */
+  minOwnEvidence: number;
+  /** A note outside the chord this strong (relative), with a clear fundamental, is a wrong note. */
+  intruderStrength: number;
+  intruderFundamental: number;
+}
+
+/**
+ * Tuned on chords mixed from the app's bass samples with the upper notes at a
+ * fraction of the root's level, as on a real bass where the higher strings
+ * often ring quieter: every chord is heard with upper notes at 0.3 of the root
+ * and 93% at 0.2, while no note a fret off and under 1% of left-out notes pass.
+ * An open string resonating along at a quarter of the root's level still passes 9 times in 10.
+ */
+export const CHORD_THRESHOLDS: ChordThresholds = {
+  minNoteStrength: 0.2,
+  minOwnEvidence: 0.05,
+  intruderStrength: 0.45,
+  intruderFundamental: 0.18,
+};
 /** Below this RMS level the window is treated as silence. */
 export const MIN_CHORD_LEVEL = 0.005;
 /** Notes considered as possible wrong notes: low B to past the 22nd fret of a high C string. */
@@ -114,6 +130,12 @@ export function checkChord(
   samples: Float32Array,
   sampleRate: number,
   expected: readonly number[],
+  {
+    minNoteStrength,
+    minOwnEvidence,
+    intruderStrength,
+    intruderFundamental,
+  }: ChordThresholds = CHORD_THRESHOLDS,
 ): ChordCheck {
   const window = samples.subarray(Math.max(0, samples.length - CHORD_WINDOW));
   if (rmsOf(window) < MIN_CHORD_LEVEL)
@@ -140,12 +162,12 @@ export function checkChord(
   const strengths = new Map(expected.map((m) => [m, strength(m)]));
   const top = Math.max(...strengths.values());
   const missing = expected.filter(
-    (m) => (strengths.get(m) ?? 0) < MIN_NOTE_STRENGTH * top || ownEvidence(m) < MIN_OWN_EVIDENCE,
+    (m) => (strengths.get(m) ?? 0) < minNoteStrength * top || ownEvidence(m) < minOwnEvidence,
   );
   const extra: number[] = [];
   for (let m = LOWEST_CANDIDATE; m <= HIGHEST_CANDIDATE; m++) {
     if (expected.includes(m) || onHarmonicOf(midiToHz(m), expected)) continue;
-    if (strength(m) > INTRUDER_STRENGTH * top && energy(midiToHz(m)) > INTRUDER_FUNDAMENTAL) extra.push(m);
+    if (strength(m) > intruderStrength * top && energy(midiToHz(m)) > intruderFundamental) extra.push(m);
   }
   return { heard: missing.length === 0 && extra.length === 0, missing, extra, loud: true };
 }

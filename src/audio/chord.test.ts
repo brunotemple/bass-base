@@ -9,9 +9,12 @@ import cmaj7Wav from './fixtures/cmaj7-closed.wav?inline';
  * strum is never even, with some room noise. Returns the window the mic would
  * check, starting 0.15 s after the first note.
  */
-function strum(midis: readonly number[], { noise = 0.003 } = {}): Float32Array {
+function strum(
+  midis: readonly number[],
+  { noise = 0.003, gains = [1, 0.7, 0.85, 0.6] }: { noise?: number; gains?: readonly number[] } = {},
+): Float32Array {
   const signal = silence(1.2);
-  midis.forEach((m, i) => mixInto(signal, bassTone(m, 1.2, { gain: [1, 0.7, 0.85, 0.6][i % 4] }), i * 0.03));
+  midis.forEach((m, i) => mixInto(signal, bassTone(m, 1.2, { gain: gains[i % gains.length] }), i * 0.03));
   let seed = 7;
   for (let i = 0; i < signal.length; i++) {
     seed = (seed * 16807) % 2147483647;
@@ -69,6 +72,24 @@ describe('checking a strummed chord', () => {
       expect(check.missing).toContain(midis[i]);
     }
   });
+
+  // On a real bass the higher strings often ring much quieter than the root.
+  const QUIET_TOP = [1, 0.25, 0.25, 0.25];
+
+  it.each(Object.entries(CHORDS))('hears %s with the upper notes quiet', (_name, midis) => {
+    expect(checkChord(strum(midis, { gains: QUIET_TOP }), SAMPLE_RATE, midis).heard).toBe(true);
+  });
+
+  it.each(Object.entries(CHORDS))(
+    'rejects %s with an upper note quiet and another left out',
+    (_name, midis) => {
+      for (let i = 1; i < midis.length; i++) {
+        const played = midis.filter((_, k) => k !== i);
+        const check = checkChord(strum(played, { gains: QUIET_TOP }), SAMPLE_RATE, midis);
+        expect(check.heard).toBe(false);
+      }
+    },
+  );
 
   it('names a wrong note it hears', () => {
     // Cmaj7 asked for, C7 played: B♭ instead of B.
