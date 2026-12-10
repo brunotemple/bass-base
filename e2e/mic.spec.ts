@@ -60,8 +60,16 @@ test('a reading lesson hears the note on the neck instead of asking for a tap', 
   await expect(page.getByRole('heading', { name: 'Play them on your bass' })).toBeVisible();
   await expect(page.getByText('Play this note on your bass.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'D string, open' })).toHaveCount(0);
+  const panelTop = await page
+    .locator('.mic-panel')
+    .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
   // The mic was turned on by Start lesson: hearing A♯1 must produce a verdict.
   await expect(page.getByRole('status')).toBeVisible({ timeout: 10_000 });
+  // It takes the listening panel's place, so the page above it doesn't move.
+  const verdictTop = await page
+    .getByRole('status')
+    .evaluate((el) => el.getBoundingClientRect().top + window.scrollY);
+  expect(Math.abs(verdictTop - panelTop)).toBeLessThan(2);
 });
 
 test('a scale lesson listens for the scale on the bass', async ({ page }) => {

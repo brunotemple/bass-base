@@ -74,6 +74,16 @@ describe('drills answered by playing into the mic', () => {
     expect(feedback()).toHaveTextContent(/Correct.*Clean run!/);
   });
 
+  it('shows the verdict where the listening panel was, above the neck', () => {
+    const { mic, question } = renderDrill({ kind: 'read-fret', level: 1, input: 'mic' });
+    act(() => mic.play(soundingOf(question.note)));
+    const verdict = feedback();
+    const neck = screen.getByRole('img', { name: 'Where this note is played' });
+    expect(verdict).not.toBeNull();
+    expect(verdict!.compareDocumentPosition(neck) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getAllByRole('status')).toHaveLength(1);
+  });
+
   it('reading: the neck is hidden while the mic listens', () => {
     renderDrill({ kind: 'read-fret', level: 1, input: 'mic' });
     expect(screen.queryByRole('button', { name: 'D string, open' })).toBeNull();

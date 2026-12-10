@@ -115,7 +115,7 @@ export function ScaleQualityView({ question, answered, onAnswer }: DrillViewProp
   );
 }
 
-export function EarFretView({ question, answered, onAnswer }: DrillViewProps<EarFretQuestion>) {
+export function EarFretView({ question, answered, onAnswer, verdict }: DrillViewProps<EarFretQuestion>) {
   const bass = useBass();
   const { root, targetMidi } = question;
   const rootMidi = midiAt(root);
@@ -151,9 +151,12 @@ export function EarFretView({ question, answered, onAnswer }: DrillViewProps<Ear
         {mic ? 'Play the second note on your bass.' : 'Find the second note.'}
       </p>
       <PlayButton onPlay={play} label="Play again" />
-      {question.input === 'mic' && !answered && (
-        <MicPanel tapInstead="Until the microphone works, tap the second note on the neck instead." />
-      )}
+      {question.input === 'mic' &&
+        (answered ? (
+          verdict
+        ) : (
+          <MicPanel tapInstead="Until the microphone works, tap the second note on the neck instead." />
+        ))}
       <Fretboard
         markers={markers}
         onSelect={mic ? undefined : (pos) => answer({ tapped: pos })}

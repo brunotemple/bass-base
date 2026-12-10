@@ -50,7 +50,12 @@ export function ScaleDegreeView({ question, answered, onAnswer }: DrillViewProps
   );
 }
 
-export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<ScaleBuildQuestion>) {
+export function ScaleBuildView({
+  question,
+  answered,
+  onAnswer,
+  verdict,
+}: DrillViewProps<ScaleBuildQuestion>) {
   const type = scaleType(question.scale);
   const scaleName = `${pitchLabel(question.root)} ${type.name.toLowerCase()}`;
   const mic = useListening(question.input === 'mic');
@@ -112,9 +117,12 @@ export function ScaleBuildView({ question, answered, onAnswer }: DrillViewProps<
         Next: degree <strong>{run.step < question.midis.length ? degreeLabel(run.step) : '✓'}</strong> ·
         Formula {type.degrees.join(' ')} 8
       </p>
-      {question.input === 'mic' && !answered && (
-        <MicPanel tapInstead="Until the microphone works, tap each note on the neck instead." />
-      )}
+      {question.input === 'mic' &&
+        (answered ? (
+          verdict
+        ) : (
+          <MicPanel tapInstead="Until the microphone works, tap each note on the neck instead." />
+        ))}
       {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">
           {run.message}

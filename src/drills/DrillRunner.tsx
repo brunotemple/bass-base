@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Check, X } from 'lucide-react';
 import { defaultRng, type Rng } from '../music/random';
 import { useBass } from '../progress/useBass';
+import { usesMic } from './catalogue';
+import type { DrillViewProps } from './types';
 import { createQuestion, type DrillConfig, type Question } from './questions';
 import { ReadFretView, ReadNameView } from './ReadingViews';
 import { EarFretView, IntervalView, ScaleQualityView } from './EarViews';
@@ -47,14 +49,8 @@ interface Feedback {
 
 function QuestionView({
   question,
-  answered,
-  onAnswer,
-}: {
-  question: Question;
-  answered: boolean;
-  onAnswer: (correct: boolean, text: string) => void;
-}) {
-  const props = { answered, onAnswer };
+  ...props
+}: Omit<DrillViewProps<Question>, 'question'> & { question: Question }) {
   switch (question.kind) {
     case 'read-name':
       return <ReadNameView question={question} {...props} />;
@@ -124,6 +120,32 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
     setFeedback(null);
   };
 
+  const verdict = feedback && (
+    <div
+      ref={feedbackRef}
+      className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`}
+      role="status"
+    >
+      <span className="feedback__mark" aria-hidden="true">
+        {feedback.correct ? <Check size={26} strokeWidth={3} /> : <X size={26} strokeWidth={3} />}
+      </span>
+      <div className="feedback__body">
+        <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
+        <p className="feedback__text">{feedback.text}</p>
+      </div>
+      <button
+        ref={nextRef}
+        type="button"
+        className="button button--primary feedback__next"
+        onClick={handleNext}
+      >
+        {isLast ? 'See results' : 'Next'}
+      </button>
+    </div>
+  );
+  // A drill answered on the mic shows its verdict where the listening panel was (see DrillViewProps).
+  const verdictInView = usesMic(question);
+
   return (
     <section className="drill-runner" aria-live="polite">
       <div className="drill-runner__meta">
@@ -165,31 +187,15 @@ export function DrillRunner({ config, length, onResult, onFinish, rng = defaultR
 
       {NECK_KINDS.has(question.kind) && <BassNote />}
 
-      <QuestionView key={index} question={question} answered={feedback !== null} onAnswer={handleAnswer} />
+      <QuestionView
+        key={index}
+        question={question}
+        answered={feedback !== null}
+        onAnswer={handleAnswer}
+        verdict={verdictInView ? verdict : null}
+      />
 
-      {feedback && (
-        <div
-          ref={feedbackRef}
-          className={`feedback feedback--${feedback.correct ? 'correct' : 'wrong'}`}
-          role="status"
-        >
-          <span className="feedback__mark" aria-hidden="true">
-            {feedback.correct ? <Check size={26} strokeWidth={3} /> : <X size={26} strokeWidth={3} />}
-          </span>
-          <div className="feedback__body">
-            <p className="feedback__title">{feedback.correct ? 'Correct' : 'Not quite'}</p>
-            <p className="feedback__text">{feedback.text}</p>
-          </div>
-          <button
-            ref={nextRef}
-            type="button"
-            className="button button--primary feedback__next"
-            onClick={handleNext}
-          >
-            {isLast ? 'See results' : 'Next'}
-          </button>
-        </div>
-      )}
+      {!verdictInView && verdict}
     </section>
   );
 }
