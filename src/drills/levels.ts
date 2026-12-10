@@ -43,21 +43,65 @@ export interface IntervalLevel {
   level: number;
   name: string;
   semitones: number[];
-  /** When true, intervals may also be played downward. */
-  descending: boolean;
+  /** Which way the second note goes: up from the root, down from it, or either. */
+  direction: 'up' | 'down' | 'both';
+  /** The interval this level adds: asked more often than the others, so it gets practised. */
+  newest?: number;
 }
 
+const ALL_INTERVALS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+
+/**
+ * Interval naming builds up one interval at a time: two very different ones first, then each new
+ * interval joins the ones already known. Descending intervals come after every interval is known
+ * going up, again a few at a time.
+ */
 export const INTERVAL_LEVELS: readonly IntervalLevel[] = [
-  { level: 1, name: 'Fourths, fifths and octaves', semitones: [5, 7, 12], descending: false },
-  { level: 2, name: 'Add major and minor thirds', semitones: [3, 4, 7, 12], descending: false },
-  { level: 3, name: 'Major scale intervals', semitones: [2, 3, 4, 5, 7, 9, 12], descending: false },
-  { level: 4, name: 'Every interval', semitones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12], descending: false },
+  { level: 1, name: 'Fifths and octaves', semitones: [7, 12], direction: 'up' },
+  { level: 2, name: 'Add the 4th', semitones: [5, 7, 12], direction: 'up', newest: 5 },
+  { level: 3, name: 'Add the major 3rd', semitones: [4, 5, 7, 12], direction: 'up', newest: 4 },
+  { level: 4, name: 'Add the minor 3rd', semitones: [3, 4, 5, 7, 12], direction: 'up', newest: 3 },
+  { level: 5, name: 'Add the major 2nd', semitones: [2, 3, 4, 5, 7, 12], direction: 'up', newest: 2 },
+  { level: 6, name: 'Add the major 6th', semitones: [2, 3, 4, 5, 7, 9, 12], direction: 'up', newest: 9 },
   {
-    level: 5,
-    name: 'Every interval, up and down',
-    semitones: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-    descending: true,
+    level: 7,
+    name: 'Add the minor 7th',
+    semitones: [2, 3, 4, 5, 7, 9, 10, 12],
+    direction: 'up',
+    newest: 10,
   },
+  {
+    level: 8,
+    name: 'Add the major 7th',
+    semitones: [2, 3, 4, 5, 7, 9, 10, 11, 12],
+    direction: 'up',
+    newest: 11,
+  },
+  {
+    level: 9,
+    name: 'Add the minor 6th',
+    semitones: [2, 3, 4, 5, 7, 8, 9, 10, 11, 12],
+    direction: 'up',
+    newest: 8,
+  },
+  {
+    level: 10,
+    name: 'Add the minor 2nd',
+    semitones: [1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12],
+    direction: 'up',
+    newest: 1,
+  },
+  {
+    level: 11,
+    name: 'Every interval (add the tritone)',
+    semitones: ALL_INTERVALS,
+    direction: 'up',
+    newest: 6,
+  },
+  { level: 12, name: 'Down: 4ths, 5ths and octaves', semitones: [5, 7, 12], direction: 'down' },
+  { level: 13, name: 'Down: add the 3rds', semitones: [3, 4, 5, 7, 12], direction: 'down' },
+  { level: 14, name: 'Down: every interval', semitones: ALL_INTERVALS, direction: 'down' },
+  { level: 15, name: 'Every interval, up and down', semitones: ALL_INTERVALS, direction: 'both' },
 ];
 
 export interface ScaleQualityLevel {

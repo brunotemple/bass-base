@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { LESSONS, PASS_SCORE, SKILLS, lessonOutcome, lessonsFor } from './curriculum';
 import { createQuestion } from '../drills/questions';
 import { usesMic } from '../drills/catalogue';
+import { INTERVAL_LEVELS } from '../drills/levels';
 import { seededRng } from '../music/random';
 import { parseNote } from '../music/notes';
 import { BEATS_PER_BAR, parseRhythm, totalBeats } from '../music/rhythm';
@@ -71,6 +72,15 @@ describe('lessons played on the bass', () => {
     );
     expect(steps.length).toBeGreaterThan(0);
     for (const step of steps) expect(step.kind === 'drill' && usesMic(step.config)).toBe(true);
+  });
+});
+
+describe('ear lessons', () => {
+  it('go through every interval level in order, never skipping one', () => {
+    const levels = lessonsFor('ear').flatMap((l) =>
+      l.steps.flatMap((s) => (s.kind === 'drill' && s.config.kind === 'interval' ? [s.config.level] : [])),
+    );
+    expect(levels).toEqual(INTERVAL_LEVELS.map((l) => l.level));
   });
 });
 
