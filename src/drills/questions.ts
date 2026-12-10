@@ -52,6 +52,7 @@ import {
   READ_PLAY_LEVELS,
   SCALE_QUALITY_LEVELS,
   levelOf,
+  type IntervalLevel,
 } from './levels';
 
 /** How the learner answers fretboard drills: tap the screen, or play the real bass into the mic. */
@@ -246,6 +247,15 @@ function pickReadingNote(level: number, rng: Rng, previous?: SpelledNote): Spell
   return pickDifferent(readingCandidates(level), previous, sameNote, rng);
 }
 
+/** How often a level's newest interval is asked, so a new sound gets heard a lot. */
+export const NEWEST_SHARE = 0.35;
+
+/** The interval to ask: the newest one about a third of the time, never the same one twice in a row. */
+function pickIntervalSemitones(def: IntervalLevel, previous: number | undefined, rng: Rng): number {
+  if (def.newest !== undefined && def.newest !== previous && rng() < NEWEST_SHARE) return def.newest;
+  return pickDifferent(def.semitones, previous, (a, b) => a === b, rng);
+}
+
 /** Largest leap between consecutive notes of a read-and-play line, in semitones. */
 export const MAX_LEAP = 7;
 
@@ -333,8 +343,8 @@ export function createQuestion(
     case 'interval': {
       const def = levelOf(INTERVAL_LEVELS, config.level);
       const prevSemis = previous?.kind === 'interval' ? previous.interval.semitones : undefined;
-      const semitones = pickDifferent(def.semitones, prevSemis, (a, b) => a === b, rng);
-      const direction = def.descending && rng() < 0.5 ? 'down' : 'up';
+      const semitones = pickIntervalSemitones(def, prevSemis, rng);
+      const direction = def.direction === 'both' ? (rng() < 0.5 ? 'down' : 'up') : def.direction;
       // Keep both notes between E1 and G3 (open E to the 12th fret of G).
       const rootMidi =
         direction === 'up'

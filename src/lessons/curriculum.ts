@@ -485,43 +485,93 @@ export const LESSONS: readonly Lesson[] = [
   {
     id: 'ear-1',
     skill: 'ear',
-    title: 'Fourths, fifths and octaves',
-    summary: 'The intervals bass players use most.',
+    title: 'Fifths and octaves',
+    summary: 'Start with two intervals that sound nothing alike.',
     steps: [
       {
         kind: 'explain',
-        title: 'The open, stable intervals',
+        title: 'Two intervals to start',
         body: [
-          'A perfect 4th is the next string, same fret. A perfect 5th is the next string, two frets up. An octave is two strings up, two frets up.',
-          'Listen to each one, then try the drill. Turn on “Small speakers” at the top if the low notes are hard to hear.',
+          'A perfect 5th is the next string, two frets up: the sound of a power chord, open and strong. An octave is two strings up, two frets up: the same note, higher.',
+          'Only these two for now, so you can hear the difference clearly. Listen to each one a few times, then try the drill. Turn on “Small speakers” at the top if the low notes are hard to hear.',
         ],
         fretboard: [
           { open: 28, fret: 3, label: 'R', root: true },
-          { open: 33, fret: 3, label: '4' },
           { open: 33, fret: 5, label: '5' },
           { open: 38, fret: 5, label: '8' },
         ],
-        play: [31, 36, 31, 38, 31, 43],
+        play: [31, 38, 31, 43],
       },
       { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 1 }, questions: 8 },
     ],
   },
   {
+    id: 'ear-fourth',
+    skill: 'ear',
+    title: 'The 4th',
+    summary: 'Add the next string, same fret.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'The next string, same fret',
+        body: [
+          'A perfect 4th is the next string at the same fret. It sounds open like the 5th, but less settled, as if it wants to move on.',
+          'Listen to the 4th and then the 5th from the same root: the 5th is two frets higher. The drill asks the 4th more often than the others while it is new.',
+        ],
+        fretboard: [
+          { open: 28, fret: 3, label: 'R', root: true },
+          { open: 33, fret: 3, label: '4' },
+          { open: 33, fret: 5, label: '5' },
+        ],
+        play: [31, 36, 31, 38],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 2 }, questions: 10 },
+    ],
+  },
+  {
+    id: 'ear-major-third',
+    skill: 'ear',
+    title: 'The major 3rd',
+    summary: 'The bright sound of a major chord.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Four frets up',
+        body: [
+          'A major 3rd is four frets up, or one string up and one fret back. It sounds bright and happy: it is the 3rd of a major chord.',
+          'It is one fret below the 4th. Listen to the major 3rd and then the 4th from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 38, fret: 2, label: '3' },
+          { open: 38, fret: 3, label: '4' },
+        ],
+        play: [36, 40, 36, 41],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 3 }, questions: 10 },
+    ],
+  },
+  {
     id: 'ear-2',
     skill: 'ear',
-    title: 'Major and minor thirds',
+    title: 'The minor 3rd',
     summary: 'The interval that decides major or minor.',
     steps: [
       {
         kind: 'explain',
         title: 'Three frets or four',
         body: [
-          'A minor 3rd is 3 frets and sounds darker. A major 3rd is 4 frets and sounds brighter.',
-          'On the neck, a major 3rd is also one string up and one fret back.',
+          'A minor 3rd is three frets up, or one string up and two frets back. It sounds darker than the major 3rd: it is the 3rd of a minor chord.',
+          'The two 3rds are only one fret apart, so they are the easiest to mix up. Listen to the minor 3rd and then the major 3rd, and notice the mood change.',
         ],
-        play: [33, 36, 33, 37],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 38, fret: 1, label: '♭3' },
+          { open: 38, fret: 2, label: '3' },
+        ],
+        play: [36, 39, 36, 40],
       },
-      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 2 }, questions: 10 },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 4 }, questions: 10 },
     ],
   },
   {
@@ -534,7 +584,7 @@ export const LESSONS: readonly Lesson[] = [
         kind: 'explain',
         title: 'Ears to hands',
         body: [
-          'Naming an interval is half the job. In a band you need to play what you hear. You will hear the root (marked R), then a second note. Play it on your bass: the app listens through the microphone. Playing the root first to get your bearings is fine; it doesn’t count as an answer.',
+          'Naming an interval is half the job. In a band you need to play what you hear. You will hear the root (marked R), then a second note: the root again, the 3rd, the 5th or the octave. Play it on your bass: the app listens through the microphone. Playing the root first to get your bearings is fine; it doesn’t count as an answer.',
         ],
       },
       {
@@ -543,21 +593,52 @@ export const LESSONS: readonly Lesson[] = [
         config: { kind: 'ear-fret', level: 1, input: 'mic' },
         questions: 8,
       },
+    ],
+  },
+  {
+    id: 'ear-second',
+    skill: 'ear',
+    title: 'The major 2nd',
+    summary: 'A step instead of a jump.',
+    steps: [
       {
-        kind: 'drill',
-        title: 'Any major scale note',
-        config: { kind: 'ear-fret', level: 2, input: 'mic' },
-        questions: 6,
+        kind: 'explain',
+        title: 'Two frets up',
+        body: [
+          'A major 2nd is two frets up on the same string: the first two notes of a scale. It sounds like a step, where the 3rd sounds like a small jump.',
+          'Listen to the 2nd and then the major 3rd from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 33, fret: 5, label: '2' },
+          { open: 38, fret: 2, label: '3' },
+        ],
+        play: [36, 38, 36, 40],
       },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 5 }, questions: 10 },
     ],
   },
   {
     id: 'ear-4',
     skill: 'ear',
-    title: 'Major scale intervals',
-    summary: 'Add the 2nd and 6th.',
+    title: 'The major 6th',
+    summary: 'Sweet and wide, just above the 5th.',
     steps: [
-      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 3 }, questions: 10 },
+      {
+        kind: 'explain',
+        title: 'Two strings up, one fret back',
+        body: [
+          'A major 6th is two strings up and one fret back, or two frets above the 5th. It sounds sweet and wide.',
+          'Listen to the 6th and then the 5th from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 38, fret: 5, label: '5' },
+          { open: 43, fret: 2, label: '6' },
+        ],
+        play: [36, 45, 36, 43],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 6 }, questions: 10 },
     ],
   },
   {
@@ -583,19 +664,194 @@ export const LESSONS: readonly Lesson[] = [
     ],
   },
   {
+    id: 'ear-minor-seventh',
+    skill: 'ear',
+    title: 'The minor 7th',
+    summary: 'The bluesy 7th, a step below the octave.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Two strings up, same fret',
+        body: [
+          'A minor 7th is two strings up at the same fret, two frets below the octave. It is the 7th of a dominant 7th chord: bluesy, and it leans back down.',
+          'Listen to the minor 7th and then the octave from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 43, fret: 3, label: '♭7' },
+          { open: 43, fret: 5, label: '8' },
+        ],
+        play: [36, 46, 36, 48],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 7 }, questions: 10 },
+    ],
+  },
+  {
+    id: 'ear-major-seventh',
+    skill: 'ear',
+    title: 'The major 7th',
+    summary: 'One fret below the octave.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Almost an octave',
+        body: [
+          'A major 7th is one fret below the octave. It sounds tense and pulls up to the octave.',
+          'Listen to the major 7th and then the minor 7th: one fret apart, very different moods. With this one you know every note of the major scale, so the second drill asks you to play any of them.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 43, fret: 3, label: '♭7' },
+          { open: 43, fret: 4, label: '7' },
+        ],
+        play: [36, 47, 36, 46],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 8 }, questions: 10 },
+      {
+        kind: 'drill',
+        title: 'Play any major scale note',
+        config: { kind: 'ear-fret', level: 2, input: 'mic' },
+        questions: 6,
+      },
+    ],
+  },
+  {
+    id: 'ear-minor-sixth',
+    skill: 'ear',
+    title: 'The minor 6th',
+    summary: 'One fret above the 5th.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'The dark 6th',
+        body: [
+          'A minor 6th is one fret above the 5th, or two strings up and two frets back. It sounds dark and a little sad.',
+          'Listen to the minor 6th and then the 5th from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 38, fret: 5, label: '5' },
+          { open: 43, fret: 1, label: '♭6' },
+        ],
+        play: [36, 44, 36, 43],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 9 }, questions: 10 },
+    ],
+  },
+  {
+    id: 'ear-minor-second',
+    skill: 'ear',
+    title: 'The minor 2nd',
+    summary: 'The smallest step: one fret.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'One fret up',
+        body: [
+          'A minor 2nd is one fret up: the smallest step there is. It sounds tight and tense, the sound of a chromatic run.',
+          'Listen to the minor 2nd and then the major 2nd from the same root.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 33, fret: 4, label: '♭2' },
+          { open: 33, fret: 5, label: '2' },
+        ],
+        play: [36, 37, 36, 38],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 10 }, questions: 10 },
+    ],
+  },
+  {
     id: 'ear-6',
     skill: 'ear',
     title: 'Every interval',
-    summary: 'All twelve, up and down.',
+    summary: 'Add the tritone: all twelve, going up.',
     steps: [
-      { kind: 'drill', title: 'All intervals, up', config: { kind: 'interval', level: 4 }, questions: 12 },
-      { kind: 'drill', title: 'Up and down', config: { kind: 'interval', level: 5 }, questions: 10 },
+      {
+        kind: 'explain',
+        title: 'Half an octave',
+        body: [
+          'The tritone is the last one: six frets, exactly half an octave, between the 4th and the 5th. It sounds unstable and restless.',
+          'Listen to the tritone, then the 4th and the 5th around it. After that the drill mixes all twelve intervals, then you find any note by ear on your bass.',
+        ],
+        fretboard: [
+          { open: 33, fret: 3, label: 'R', root: true },
+          { open: 38, fret: 3, label: '4' },
+          { open: 38, fret: 4, label: '♭5' },
+          { open: 38, fret: 5, label: '5' },
+        ],
+        play: [36, 42, 36, 41, 36, 43],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 11 }, questions: 12 },
+      {
+        kind: 'drill',
+        title: 'Play any note in the octave',
+        config: { kind: 'ear-fret', level: 3, input: 'mic' },
+        questions: 6,
+      },
       {
         kind: 'drill',
         title: 'Blues and modes by ear',
         config: { kind: 'scale-quality', level: 3 },
         questions: 6,
       },
+    ],
+  },
+  {
+    id: 'ear-down-1',
+    skill: 'ear',
+    title: 'Going down',
+    summary: '4ths, 5ths and octaves, from the top.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'The same intervals, downward',
+        body: [
+          'Now the second note is lower than the first. The intervals are the same; only the direction changes. Start with the three you heard first.',
+          'Going down a 4th is one string down, same fret. Down a 5th is one string down, two frets back. Down an octave is two strings down, two frets back.',
+        ],
+        fretboard: [
+          { open: 38, fret: 5, label: 'R', root: true },
+          { open: 33, fret: 5, label: '4' },
+          { open: 33, fret: 3, label: '5' },
+          { open: 28, fret: 3, label: '8' },
+        ],
+        play: [43, 38, 43, 36, 43, 31],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 12 }, questions: 10 },
+    ],
+  },
+  {
+    id: 'ear-down-2',
+    skill: 'ear',
+    title: 'Thirds going down',
+    summary: 'Major and minor 3rds, downward.',
+    steps: [
+      {
+        kind: 'explain',
+        title: 'Bright or dark, from the top',
+        body: [
+          'Going down, a major 3rd lands one string down and one fret up; a minor 3rd one string down and two frets up.',
+          'Listen to both from the same top note. The lower note is the root of the chord you hear: major 3rd, major chord; minor 3rd, minor chord.',
+        ],
+        fretboard: [
+          { open: 38, fret: 5, label: 'R', root: true },
+          { open: 33, fret: 6, label: '↓3' },
+          { open: 33, fret: 7, label: '↓♭3' },
+        ],
+        play: [43, 40, 43, 39],
+      },
+      { kind: 'drill', title: 'Name the interval', config: { kind: 'interval', level: 13 }, questions: 10 },
+    ],
+  },
+  {
+    id: 'ear-down-3',
+    skill: 'ear',
+    title: 'Every interval, down and mixed',
+    summary: 'All twelve going down, then up and down.',
+    steps: [
+      { kind: 'drill', title: 'All intervals, down', config: { kind: 'interval', level: 14 }, questions: 12 },
+      { kind: 'drill', title: 'Up and down', config: { kind: 'interval', level: 15 }, questions: 10 },
     ],
   },
   // ── Chords ─────────────────────────────────────────────────────────────

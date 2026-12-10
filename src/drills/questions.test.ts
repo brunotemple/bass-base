@@ -94,14 +94,39 @@ describe('ear questions', () => {
         expect(m).toBeLessThanOrEqual(HIGHEST_MIDI);
       }
       expect(def.semitones).toContain(q.interval.semitones);
-      if (!def.descending) expect(q.direction).toBe('up');
+      if (def.direction !== 'both') expect(q.direction).toBe(def.direction);
       expect(() => fingeringFor([Math.min(q.rootMidi, second), Math.max(q.rootMidi, second)])).not.toThrow();
     }
   });
 
-  it('plays descending intervals at the top level', () => {
-    const qs = sample({ kind: 'interval', level: 5 });
+  it('plays both directions at the up-and-down level', () => {
+    const level = INTERVAL_LEVELS.find((l) => l.direction === 'both');
+    if (!level) throw new Error('no up-and-down level');
+    const qs = sample({ kind: 'interval', level: level.level });
     expect(qs.some((q) => q.kind === 'interval' && q.direction === 'down')).toBe(true);
+    expect(qs.some((q) => q.kind === 'interval' && q.direction === 'up')).toBe(true);
+  });
+
+  it('starts with two intervals and adds one at a time going up', () => {
+    const up = INTERVAL_LEVELS.filter((l) => l.direction === 'up');
+    expect(up[0].semitones).toHaveLength(2);
+    for (let i = 1; i < up.length; i++) {
+      const added = up[i].semitones.filter((s) => !up[i - 1].semitones.includes(s));
+      expect(up[i].semitones).toEqual(expect.arrayContaining(up[i - 1].semitones));
+      expect(added).toEqual([up[i].newest]);
+    }
+    expect(up.at(-1)?.semitones).toHaveLength(12);
+  });
+
+  it('asks the newest interval more often, but never twice in a row', () => {
+    const def = INTERVAL_LEVELS.find((l) => l.newest !== undefined && l.semitones.length >= 6);
+    if (!def) throw new Error('no level with a newest interval');
+    const qs = sample({ kind: 'interval', level: def.level }).flatMap((q) =>
+      q.kind === 'interval' ? [q.interval.semitones] : [],
+    );
+    const share = qs.filter((s) => s === def.newest).length / qs.length;
+    expect(share).toBeGreaterThan(1.5 / def.semitones.length);
+    for (let i = 1; i < qs.length; i++) expect(qs[i]).not.toBe(qs[i - 1]);
   });
 
   it.each(SCALE_QUALITY_LEVELS.map((l) => l.level))('scale quality level %i offers the answer', (level) => {
