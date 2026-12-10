@@ -45,7 +45,7 @@ export function ReadNameView({ question, answered, onAnswer }: DrillViewProps<Re
   );
 }
 
-export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<ReadFretQuestion>) {
+export function ReadFretView({ question, answered, onAnswer, verdict }: DrillViewProps<ReadFretQuestion>) {
   /** A tapped position that was wrong, to mark once answered. */
   const [wrongTap, setWrongTap] = useState<FretPosition | null>(null);
   const sounding = soundingOf(question.note);
@@ -78,9 +78,12 @@ export function ReadFretView({ question, answered, onAnswer }: DrillViewProps<Re
     <div className="drill">
       <p className="drill__prompt">{mic ? 'Play this note on your bass.' : 'Find this note on the neck.'}</p>
       <Staff notes={[question.note]} label="A bass clef staff with one note to find on the fretboard" />
-      {question.input === 'mic' && !answered && (
-        <MicPanel tapInstead="Until the microphone works, tap the note on the neck instead." />
-      )}
+      {question.input === 'mic' &&
+        (answered ? (
+          verdict
+        ) : (
+          <MicPanel tapInstead="Until the microphone works, tap the note on the neck instead." />
+        ))}
       {(!mic || answered) && (
         <Fretboard
           markers={markers}

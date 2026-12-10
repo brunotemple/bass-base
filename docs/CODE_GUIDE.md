@@ -63,6 +63,9 @@ src/test/   Test setup and synthetic signals (signals.ts) shared by detection te
   `judge(question, answer)` for drills answered once, the run reducers (`playScaleNote`,
   `playShapeNote`, `strumShape`) for drills answered note by note, and `gradeRhythm` for rhythm lines.
   Views collect the answer and render the verdict; they don't decide correctness or write feedback.
+  The `DrillRunner` builds the verdict panel and shows it after the view, except for drills answered
+  on the mic (`usesMic`): their view gets it as `verdict` and shows it where its `MicPanel` was, so
+  nothing above it moves when the answer reveals more (the neck, a staff).
 - **Randomness is injected.** Generators take an `Rng`; tests use `seededRng`.
 - **New drill kind:** add it to `DrillConfig` and `Question` in `drills/questions.ts`, a case in
   `createQuestion`, its answer in `judge.ts`, a view taking `DrillViewProps`, a case in `DrillRunner`,

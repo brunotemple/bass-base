@@ -23,6 +23,7 @@ export function RhythmView({
   question,
   answered,
   onAnswer,
+  verdict,
 }: DrillViewProps<RhythmQuestion | ReadPlayQuestion>) {
   const { progress } = useProgress();
   const { timing } = useMicStatus();
@@ -134,7 +135,7 @@ export function RhythmView({
         missed={marked}
         label={question.kind === 'read-play' ? 'A two-bar line to read and play' : 'A two-bar rhythm to read'}
       />
-      {mic && !answered && <MicPanel />}
+      {mic && (answered ? verdict : <MicPanel />)}
       {mic && timing === 'unavailable' && (
         <p className="drill__hint" role="alert">
           This browser can’t time notes from the microphone. Try a recent Chrome, Edge or Firefox, or tap the

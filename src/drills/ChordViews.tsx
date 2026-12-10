@@ -148,7 +148,12 @@ function positionText(pos: FretPosition): string {
     : `the ${stringName(pos.open)} string, fret ${pos.fret}`;
 }
 
-export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<ChordShapeQuestion>) {
+export function ChordShapeView({
+  question,
+  answered,
+  onAnswer,
+  verdict,
+}: DrillViewProps<ChordShapeQuestion>) {
   const { shape, root, chord } = question;
   const symbol = chordSymbol(root, chord);
   const v = voicing(question.voicing);
@@ -236,6 +241,7 @@ export function ChordShapeView({ question, answered, onAnswer }: DrillViewProps<
       {question.input === 'mic' && !mic && !answered && (
         <MicPanel tapInstead="Until the microphone works, tap each note of the shape on the neck instead." />
       )}
+      {question.input === 'mic' && answered && verdict}
       {run.message && (
         <p className="drill__hint drill__hint--wrong" role="status">
           {run.message}
